@@ -96,6 +96,13 @@ impl TextApp {
         // uses the base classifier, whose Escape result is None.
         if self.picker.fallback_is_open() {
             |event, status, id| match event {
+                // phone Back cancels the chooser (PhoneBack)
+                iced::Event::Keyboard(iced::keyboard::Event::KeyPressed { ref key, modifiers, .. })
+                    if enzui_widgets::phone::is_phone()
+                        && enzui_widgets::phone::is_back_key(key, modifiers) =>
+                {
+                    Some(Message::PhoneBack)
+                }
                 iced::Event::Keyboard(_) => None,
                 other => classify_event(other, status, id),
             }

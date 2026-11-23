@@ -202,8 +202,13 @@ impl TextApp {
                 self.reduce_tab_new_tab()
             }
             Message::PhoneBack => {
-                // the top thing first, as Escape would: the unsaved-changes question, a dialog,
-                // settings; then the editor goes back to the documents
+                // the top thing first, as Escape would: the file chooser, the unsaved-changes
+                // question, a dialog, settings; then the editor goes back to the documents
+                if self.picker.fallback_is_open() {
+                    return self.update(Message::PickerEvent(
+                        enzui_widgets::file_chooser::FallbackEvent::Cancel,
+                    ));
+                }
                 if self.model.pending_close.is_some() {
                     return self.update(Message::CloseConfirmEvent(
                         enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
