@@ -78,6 +78,12 @@ pub(crate) enum Message {
         result: Result<Option<FileIdentity>, document_failure::DocumentFailure>,
     },
     NewTab,
+    /// Phone: open a document as the editor page
+    PhoneOpenTab(String),
+    /// Phone: a new document, straight into the editor
+    PhoneNewTab,
+    /// Phone: the system back gesture (editor → documents)
+    PhoneBack,
     CloseTab(String),
     CloseActiveTab,
     SwitchTab(String),

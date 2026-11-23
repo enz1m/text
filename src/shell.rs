@@ -29,3 +29,15 @@ pub(crate) fn shell_tokens() -> ShellTokens {
         ..ShellTokens::default()
     }
 }
+
+/// Phone: whether the editor page is showing (else the documents list)
+pub(crate) mod phone {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static EDITING: AtomicBool = AtomicBool::new(false);
+    pub(crate) fn editing() -> bool {
+        EDITING.load(Ordering::Relaxed)
+    }
+    pub(crate) fn set_editing(on: bool) {
+        EDITING.store(on, Ordering::Relaxed);
+    }
+}

@@ -20,7 +20,90 @@ impl TextApp {
             eprintln!("[CAPTURE_READY] text-app");
         }
 
-        let framed: Element<Message> = enz_app_shell(move || self.view_content_pane())
+        let framed: Element<Message> = if enzui_widgets::phone::is_phone() {
+            self.view_phone()
+        } else {
+            self.view_desktop_frame()
+        };
+        self.view_with_overlays(framed)
+    }
+
+    /// Phone: a documents page (open documents, New, Open), and each document as its own editor
+    /// page with Back
+    fn view_phone(&self) -> Element<'_, Message> {
+        use enzui_widgets::phone::{enz_header_button, enz_large_title, enz_page_header, enz_phone_frame};
+        use iced::widget::{button, column, container, row, scrollable, text};
+        let p = self.palette();
+        let title_of = |tab: &crate::model::Tab| {
+            tab.file_path
+                .as_ref()
+                .and_then(|f| f.file_name())
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| enzui_core::localization::text("text-untitled-f59ab8").to_string())
+        };
+        if crate::shell::phone::editing() && !self.model.tabs.is_empty() {
+            let active = self.model.tabs.iter().find(|t| t.id == self.model.active_tab_id);
+            let name = active.map(title_of).unwrap_or_default();
+            let dirty = active.is_some_and(|t| t.dirty);
+            let header = enz_page_header(
+                if dirty { format!("{name} •") } else { name },
+                Some(Message::PhoneBack),
+                vec![enz_header_button("save", Message::SaveFile)],
+            );
+            return enz_phone_frame(Some(header), self.view_content_pane(), None);
+        }
+        let mut list = column![].spacing(2).width(iced::Length::Fill);
+        for tab in &self.model.tabs {
+            let name = title_of(tab);
+            let detail = match &tab.file_path {
+                Some(f) => f.parent().map(|d| d.display().to_string()).unwrap_or_default(),
+                None => "Not saved yet".to_owned(),
+            };
+            let lines = tab.content.line_count();
+            let pressed = p.surface_selected;
+            let accent = p.accent;
+            list = list.push(
+                button(
+                    row![
+                        container(enzui_widgets::enz_icon("file-text").size(22.0).tint(accent).into_element())
+                            .center_x(iced::Length::Fixed(44.0))
+                            .center_y(iced::Length::Fixed(44.0))
+                            .style(move |_| container::Style {
+                                background: Some(iced::Background::Color(iced::Color { a: 0.14, ..accent })),
+                                border: iced::Border { radius: 12.0.into(), ..Default::default() },
+                                ..Default::default()
+                            }),
+                        column![
+                            text(if tab.dirty { format!("{name} •") } else { name }).size(16.0).color(p.text),
+                            text(format!("{detail} · {lines} line{}", if lines == 1 { "" } else { "s" }))
+                                .size(12.5)
+                                .color(p.text_muted)
+                                .wrapping(text::Wrapping::None),
+                        ]
+                        .spacing(3)
+                        .width(iced::Length::Fill),
+                    ]
+                    .spacing(14)
+                    .align_y(iced::Alignment::Center),
+                )
+                .on_press(Message::PhoneOpenTab(tab.id.clone()))
+                .padding([10, 18])
+                .width(iced::Length::Fill)
+                .style(move |_, st| button::Style {
+                    background: matches!(st, button::Status::Pressed).then_some(iced::Background::Color(pressed)),
+                    ..Default::default()
+                }),
+            );
+        }
+        let header = enz_large_title(
+            "Text",
+            vec![enz_header_button("folder-open", Message::OpenFile), enz_header_button("plus", Message::PhoneNewTab)],
+        );
+        enz_phone_frame(Some(header), scrollable(list).height(iced::Length::Fill).into(), None)
+    }
+
+    fn view_desktop_frame(&self) -> Element<'_, Message> {
+        enz_app_shell(move || self.view_content_pane())
             .layout(ShellLayout::TitlebarSidebarContent)
             .tokens(shell::shell_tokens())
             .titlebar(move || self.view_titlebar_with_tabs())
@@ -35,8 +118,10 @@ impl TextApp {
             .state(self.nav)
             .on_sidebar_state(Message::SidebarState)
             .on_dismiss_overlay(Message::DismissSidebar)
-            .into_element();
+            .into_element()
+    }
 
+    fn view_with_overlays<'a>(&'a self, framed: Element<'a, Message>) -> Element<'a, Message> {
         let key = self.desktop_drop_key();
         let callback_key = key.clone();
         let base: Element<Message> =

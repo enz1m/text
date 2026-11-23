@@ -101,6 +101,13 @@ pub(crate) fn classify_event_for_escape(
         iced::Event::Window(iced::window::Event::CloseRequested) => {
             return CloseRequest::from_event(&event, _id).map(Message::CloseRequested);
         }
+        iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+            if enzui_widgets::phone::is_phone()
+                && enzui_widgets::phone::is_back_key(key, *modifiers)
+                && crate::shell::phone::editing() =>
+        {
+            return Some(Message::PhoneBack);
+        }
         iced::Event::Keyboard(
             key_event @ keyboard::Event::KeyPressed {
                 key,

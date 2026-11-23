@@ -193,6 +193,21 @@ impl TextApp {
 
             Message::NewTab => self.reduce_tab_new_tab(),
 
+            Message::PhoneOpenTab(id) => {
+                crate::shell::phone::set_editing(true);
+                self.reduce_tab_switch_tab(id)
+            }
+            Message::PhoneNewTab => {
+                crate::shell::phone::set_editing(true);
+                self.reduce_tab_new_tab()
+            }
+            Message::PhoneBack => {
+                if crate::shell::phone::editing() {
+                    crate::shell::phone::set_editing(false);
+                }
+                Task::none()
+            }
+
             Message::CloseTab(id) => self.reduce_tab_close_tab(id),
 
             Message::CloseActiveTab => self.reduce_tab_close_active_tab(),
