@@ -45,12 +45,27 @@ impl TextApp {
             let active = self.model.tabs.iter().find(|t| t.id == self.model.active_tab_id);
             let name = active.map(title_of).unwrap_or_default();
             let dirty = active.is_some_and(|t| t.dirty);
-            let header = enz_page_header(
-                if dirty { format!("{name} •") } else { name },
-                Some(Message::PhoneBack),
-                vec![enz_header_button("save", Message::SaveFile)],
-            );
+            // the desktop titlebar's own actions (Save and Find inline, the rest in its menu)
+            // behind a Back button and the document's name
+            let header = enz_title_bar()
+                .height(56.0)
+                .padding_x(4.0)
+                .leading(enz_header_button("arrow-left", Message::PhoneBack))
+                .title(if dirty { format!("{name} \u{2022}") } else { name })
+                .actions(self.titlebar_actions(), Message::ToggleOverflowMenu)
+                .action_dismiss(Message::CloseOverflowMenu)
+                .action_overflow_trigger_id(settings_invoker_id())
+                .overflow_open(self.model.overflow_menu_open)
+                .into_element();
             return enz_phone_frame(Some(header), self.view_content_pane(), None);
+        }
+        if crate::shell::phone::workspaces() {
+            let header = enz_page_header(
+                enzui_core::localization::text("text-workspaces-137726").to_string(),
+                Some(Message::PhoneBack),
+                vec![],
+            );
+            return enz_phone_frame(Some(header), self.view_document_sidebar(), None);
         }
         let mut list = column![].spacing(2).width(iced::Length::Fill);
         for tab in &self.model.tabs {
@@ -101,7 +116,12 @@ impl TextApp {
         }
         let header = enz_large_title(
             "Text",
-            vec![enz_header_button("folder-open", Message::OpenFile), enz_header_button("plus", Message::PhoneNewTab)],
+            vec![
+                enz_header_button("folder-tree", Message::PhoneWorkspaces),
+                enz_header_button("folder-open", Message::OpenFile),
+                enz_header_button("plus", Message::PhoneNewTab),
+                enz_header_button("settings", Message::OpenSettings),
+            ],
         );
         enz_phone_frame(Some(header), scrollable(list).height(iced::Length::Fill).into(), None)
     }

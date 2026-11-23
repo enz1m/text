@@ -39,8 +39,22 @@ impl TextApp {
         // Modal ownership is reconciled on both sides of every reducer turn.
         self.sync_settings_presentation();
         let before_focus = self.sync_dialog_focus();
+        // phone: a document the user asked for (Open, a workspace file) comes up in the editor
+        let phone_open = enzui_widgets::phone::is_phone()
+            .then(|| {
+                if matches!(message, Message::OpenFile | Message::WorkspaceOpenFile { .. }) {
+                    crate::shell::phone::set_open_pending(true);
+                }
+                self.model.active_tab_id.clone()
+            });
         let task = self.update_inner(message);
         self.reconcile_read_aloud();
+        if let Some(before) = phone_open {
+            if crate::shell::phone::open_pending() && self.model.active_tab_id != before {
+                crate::shell::phone::set_open_pending(false);
+                crate::shell::phone::set_editing(true);
+            }
+        }
         self.sync_settings_presentation();
         self.settle_desktop_drops();
         let desktop = self.flush_desktop_opens();
@@ -201,6 +215,10 @@ impl TextApp {
                 crate::shell::phone::set_editing(true);
                 self.reduce_tab_new_tab()
             }
+            Message::PhoneWorkspaces => {
+                crate::shell::phone::set_workspaces(true);
+                Task::none()
+            }
             Message::PhoneBack => {
                 // the top thing first, as Escape would: the file chooser, the unsaved-changes
                 // question, a dialog, settings; then the editor goes back to the documents
@@ -230,8 +248,14 @@ impl TextApp {
                         ),
                     ));
                 }
+                if self.model.overflow_menu_open {
+                    return self.update(Message::CloseOverflowMenu);
+                }
+                crate::shell::phone::set_open_pending(false);
                 if crate::shell::phone::editing() {
                     crate::shell::phone::set_editing(false);
+                } else if crate::shell::phone::workspaces() {
+                    crate::shell::phone::set_workspaces(false);
                 }
                 Task::none()
             }

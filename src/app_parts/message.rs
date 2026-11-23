@@ -84,6 +84,8 @@ pub(crate) enum Message {
     PhoneNewTab,
     /// Phone: the system back gesture (editor → documents)
     PhoneBack,
+    /// Phone: the workspaces page (the desktop sidebar)
+    PhoneWorkspaces,
     CloseTab(String),
     CloseActiveTab,
     SwitchTab(String),

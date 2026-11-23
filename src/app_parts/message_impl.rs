@@ -85,6 +85,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::PhoneOpenTab(..) => "PhoneOpenTab",
             Self::PhoneNewTab => "PhoneNewTab",
             Self::PhoneBack => "PhoneBack",
+            Self::PhoneWorkspaces => "PhoneWorkspaces",
             Self::CloseTab(..) => "CloseTab",
             Self::CloseActiveTab => "CloseActiveTab",
             Self::SwitchTab(..) => "SwitchTab",
