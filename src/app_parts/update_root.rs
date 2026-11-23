@@ -202,6 +202,29 @@ impl TextApp {
                 self.reduce_tab_new_tab()
             }
             Message::PhoneBack => {
+                // the top thing first, as Escape would: the unsaved-changes question, a dialog,
+                // settings; then the editor goes back to the documents
+                if self.model.pending_close.is_some() {
+                    return self.update(Message::CloseConfirmEvent(
+                        enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
+                            enzui_core::modal::DismissCause::Escape,
+                        ),
+                    ));
+                }
+                if self.dialog_focus.is_some() {
+                    return self.update(Message::DialogEvent(
+                        enzui_widgets::modal_host::ModalHostEvent::Dismissed(
+                            enzui_core::modal::DismissCause::Escape,
+                        ),
+                    ));
+                }
+                if self.settings_focus.is_some() {
+                    return self.update(Message::SettingsDialogEvent(
+                        enzui_widgets::modal_host::ModalHostEvent::Dismissed(
+                            enzui_core::modal::DismissCause::Escape,
+                        ),
+                    ));
+                }
                 if crate::shell::phone::editing() {
                     crate::shell::phone::set_editing(false);
                 }

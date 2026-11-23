@@ -102,9 +102,10 @@ pub(crate) fn classify_event_for_escape(
             return CloseRequest::from_event(&event, _id).map(Message::CloseRequested);
         }
         iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+            // always (also on the documents list, where a dialog may be up); with nothing to
+            // close there the app doesn't redraw and the system leaves it
             if enzui_widgets::phone::is_phone()
-                && enzui_widgets::phone::is_back_key(key, *modifiers)
-                && crate::shell::phone::editing() =>
+                && enzui_widgets::phone::is_back_key(key, *modifiers) =>
         {
             return Some(Message::PhoneBack);
         }
