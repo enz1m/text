@@ -62,8 +62,7 @@ impl TextApp {
             let lines = tab.content.line_count();
             let pressed = p.surface_selected;
             let accent = p.accent;
-            list = list.push(
-                button(
+            let open = button(
                     row![
                         container(enzui_widgets::enz_icon("file-text").size(22.0).tint(accent).into_element())
                             .center_x(iced::Length::Fixed(44.0))
@@ -92,7 +91,12 @@ impl TextApp {
                 .style(move |_, st| button::Style {
                     background: matches!(st, button::Status::Pressed).then_some(iced::Background::Color(pressed)),
                     ..Default::default()
-                }),
+                });
+            // close a document from the list (unsaved changes still ask first)
+            list = list.push(
+                row![open, enz_header_button("x", Message::CloseTab(tab.id.clone()))]
+                    .align_y(iced::Alignment::Center)
+                    .padding(iced::Padding { top: 0.0, right: 8.0, bottom: 0.0, left: 0.0 }),
             );
         }
         let header = enz_large_title(
