@@ -227,6 +227,38 @@ impl TextApp {
                         enzui_widgets::file_chooser::FallbackEvent::Cancel,
                     ));
                 }
+                // menus / popovers first (language menu, tab list, overflow, a workspace's menu)
+                if self.model.language_menu_open
+                    || self.model.tab_list_open
+                    || self.model.overflow_menu_open
+                {
+                    return self.update(Message::DismissPopovers);
+                }
+                if self.workspace_context_menu.is_open() {
+                    self.workspace_context_menu.close();
+                    return Task::none();
+                }
+                // a stacked dialog (Statistics, Shortcuts, Remove workspace) closes like its own
+                // Close / Cancel
+                {
+                    use crate::dialog_focus::DialogFocusKind;
+                    match self.dialogs.topmost() {
+                        Some(DialogFocusKind::Stats) => return self.update(Message::CloseStats),
+                        Some(DialogFocusKind::Shortcuts) => {
+                            return self.update(Message::CloseShortcuts);
+                        }
+                        Some(DialogFocusKind::WorkspaceRemove)
+                            if self.pending_workspace_remove.is_some() =>
+                        {
+                            return self.update(Message::WorkspaceRemoveEvent(
+                                enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
+                                    enzui_core::modal::DismissCause::Escape,
+                                ),
+                            ));
+                        }
+                        _ => {}
+                    }
+                }
                 if self.model.pending_close.is_some() {
                     return self.update(Message::CloseConfirmEvent(
                         enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
@@ -250,6 +282,13 @@ impl TextApp {
                 }
                 if self.model.overflow_menu_open {
                     return self.update(Message::CloseOverflowMenu);
+                }
+                // the go-to-line and find / replace bars close before leaving the editor
+                if self.model.goto_open {
+                    return self.update(Message::CloseGoto);
+                }
+                if self.model.search.open {
+                    return self.update(Message::CloseFind);
                 }
                 crate::shell::phone::set_open_pending(false);
                 if crate::shell::phone::editing() {
