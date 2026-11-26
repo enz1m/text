@@ -311,7 +311,9 @@ impl TextApp {
             // The framework's dialog title, as every other app's settings use.
             .title_typography(ty)
             .size(DialogSize::Compact)
-            .fit_content(true)
+            // A phone's sheet has the fixed sheet height with a scrolling page (a fitted page would
+            // run off the screen with no way to scroll it)
+            .fit_content(!enzui_widgets::phone::is_phone())
             .presentation(self.settings_builder_presentation())
             .page(
                 SettingsPage::new(
