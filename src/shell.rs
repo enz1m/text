@@ -29,33 +29,3 @@ pub(crate) fn shell_tokens() -> ShellTokens {
         ..ShellTokens::default()
     }
 }
-
-/// Phone: which page shows (the documents list, a document's editor, the workspaces), and whether
-/// a document the user asked to open should come up in the editor when it arrives
-pub(crate) mod phone {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    static EDITING: AtomicBool = AtomicBool::new(false);
-    static WORKSPACES: AtomicBool = AtomicBool::new(false);
-    static OPEN_PENDING: AtomicBool = AtomicBool::new(false);
-    pub(crate) fn editing() -> bool {
-        EDITING.load(Ordering::Relaxed)
-    }
-    pub(crate) fn set_editing(on: bool) {
-        EDITING.store(on, Ordering::Relaxed);
-        if on {
-            WORKSPACES.store(false, Ordering::Relaxed);
-        }
-    }
-    pub(crate) fn workspaces() -> bool {
-        WORKSPACES.load(Ordering::Relaxed)
-    }
-    pub(crate) fn set_workspaces(on: bool) {
-        WORKSPACES.store(on, Ordering::Relaxed);
-    }
-    pub(crate) fn open_pending() -> bool {
-        OPEN_PENDING.load(Ordering::Relaxed)
-    }
-    pub(crate) fn set_open_pending(on: bool) {
-        OPEN_PENDING.store(on, Ordering::Relaxed);
-    }
-}

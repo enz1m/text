@@ -235,6 +235,7 @@ mod session;
 mod settings;
 
 mod settings_surface;
+mod phone;
 mod shell;
 mod stats;
 mod tab_strip;

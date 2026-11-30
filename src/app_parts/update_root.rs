@@ -43,16 +43,16 @@ impl TextApp {
         let phone_open = enzui_widgets::phone::is_phone()
             .then(|| {
                 if matches!(message, Message::OpenFile | Message::WorkspaceOpenFile { .. }) {
-                    crate::shell::phone::set_open_pending(true);
+                    crate::phone::set_open_pending(true);
                 }
                 self.model.active_tab_id.clone()
             });
         let task = self.update_inner(message);
         self.reconcile_read_aloud();
         if let Some(before) = phone_open {
-            if crate::shell::phone::open_pending() && self.model.active_tab_id != before {
-                crate::shell::phone::set_open_pending(false);
-                crate::shell::phone::set_editing(true);
+            if crate::phone::open_pending() && self.model.active_tab_id != before {
+                crate::phone::set_open_pending(false);
+                crate::phone::set_editing(true);
             }
         }
         self.sync_settings_presentation();
@@ -208,96 +208,18 @@ impl TextApp {
             Message::NewTab => self.reduce_tab_new_tab(),
 
             Message::PhoneOpenTab(id) => {
-                crate::shell::phone::set_editing(true);
+                crate::phone::set_editing(true);
                 self.reduce_tab_switch_tab(id)
             }
             Message::PhoneNewTab => {
-                crate::shell::phone::set_editing(true);
+                crate::phone::set_editing(true);
                 self.reduce_tab_new_tab()
             }
             Message::PhoneWorkspaces => {
-                crate::shell::phone::set_workspaces(true);
+                crate::phone::set_workspaces(true);
                 Task::none()
             }
-            Message::PhoneBack => {
-                // the top thing first, as Escape would: the file chooser, the unsaved-changes
-                // question, a dialog, settings; then the editor goes back to the documents
-                if self.picker.fallback_is_open() {
-                    return self.update(Message::PickerEvent(
-                        enzui_widgets::file_chooser::FallbackEvent::Cancel,
-                    ));
-                }
-                // menus / popovers first (language menu, tab list, overflow, a workspace's menu)
-                if self.model.language_menu_open
-                    || self.model.tab_list_open
-                    || self.model.overflow_menu_open
-                {
-                    return self.update(Message::DismissPopovers);
-                }
-                if self.workspace_context_menu.is_open() {
-                    self.workspace_context_menu.close();
-                    return Task::none();
-                }
-                // a stacked dialog (Statistics, Shortcuts, Remove workspace) closes like its own
-                // Close / Cancel
-                {
-                    use crate::dialog_focus::DialogFocusKind;
-                    match self.dialogs.topmost() {
-                        Some(DialogFocusKind::Stats) => return self.update(Message::CloseStats),
-                        Some(DialogFocusKind::Shortcuts) => {
-                            return self.update(Message::CloseShortcuts);
-                        }
-                        Some(DialogFocusKind::WorkspaceRemove)
-                            if self.pending_workspace_remove.is_some() =>
-                        {
-                            return self.update(Message::WorkspaceRemoveEvent(
-                                enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
-                                    enzui_core::modal::DismissCause::Escape,
-                                ),
-                            ));
-                        }
-                        _ => {}
-                    }
-                }
-                if self.model.pending_close.is_some() {
-                    return self.update(Message::CloseConfirmEvent(
-                        enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
-                            enzui_core::modal::DismissCause::Escape,
-                        ),
-                    ));
-                }
-                if self.dialog_focus.is_some() {
-                    return self.update(Message::DialogEvent(
-                        enzui_widgets::modal_host::ModalHostEvent::Dismissed(
-                            enzui_core::modal::DismissCause::Escape,
-                        ),
-                    ));
-                }
-                if self.settings_focus.is_some() {
-                    return self.update(Message::SettingsDialogEvent(
-                        enzui_widgets::modal_host::ModalHostEvent::Dismissed(
-                            enzui_core::modal::DismissCause::Escape,
-                        ),
-                    ));
-                }
-                if self.model.overflow_menu_open {
-                    return self.update(Message::CloseOverflowMenu);
-                }
-                // the go-to-line and find / replace bars close before leaving the editor
-                if self.model.goto_open {
-                    return self.update(Message::CloseGoto);
-                }
-                if self.model.search.open {
-                    return self.update(Message::CloseFind);
-                }
-                crate::shell::phone::set_open_pending(false);
-                if crate::shell::phone::editing() {
-                    crate::shell::phone::set_editing(false);
-                } else if crate::shell::phone::workspaces() {
-                    crate::shell::phone::set_workspaces(false);
-                }
-                Task::none()
-            }
+            Message::PhoneBack => self.phone_back(),
 
             Message::CloseTab(id) => self.reduce_tab_close_tab(id),
 
