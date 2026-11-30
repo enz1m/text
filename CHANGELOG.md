@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 — 2026-11-30
+
+- Translate the app into the supported desktop languages.
+
 ## 0.1.5 — 2026-11-30
 
 - Count a final newline as a line ending in document statistics.
