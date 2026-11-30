@@ -11,7 +11,16 @@ pub(crate) fn for_locales(locales: Vec<enzui_core::localization::Locale>) -> Loc
     let mut builder = CatalogBuilder::default();
     for (locale, resource) in [
         ("en-US", include_str!("../assets/locales/en-US.ftl")),
+        ("en-GB", include_str!("../assets/locales/en-GB.ftl")),
         ("de", include_str!("../assets/locales/de.ftl")),
+        ("es", include_str!("../assets/locales/es.ftl")),
+        ("fr", include_str!("../assets/locales/fr.ftl")),
+        ("hu", include_str!("../assets/locales/hu.ftl")),
+        ("it", include_str!("../assets/locales/it.ftl")),
+        ("nl", include_str!("../assets/locales/nl.ftl")),
+        ("pl", include_str!("../assets/locales/pl.ftl")),
+        ("pt-BR", include_str!("../assets/locales/pt-BR.ftl")),
+        ("sv", include_str!("../assets/locales/sv.ftl")),
     ] {
         if let Err(error) = builder.add_resource(locale, resource) {
             log::error!("application catalog {locale}: {error}");
