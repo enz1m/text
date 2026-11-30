@@ -57,7 +57,7 @@ pub(crate) use bar_style::{ToolbarAction, bar_style};
 mod widget_ids;
 
 pub(crate) use widget_ids::{
-    editor_id, find_close_id, find_field_id, goto_close_id, goto_field_id, language_pill_id,
+    editor_id, encoding_pill_id, find_close_id, find_field_id, goto_close_id, goto_field_id, language_pill_id,
     line_ending_pill_id, replace_field_id, restore_focus_task, settings_invoker_id,
     stats_button_id, tab_list_button_id,
 };

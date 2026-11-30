@@ -33,10 +33,8 @@ pub(crate) use capability::{
     Capability, UNSEARCHABLE_COUNTER, capability_refused_sentence, large_read_only_supports,
     save_refused_sentence,
 };
-pub(crate) use find::{FIND_WINDOW_BYTES, LargeFind, MAX_RETAINED_LARGE_MATCHES};
-pub(crate) use line_index::{
-    INDEX_PAGE_BYTES, IndexStatus, LineIndex, LineLookup, Totals, resolve_line_start,
-};
+pub(crate) use find::LargeFind;
+pub(crate) use line_index::{IndexStatus, LineIndex, LineLookup, resolve_line_start};
 pub(crate) use viewer::{LargeTextView, MatchMark};
 
 // The largest file "Edit anyway" loads into the editor.

@@ -7,7 +7,7 @@
 
 use std::ops::Range;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use enzui_core::paged_text::PagedTextSource;
 use regex::bytes::{Regex, RegexBuilder};
@@ -163,6 +163,7 @@ pub(crate) fn first_at_or_after(matches: &[Range<u64>], byte: u64) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
     use super::*;
     use enzui_core::paged_text::MemoryPagedTextSource;
 
