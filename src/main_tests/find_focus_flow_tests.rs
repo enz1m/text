@@ -193,6 +193,21 @@ fn drive_boot(driver: &mut Driver, app: &mut TextApp, task: Task<Message>) {
 }
 
 #[test]
+fn fresh_untitled_window_accepts_typing_without_a_click() {
+    let env = BootEnv::from_parts(None, None, None, std::iter::empty(), None);
+    let (mut app, boot) = TextApp::boot_at(&env);
+    let mut driver = Driver::new();
+    drive_boot(&mut driver, &mut app, boot);
+    let opened = app.update(Message::Desktop(desktop::DesktopEvent::WindowOpened(
+        window::Id::unique(),
+    )));
+    drive_boot(&mut driver, &mut app, opened);
+
+    driver.feed(&mut app, iced_test::simulator::typewrite("first").collect());
+    assert_eq!(app.model.active_tab().document().to_string(), "first");
+}
+
+#[test]
 fn explicit_startup_file_accepts_keyboard_input_after_load() {
     let dir = crate::test_support::TempDir::new();
     let path = dir.write("startup.txt", b"fixture");

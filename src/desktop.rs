@@ -207,7 +207,7 @@ impl TextApp {
             return Task::none();
         }
         self.startup_editor_focus = None;
-        if tab.file_path.is_some() && (!tab.is_read_only() || tab.buffer.large().is_some()) {
+        if !tab.is_read_only() || tab.buffer.large().is_some() {
             crate::widget_ids::focus_unclaimed_editor()
         } else {
             Task::none()
