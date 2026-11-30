@@ -392,3 +392,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Middernacht
 text-markdown-preview-bound = Het Markdown-voorbeeld is beperkt tot 1 MiB en 4096 weergave-elementen. U kunt de brontekst blijven bewerken.
+text-large-lines-of = Regels { $first }–{ $last } van { $total }
+text-large-indexing-lines = Regelnummers indexeren… { $percent }%
+text-large-indexing-goto = Regelnummers indexeren… { $percent }% — gaat naar regel { $line } zodra die bereikt is
+text-large-match-of-so-far = { $current } van { $count }+ tot nu toe…
+text-large-matches-so-far = { $count }+ overeenkomsten tot nu toe…
+text-large-match-count = { $count } { $count ->
+    [one] overeenkomst
+   *[other] overeenkomsten
+    }
+text-large-goto-failed = Ga naar regel kon het bestand niet lezen. Probeer het opnieuw.
+text-large-read-only-title = Alleen-lezen geopend om snel te blijven reageren
+text-large-read-only-size-body = Dit bestand is { $size }, meer dan de bewerkingslimiet van { $limit }, dus Text leest het pagina voor pagina van schijf. Zoeken, Ga naar regel en scrollen werken in het hele bestand.
+text-large-read-only-line-body = Eén regel is { $size } lang, meer dan de limiet van { $limit } voor een bewerkbare regel, dus Text toont dit bestand alleen-lezen. Zoeken, Ga naar regel en scrollen werken in het hele bestand.
+text-large-edit-anyway-warning = Toch bewerken laadt het hele bestand in het geheugen, wat traag kan zijn.
+text-large-edit-anyway = Toch bewerken
+text-encoding-too-large = { $name } is te groot om opnieuw te openen als { $encoding }; Text decodeert bestanden tot de bewerkingslimiet.
+text-encoding-decode-failed = { $name } is geen geldige { $encoding }-tekst en is daarom niet zo opnieuw geopend.
+text-encoding-line-too-long = { $name } bevat een regel die te lang is om te bewerken wanneer het als { $encoding } wordt gelezen.
+text-encoding-unrepresentable = { $name } is niet opgeslagen: sommige tekens, zoals ‘{ $example }’ ({ $count } in totaal), kunnen niet in { $encoding } worden geschreven. Gebruik het coderingsmenu in de statusbalk om als UTF-8 op te slaan.
+text-encoding-reopen-dirty = { $name } heeft niet-opgeslagen wijzigingen. Sla ze op of maak ze ongedaan voordat je het met een andere codering opnieuw opent.
+text-encoding-bytes = Bytes
+text-encoding-menu-label = Tekencodering
+text-encoding-reopen-with = Opnieuw openen als { $encoding }
+text-encoding-save-as = Opslaan als { $encoding }
+text-binary-notice-title = Weergegeven als bytes
+text-binary-notice-body = Dit bestand is geen UTF-8-tekst. Als het tekst in een andere codering is, open het dan opnieuw met die codering.
+text-binary-notice-action = Opnieuw openen met codering…

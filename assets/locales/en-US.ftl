@@ -400,3 +400,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Midnight
 text-markdown-preview-bound = Markdown preview is limited to 1 MiB and 4096 display elements. Source editing remains available.
+text-large-lines-of = Lines { $first }–{ $last } of { $total }
+text-large-indexing-lines = Indexing line numbers… { $percent }%
+text-large-indexing-goto = Indexing line numbers… { $percent }% — going to line { $line } when it is reached
+text-large-match-of-so-far = { $current } of { $count }+ so far…
+text-large-matches-so-far = { $count }+ matches so far…
+text-large-match-count = { $count ->
+    [one] { $count } match
+   *[other] { $count } matches
+    }
+text-large-goto-failed = Go to Line couldn't read the file. Try again.
+text-large-read-only-title = Opened read-only to stay responsive
+text-large-read-only-size-body = This file is { $size }, over the { $limit } editing limit, so Text reads it from disk a page at a time. Find, Go to Line and scrolling cover the whole file.
+text-large-read-only-line-body = One line is { $size } long, over the { $limit } limit for an editable line, so Text shows this file read-only. Find, Go to Line and scrolling cover the whole file.
+text-large-edit-anyway-warning = Edit anyway loads the whole file into memory, which can be slow.
+text-large-edit-anyway = Edit anyway
+text-encoding-too-large = { $name } is too large to reopen as { $encoding }; Text decodes files up to its editing limit.
+text-encoding-decode-failed = { $name } isn't valid { $encoding } text, so it wasn't reopened that way.
+text-encoding-line-too-long = { $name } has a line too long to edit when it is read as { $encoding }.
+text-encoding-unrepresentable = { $name } was not saved: some characters, such as “{ $example }” ({ $count } in all), can't be written in { $encoding }. Use the encoding menu in the status bar to save as UTF-8.
+text-encoding-reopen-dirty = { $name } has unsaved changes. Save or undo them before reopening it with another encoding.
+text-encoding-bytes = Bytes
+text-encoding-menu-label = Character encoding
+text-encoding-reopen-with = Reopen with { $encoding }
+text-encoding-save-as = Save as { $encoding }
+text-binary-notice-title = Shown as bytes
+text-binary-notice-body = This file isn't UTF-8 text. If it is text in another encoding, reopen it with that encoding.
+text-binary-notice-action = Reopen with encoding…

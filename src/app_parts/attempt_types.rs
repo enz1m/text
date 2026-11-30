@@ -47,6 +47,7 @@ pub(crate) struct SaveRequest {
     pub(crate) generation: u64,
     pub(crate) destination: PathBuf,
     pub(crate) ending: line_ending::LineEnding,
+    pub(crate) encoding: crate::encoding::TextEncoding,
     pub(crate) document: enzui_core::chunked_text::TextSnapshot,
     pub(crate) rebind: Option<PathBuf>,
     pub(crate) replaces: atomic_save::Replaces,

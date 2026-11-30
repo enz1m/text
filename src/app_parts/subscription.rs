@@ -60,6 +60,15 @@ impl TextApp {
                     .map(|_| Message::DismissPrintStatus),
             );
         }
+        // Paged documents publish line-index and Find progress from their own
+        // threads, which have no wake-up into the runtime.
+        if self.model.tabs.iter().any(|tab| {
+            tab.buffer
+                .large()
+                .is_some_and(large_doc::LargeDocument::needs_poll)
+        }) {
+            subs.push(iced::time::every(large_doc::SCAN_POLL_INTERVAL).map(|_| Message::LargeScanTick));
+        }
         if self.close_drain.is_some() {
             subs.push(iced::time::every(CLOSE_DRAIN_POLL).map(|_| Message::CloseDrainTick));
         }

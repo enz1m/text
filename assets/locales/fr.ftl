@@ -392,3 +392,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Minuit
 text-markdown-preview-bound = L’aperçu Markdown est limité à 1 MiB et à 4096 éléments affichés. Le texte source reste modifiable.
+text-large-lines-of = Lignes { $first }–{ $last } sur { $total }
+text-large-indexing-lines = Indexation des numéros de ligne… { $percent } %
+text-large-indexing-goto = Indexation des numéros de ligne… { $percent } % — passage à la ligne { $line } dès qu’elle est atteinte
+text-large-match-of-so-far = { $current } sur { $count }+ pour l’instant…
+text-large-matches-so-far = { $count }+ résultats pour l’instant…
+text-large-match-count = { $count ->
+    [one] { $count } résultat
+   *[other] { $count } résultats
+    }
+text-large-goto-failed = Aller à la ligne n’a pas pu lire le fichier. Réessayez.
+text-large-read-only-title = Ouvert en lecture seule pour rester réactif
+text-large-read-only-size-body = Ce fichier fait { $size }, au-delà de la limite d’édition de { $limit } ; Text le lit donc depuis le disque page par page. Rechercher, Aller à la ligne et le défilement couvrent tout le fichier.
+text-large-read-only-line-body = Une ligne fait { $size }, au-delà de la limite de { $limit } pour une ligne modifiable ; Text affiche donc ce fichier en lecture seule. Rechercher, Aller à la ligne et le défilement couvrent tout le fichier.
+text-large-edit-anyway-warning = Modifier quand même charge tout le fichier en mémoire, ce qui peut être lent.
+text-large-edit-anyway = Modifier quand même
+text-encoding-too-large = { $name } est trop volumineux pour être rouvert en { $encoding } ; Text décode les fichiers jusqu’à sa limite d’édition.
+text-encoding-decode-failed = { $name } n’est pas un texte { $encoding } valide ; il n’a donc pas été rouvert ainsi.
+text-encoding-line-too-long = { $name } contient une ligne trop longue pour être modifiée lorsqu’il est lu en { $encoding }.
+text-encoding-unrepresentable = { $name } n’a pas été enregistré : certains caractères, comme « { $example } » ({ $count } au total), ne peuvent pas être écrits en { $encoding }. Utilisez le menu d’encodage de la barre d’état pour enregistrer en UTF-8.
+text-encoding-reopen-dirty = { $name } contient des modifications non enregistrées. Enregistrez-les ou annulez-les avant de le rouvrir avec un autre encodage.
+text-encoding-bytes = Octets
+text-encoding-menu-label = Encodage des caractères
+text-encoding-reopen-with = Rouvrir en { $encoding }
+text-encoding-save-as = Enregistrer en { $encoding }
+text-binary-notice-title = Affiché en octets
+text-binary-notice-body = Ce fichier n’est pas du texte UTF-8. S’il s’agit de texte dans un autre encodage, rouvrez-le avec cet encodage.
+text-binary-notice-action = Rouvrir avec un encodage…

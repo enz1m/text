@@ -34,6 +34,11 @@ impl TextApp {
         if let Some(cancel) = &self.search_scan {
             cancel.cancel();
         }
+        for tab in &mut self.model.tabs {
+            if let Some(doc) = tab.buffer.large_mut() {
+                doc.stop_find();
+            }
+        }
         // Retiring the generation stops a late completion painting on the
         // successor tab, including on counter exhaustion.
         let _ = self.model.search.next_generation();
@@ -46,13 +51,18 @@ impl TextApp {
     }
 
     pub(crate) fn recompute_search(&mut self) {
-        // A paged tab's `text_snapshot` is empty, so a recompute would claim
-        // "No matches"; the view shows `UNSEARCHABLE_COUNTER` instead.
+        // A byte preview has no text to search; the view shows
+        // `UNSEARCHABLE_COUNTER` instead of claiming "No matches".
         if !self
             .model
             .active_tab()
             .supports(large_doc::Capability::Find)
         {
+            return;
+        }
+        // A paged document's buffer is empty; it streams Find from disk.
+        if self.model.active_tab().buffer.large().is_some() {
+            self.restart_large_find();
             return;
         }
         // Exhaustion is durable; its error is already published.
@@ -95,6 +105,10 @@ impl TextApp {
 
     pub(crate) fn open_search_at_caret(&mut self) {
         if self.model.search.exhausted {
+            return;
+        }
+        if self.model.active_tab().buffer.large().is_some() {
+            self.restart_large_find();
             return;
         }
         self.model.search.retire_bindings();

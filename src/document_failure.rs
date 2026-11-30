@@ -19,6 +19,9 @@ pub(crate) struct DocumentFailure {
     // `Some` when a save was refused because the file on disk is another
     // revision than the one the tab may replace; holds that revision.
     external_revision: Option<Option<FileIdentity>>,
+    // A complete sentence that replaces the category summary on every route,
+    // for a refusal Text decided rather than an I/O failure.
+    refusal: Option<String>,
 }
 
 impl DocumentFailure {
@@ -34,6 +37,7 @@ impl DocumentFailure {
             )),
             published_not_durable: false,
             external_revision: None,
+            refusal: None,
         }
     }
 
@@ -56,6 +60,7 @@ impl DocumentFailure {
             )),
             published_not_durable,
             external_revision: None,
+            refusal: None,
         }
     }
 
@@ -69,6 +74,7 @@ impl DocumentFailure {
             )),
             published_not_durable: false,
             external_revision: Some(found),
+            refusal: None,
         }
     }
 
@@ -89,6 +95,22 @@ impl DocumentFailure {
             )),
             published_not_durable: false,
             external_revision: None,
+            refusal: None,
+        }
+    }
+
+    // A refusal whose user-facing sentence is already composed.
+    #[must_use]
+    pub(crate) fn from_refusal(path: &Path, sentence: String) -> Self {
+        Self {
+            category: IoFailureCategory::Unknown,
+            escaped_detail: escape_diagnostic(&format!(
+                "path={}; refused={sentence}",
+                path.display()
+            )),
+            published_not_durable: false,
+            external_revision: None,
+            refusal: Some(sentence),
         }
     }
 
@@ -108,6 +130,7 @@ impl DocumentFailure {
             )),
             published_not_durable: false,
             external_revision: None,
+            refusal: None,
         }
     }
 
@@ -118,6 +141,9 @@ impl DocumentFailure {
 
     #[must_use]
     pub(crate) fn open_summary(&self) -> String {
+        if let Some(sentence) = &self.refusal {
+            return sentence.clone();
+        }
         match self.category {
             IoFailureCategory::Permission => enzui_core::localization::text(
                 "text-could-not-read-this-file-because-access-219890",
@@ -136,6 +162,9 @@ impl DocumentFailure {
 
     #[must_use]
     pub(crate) fn reload_summary(&self) -> String {
+        if let Some(sentence) = &self.refusal {
+            return sentence.clone();
+        }
         match self.category {
             IoFailureCategory::Permission => enzui_core::localization::text(
                 "text-could-not-reload-this-document-because-access-8ab709",
@@ -156,6 +185,9 @@ impl DocumentFailure {
 
     #[must_use]
     pub(crate) fn save_summary(&self) -> String {
+        if let Some(sentence) = &self.refusal {
+            return sentence.clone();
+        }
         if self.published_not_durable {
             return enzui_core::localization::text(
                 "text-document-publication-occurred-but-current-on-disk-f0952f",
@@ -187,6 +219,9 @@ impl DocumentFailure {
             |name| name.to_string_lossy(),
         );
         let name = crate::safe_text::bounded_inline(&raw_name);
+        if let Some(sentence) = &self.refusal {
+            return sentence.clone();
+        }
         if self.published_not_durable {
             return enzui_core::localized!("text-document-publication-occurred-for-name-but-current-72de51", "name" => name);
         }

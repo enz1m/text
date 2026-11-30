@@ -17,6 +17,7 @@ impl Message {
                 | Self::WorkspaceReadSettled { .. }
                 | Self::DocumentLoaded { .. }
                 | Self::PagedPageLoaded { .. }
+                | Self::LargeGotoResolved { .. }
                 | Self::SettingsSaved { .. }
                 | Self::RecoveryWritten { .. }
                 | Self::RecoveryDiscardSettled { .. }
@@ -116,6 +117,13 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::DocumentLoaded { .. } => "DocumentLoaded",
             Self::PagedPageLoaded { .. } => "PagedPageLoaded",
             Self::PagedNavigate(..) => "PagedNavigate",
+            Self::LargeScanTick => "LargeScanTick",
+            Self::LargeGotoResolved { .. } => "LargeGotoResolved",
+            Self::LargeEditAnyway => "LargeEditAnyway",
+            Self::ToggleEncodingMenu => "ToggleEncodingMenu",
+            Self::ReopenWithEncoding(..) => "ReopenWithEncoding",
+            Self::SaveWithEncoding(..) => "SaveWithEncoding",
+            Self::DismissReadOnlyNotice => "DismissReadOnlyNotice",
             Self::SettingsSaved { .. } => "SettingsSaved",
             Self::ToggleCounts => "ToggleCounts",
             Self::ToggleLineNumbers => "ToggleLineNumbers",

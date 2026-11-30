@@ -32,6 +32,9 @@ impl Tab {
             externally_changed: false,
             loading: false,
             decoded_lossily: false,
+            allow_large_edit: false,
+            encoding: crate::encoding::TextEncoding::Utf8,
+            chosen_encoding: None,
             opened_from: None,
             buffer: crate::large_doc::DocumentBuffer::Editable,
             load_token: crate::large_doc::LoadToken::default(),
@@ -69,6 +72,9 @@ impl Tab {
             externally_changed: false,
             loading: false,
             decoded_lossily: false,
+            allow_large_edit: false,
+            encoding: crate::encoding::TextEncoding::Utf8,
+            chosen_encoding: None,
             opened_from: None,
             buffer: crate::large_doc::DocumentBuffer::Editable,
             load_token: crate::large_doc::LoadToken::default(),
@@ -171,6 +177,16 @@ impl Tab {
     pub(crate) fn set_line_ending(&mut self, ending: LineEnding) {
         if self.line_ending != ending {
             self.line_ending = ending;
+            self.dirty = true;
+        }
+    }
+
+    // Save in `encoding` from now on; the buffer is unchanged but the file
+    // bytes will differ, so the tab becomes dirty.
+    pub(crate) fn set_save_encoding(&mut self, encoding: crate::encoding::TextEncoding) {
+        if self.encoding != encoding {
+            self.encoding = encoding;
+            self.chosen_encoding = Some(encoding);
             self.dirty = true;
         }
     }

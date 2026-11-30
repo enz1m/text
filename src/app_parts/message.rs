@@ -170,6 +170,22 @@ pub(crate) enum Message {
     // Read-only viewport movement from the shared paged viewer
     // (arrows, Page Up/Down, Home/End, wheel).
     PagedNavigate(enzui_core::paged_text::PagedTextNavigation),
+    // Poll background line-index and Find progress of paged documents.
+    LargeScanTick,
+    // Go to Line resolved a line of a paged document to its first byte.
+    LargeGotoResolved {
+        tab_id: String,
+        token: large_doc::LoadToken,
+        result: Result<Option<u64>, String>,
+    },
+    // Reload the active paged document into the editor despite its size.
+    LargeEditAnyway,
+    ToggleEncodingMenu,
+    // Re-read the active file from disk, decoding it as this encoding.
+    ReopenWithEncoding(crate::encoding::TextEncoding),
+    // Keep the active buffer and write it in this encoding from now on.
+    SaveWithEncoding(crate::encoding::TextEncoding),
+    DismissReadOnlyNotice,
     SettingsSaved {
         generation: u64,
         result: Result<bool, BlockingTaskError>,

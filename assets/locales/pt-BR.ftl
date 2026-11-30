@@ -392,3 +392,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Meia-noite
 text-markdown-preview-bound = A prévia de Markdown é limitada a 1 MiB e 4096 elementos de exibição. A edição do código-fonte continua disponível.
+text-large-lines-of = Linhas { $first }–{ $last } de { $total }
+text-large-indexing-lines = Indexando números de linha… { $percent }%
+text-large-indexing-goto = Indexando números de linha… { $percent }% — vai para a linha { $line } quando ela for alcançada
+text-large-match-of-so-far = { $current } de { $count }+ até agora…
+text-large-matches-so-far = { $count }+ correspondências até agora…
+text-large-match-count = { $count } { $count ->
+    [one] correspondência
+   *[other] correspondências
+    }
+text-large-goto-failed = Ir para a linha não conseguiu ler o arquivo. Tente novamente.
+text-large-read-only-title = Aberto somente para leitura para continuar responsivo
+text-large-read-only-size-body = Este arquivo tem { $size }, acima do limite de edição de { $limit }, então o Text o lê do disco uma página por vez. Localizar, Ir para a linha e a rolagem cobrem o arquivo inteiro.
+text-large-read-only-line-body = Uma linha tem { $size }, acima do limite de { $limit } para uma linha editável, então o Text mostra este arquivo somente para leitura. Localizar, Ir para a linha e a rolagem cobrem o arquivo inteiro.
+text-large-edit-anyway-warning = Editar mesmo assim carrega o arquivo inteiro na memória, o que pode ser lento.
+text-large-edit-anyway = Editar mesmo assim
+text-encoding-too-large = { $name } é grande demais para ser reaberto como { $encoding }; o Text decodifica arquivos até o limite de edição.
+text-encoding-decode-failed = { $name } não é um texto { $encoding } válido, então não foi reaberto dessa forma.
+text-encoding-line-too-long = { $name } tem uma linha longa demais para editar quando lido como { $encoding }.
+text-encoding-unrepresentable = { $name } não foi salvo: alguns caracteres, como “{ $example }” ({ $count } no total), não podem ser gravados em { $encoding }. Use o menu de codificação na barra de status para salvar como UTF-8.
+text-encoding-reopen-dirty = { $name } tem alterações não salvas. Salve ou desfaça-as antes de reabri-lo com outra codificação.
+text-encoding-bytes = Bytes
+text-encoding-menu-label = Codificação de caracteres
+text-encoding-reopen-with = Reabrir como { $encoding }
+text-encoding-save-as = Salvar como { $encoding }
+text-binary-notice-title = Exibido como bytes
+text-binary-notice-body = Este arquivo não é texto UTF-8. Se for texto em outra codificação, reabra-o com essa codificação.
+text-binary-notice-action = Reabrir com codificação…

@@ -93,6 +93,44 @@ impl TextApp {
             None
         };
 
+        let encoding_label = match tab.buffer.large() {
+            Some(doc) if doc.is_binary_preview() => {
+                enzui_core::localization::text("text-encoding-bytes")
+            }
+            Some(_) => crate::encoding::TextEncoding::Utf8.label().to_owned(),
+            None => tab.encoding.label().to_owned(),
+        };
+        let encoding_popup: Option<Element<'_, Message>> = if self.model.encoding_menu_open {
+            let mut menu = enz_menu()
+                .width(220.0)
+                .id_prefix("text-app-encoding-menu")
+                .label(enzui_core::localization::text("text-encoding-menu-label"));
+            if tab.file_path.is_some() {
+                for encoding in crate::encoding::TextEncoding::ALL {
+                    menu = menu.push_item(EnzMenuItem::command(
+                        encoding.menu_keys().0,
+                        enzui_core::localized!("text-encoding-reopen-with", "encoding" => encoding.label()),
+                        Message::ReopenWithEncoding(encoding),
+                    ));
+                }
+            }
+            if tab.supports(large_doc::Capability::Save) {
+                if tab.file_path.is_some() {
+                    menu = menu.push_item(EnzMenuItem::separator("encoding-separator"));
+                }
+                for encoding in crate::encoding::TextEncoding::ALL {
+                    menu = menu.push_item(EnzMenuItem::command(
+                        encoding.menu_keys().1,
+                        enzui_core::localized!("text-encoding-save-as", "encoding" => encoding.label()),
+                        Message::SaveWithEncoding(encoding),
+                    ));
+                }
+            }
+            Some(menu.into())
+        } else {
+            None
+        };
+
         if tab.is_markdown() {
             strip = strip.push_trailing(
                 StatusBarItem::action(
@@ -120,6 +158,20 @@ impl TextApp {
                     Message::OpenStats,
                 )
                 .id(stats_button_id()),
+            )
+            .push_trailing(
+                StatusBarItem::action(encoding_label, Message::ToggleEncodingMenu)
+                    .id(encoding_pill_id())
+                    .anchored_overlay(move |trigger| {
+                        anchored_overlay(trigger, encoding_popup)
+                            .dismiss_on_outside_press(|| Message::DismissPopovers)
+                            .placement(
+                                Placement::new(Side::Top)
+                                    .gap(4.0)
+                                    .alignment(PlacementAlignment::End),
+                            )
+                            .into()
+                    }),
             )
             .push_trailing(
                 StatusBarItem::action(le_label, Message::CycleLineEnding).id(line_ending_pill_id()),
@@ -153,15 +205,17 @@ impl TextApp {
         let s = &self.model.search;
         // A tab switch can put a paged read-only tab under an open bar; it has no
         // match set, so no match state may be claimed.
-        let searchable = self
-            .model
-            .active_tab()
-            .supports(large_doc::Capability::Find);
-        let has_matches = searchable && !s.matches.is_empty();
-        let counter = if searchable {
-            s.counter_label()
-        } else {
-            crate::i18n::domain_text(large_doc::UNSEARCHABLE_COUNTER)
+        let tab = self.model.active_tab();
+        let searchable = tab.supports(large_doc::Capability::Find);
+        let large = tab.buffer.large().filter(|_| searchable);
+        let has_matches = match large {
+            Some(doc) => doc.has_find_matches(),
+            None => searchable && !s.matches.is_empty(),
+        };
+        let counter = match large {
+            Some(doc) => doc.find_counter(&s.query),
+            None if searchable => s.counter_label(),
+            None => crate::i18n::domain_text(large_doc::UNSEARCHABLE_COUNTER),
         };
 
         use enzui_widgets::find_replace_bar::enz_find_option;
@@ -204,7 +258,7 @@ impl TextApp {
         .replacement_width(Length::Fill)
         .close_id(find_close_id())
         .can_navigate(has_matches)
-        .can_replace(has_matches)
+        .can_replace(has_matches && large.is_none())
         .option(enz_find_option(
             "case-sensitive",
             &enzui_core::localization::text("text-match-case-619880"),

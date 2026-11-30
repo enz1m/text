@@ -186,6 +186,7 @@ impl TextApp {
             generation: self.model.tabs[index].snapshot_version(),
             destination: path.to_path_buf(),
             ending: self.model.tabs[index].line_ending,
+            encoding: self.model.tabs[index].encoding,
             document: self.model.tabs[index].snapshot_handle(),
             rebind,
             replaces,
@@ -216,6 +217,23 @@ impl TextApp {
             worker_localizer.scope(|| {
                 #[cfg(test)]
                 let _faults = atomic_save::fault::install(carried_faults);
+                if let Some(found) = worker_request
+                    .encoding
+                    .unrepresentable_in(&worker_request.document)
+                {
+                    let name = worker_request.destination.file_name().map_or_else(
+                        || enzui_core::localization::text("text-this-item-545362"),
+                        |name| name.to_string_lossy().into_owned(),
+                    );
+                    return Err(document_failure::DocumentFailure::from_refusal(
+                        &worker_request.destination,
+                        enzui_core::localized!("text-encoding-unrepresentable",
+                            "name" => crate::safe_text::bounded_inline(&name),
+                            "example" => crate::safe_text::bounded_inline(&found.example.to_string()),
+                            "count" => found.count,
+                            "encoding" => worker_request.encoding.label()),
+                    ));
+                }
                 let bytes = match worker_request.ending {
                     line_ending::LineEnding::Crlf => {
                         atomic_save::DocumentBytes::Crlf(&worker_request.document)
@@ -227,10 +245,11 @@ impl TextApp {
                         atomic_save::DocumentBytes::ChunkedExact(&worker_request.document)
                     }
                 };
-                atomic_save::write_document_with(
+                atomic_save::write_document_encoded(
                     &worker_request.destination,
                     &bytes,
                     worker_request.replaces,
+                    worker_request.encoding,
                 )
                 .map(|_mode| {
                     std::fs::metadata(&worker_request.destination)

@@ -32,11 +32,16 @@ impl TextApp {
             self.model.goto_open = false;
             return Task::none();
         }
-        if let Ok(line) = self.model.goto_query.parse::<usize>() {
+        let mut task = Task::none();
+        if self.model.active_tab().buffer.large().is_some() {
+            if let Ok(line) = self.model.goto_query.parse::<u64>() {
+                task = self.large_goto(line);
+            }
+        } else if let Ok(line) = self.model.goto_query.parse::<usize>() {
             self.goto_line(line);
         }
         self.model.goto_open = false;
-        restore_focus_task(editor_id())
+        Task::batch([task, restore_focus_task(editor_id())])
     }
     pub(crate) fn reduce_goto_open_stats(&mut self) -> Task<Message> {
         let active = self.model.active_tab_id.clone();

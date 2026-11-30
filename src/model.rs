@@ -485,6 +485,14 @@ pub(crate) struct Tab {
     // The file is not valid UTF-8 and shows what decodes; the tab is
     // read-only so a save cannot change bytes the user never edited.
     pub decoded_lossily: bool,
+    // The user chose to edit this file despite its size; loads raise the
+    // read-only threshold to `EDIT_ANYWAY_MAX_BYTES`.
+    pub allow_large_edit: bool,
+    // The encoding the buffer was decoded from and is saved in.
+    pub encoding: crate::encoding::TextEncoding,
+    // An encoding the user chose with "Reopen with"; loads use it instead of
+    // detection.
+    pub chosen_encoding: Option<crate::encoding::TextEncoding>,
     // The tab that was active when this one opened, returned to if the open
     // fails, so a failure never lands the user on an unrelated document.
     pub opened_from: Option<String>,
@@ -551,6 +559,7 @@ pub(crate) struct Model {
     pub settings_open: bool,
     pub shortcuts_open: bool,
     pub language_menu_open: bool,
+    pub encoding_menu_open: bool,
     // Mobile titlebar overflow "…" menu open.
     pub overflow_menu_open: bool,
     // The titlebar tab list (open-document switcher on the strip's overflow
@@ -588,6 +597,7 @@ impl Default for Model {
             settings_open: false,
             shortcuts_open: false,
             language_menu_open: false,
+            encoding_menu_open: false,
             overflow_menu_open: false,
             tab_list_open: false,
             pending_close: None,

@@ -412,3 +412,32 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Północ
 text-markdown-preview-bound = Podgląd Markdown jest ograniczony do 1 MiB i 4096 elementów. Nadal możesz edytować tekst źródłowy.
+text-large-lines-of = Wiersze { $first }–{ $last } z { $total }
+text-large-indexing-lines = Indeksowanie numerów wierszy… { $percent }%
+text-large-indexing-goto = Indeksowanie numerów wierszy… { $percent }% — przejście do wiersza { $line } po jego osiągnięciu
+text-large-match-of-so-far = { $current } z { $count }+ do tej pory…
+text-large-matches-so-far = { $count }+ dopasowań do tej pory…
+text-large-match-count = { $count ->
+    [one] { $count } dopasowanie
+    [few] { $count } dopasowania
+    [many] { $count } dopasowań
+   *[other] { $count } dopasowania
+    }
+text-large-goto-failed = Przejdź do wiersza nie może odczytać pliku. Spróbuj ponownie.
+text-large-read-only-title = Otwarto tylko do odczytu, aby zachować płynność
+text-large-read-only-size-body = Ten plik ma { $size }, czyli więcej niż limit edycji { $limit }, więc Text odczytuje go z dysku strona po stronie. Znajdź, Przejdź do wiersza i przewijanie obejmują cały plik.
+text-large-read-only-line-body = Jeden wiersz ma { $size }, czyli więcej niż limit { $limit } dla edytowalnego wiersza, więc Text pokazuje ten plik tylko do odczytu. Znajdź, Przejdź do wiersza i przewijanie obejmują cały plik.
+text-large-edit-anyway-warning = Edytuj mimo to wczytuje cały plik do pamięci, co może być powolne.
+text-large-edit-anyway = Edytuj mimo to
+text-encoding-too-large = Plik { $name } jest zbyt duży, aby otworzyć go ponownie jako { $encoding }; Text dekoduje pliki do swojego limitu edycji.
+text-encoding-decode-failed = Plik { $name } nie jest poprawnym tekstem { $encoding }, więc nie został w ten sposób otwarty ponownie.
+text-encoding-line-too-long = Plik { $name } odczytany jako { $encoding } zawiera wiersz zbyt długi do edycji.
+text-encoding-unrepresentable = Nie zapisano pliku { $name }: niektórych znaków, takich jak „{ $example }” (łącznie { $count }), nie można zapisać w kodowaniu { $encoding }. Użyj menu kodowania na pasku stanu, aby zapisać jako UTF-8.
+text-encoding-reopen-dirty = Plik { $name } ma niezapisane zmiany. Zapisz je lub cofnij przed ponownym otwarciem w innym kodowaniu.
+text-encoding-bytes = Bajty
+text-encoding-menu-label = Kodowanie znaków
+text-encoding-reopen-with = Otwórz ponownie jako { $encoding }
+text-encoding-save-as = Zapisz jako { $encoding }
+text-binary-notice-title = Wyświetlono jako bajty
+text-binary-notice-body = Ten plik nie jest tekstem UTF-8. Jeśli to tekst w innym kodowaniu, otwórz go ponownie w tym kodowaniu.
+text-binary-notice-action = Otwórz ponownie z kodowaniem…

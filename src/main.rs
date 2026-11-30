@@ -225,6 +225,7 @@ mod picker;
 mod print;
 
 mod editor_theme;
+mod encoding;
 mod markdown_preview;
 mod recovery;
 mod safe_text;
@@ -388,6 +389,14 @@ mod print_route_tests;
 #[cfg(test)]
 #[path = "main_tests/data_loss_tests.rs"]
 mod data_loss_tests;
+
+#[cfg(test)]
+#[path = "main_tests/large_document_tests.rs"]
+mod large_document_tests;
+
+#[cfg(test)]
+#[path = "main_tests/encoding_tests.rs"]
+mod encoding_tests;
 
 // Must match the basename of `io.github.enzui.Text.desktop` so the compositor
 // groups the window with its desktop entry.

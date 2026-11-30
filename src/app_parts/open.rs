@@ -392,14 +392,23 @@ impl TextApp {
         token: large_doc::LoadToken,
         reason: LoadReason,
     ) -> Task<Message> {
-        let threshold = self.model.large_threshold;
+        let threshold = self.load_threshold_for(&tab_id);
+        let chosen = self
+            .model
+            .tabs
+            .iter()
+            .find(|tab| tab.id == tab_id)
+            .and_then(|tab| tab.chosen_encoding);
         let target = path.clone();
+        let worker_localizer = enzui_core::localization::current();
         let failure_tab = tab_id.clone();
         let failure_path = path.clone();
         let failure_workspace = workspace.clone();
         let task = self
             .blocking_tasks
-            .submit(0, move |_| large_doc::load_document(&target, threshold));
+            .submit(0, move |_| {
+                worker_localizer.scope(|| large_doc::load_document_as(&target, threshold, chosen))
+            });
         Task::perform(task, move |settlement| match settlement.into_result() {
             Ok(result) => Message::DocumentLoaded {
                 tab_id: tab_id.clone(),
@@ -418,6 +427,21 @@ impl TextApp {
                 error,
             }),
         })
+    }
+
+    // "Edit anyway" raises the read-only threshold for one tab.
+    pub(crate) fn load_threshold_for(&self, tab_id: &str) -> u64 {
+        let base = self.model.large_threshold;
+        if self
+            .model
+            .tabs
+            .iter()
+            .any(|tab| tab.id == tab_id && tab.allow_large_edit)
+        {
+            base.max(large_doc::EDIT_ANYWAY_MAX_BYTES)
+        } else {
+            base
+        }
     }
 
     pub(crate) fn publish_document_failure(
@@ -454,6 +478,7 @@ impl TextApp {
             Ok(loaded) => {
                 let load_identity = loaded.identity;
                 let decoded_lossily = loaded.decoded_lossily;
+                let encoding = loaded.encoding;
                 let first_page =
                     match self
                         .model
@@ -472,6 +497,7 @@ impl TextApp {
                 let mut tab_workspace_changed = false;
                 if let Some(tab) = self.model.tabs.iter_mut().find(|tab| tab.id == tab_id) {
                     tab.decoded_lossily = decoded_lossily;
+                    tab.encoding = encoding;
                     if reason == LoadReason::Open
                         && let Some(root) = workspace
                     {
@@ -507,6 +533,13 @@ impl TextApp {
                     LoadReason::Reload => {
                         let summary = error.reload_summary();
                         self.publish_document_failure(&error, summary);
+                        // A refused "Reopen with" falls back to detection so the
+                        // tab shows the file again.
+                        let tab = &mut self.model.tabs[index];
+                        if tab.chosen_encoding.take().is_some() {
+                            let workspace = tab.workspace_root.clone();
+                            return self.begin_load(tab_id, path, workspace, LoadReason::Reload);
+                        }
                     }
                     LoadReason::Open => {
                         // Withdraw the optimistic tab; a reused untitled tab resets
@@ -600,8 +633,7 @@ impl TextApp {
             .tabs
             .iter()
             .filter_map(|tab| tab.buffer.large())
-            .filter_map(|doc| doc.viewport_state().resolved())
-            .map(|metrics| metrics.visible_rows)
+            .filter_map(large_doc::LargeDocument::resolved_visible_rows)
             .max()
             .unwrap_or(large_doc::DEFAULT_VISIBLE_ROWS)
     }

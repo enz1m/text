@@ -321,6 +321,27 @@ impl TextApp {
                 result,
             } => self.reduce_document_paged_page_loaded(tab_id, token, *result),
             Message::PagedNavigate(movement) => self.reduce_document_paged_navigate(movement),
+            Message::LargeScanTick => self.reduce_document_large_scan_tick(),
+            Message::LargeGotoResolved {
+                tab_id,
+                token,
+                result,
+            } => self.reduce_document_large_goto_resolved(tab_id, token, result),
+            Message::LargeEditAnyway => self.reduce_document_large_edit_anyway(),
+            Message::ToggleEncodingMenu => {
+                self.model.language_menu_open = false;
+                self.model.encoding_menu_open = !self.model.encoding_menu_open;
+                Task::none()
+            }
+            Message::ReopenWithEncoding(encoding) => {
+                self.reduce_document_reopen_with_encoding(encoding)
+            }
+            Message::SaveWithEncoding(encoding) => self.reduce_document_save_with_encoding(encoding),
+            Message::DismissReadOnlyNotice => {
+                self.read_only_notice_dismissed
+                    .insert(self.model.active_tab_id.clone());
+                Task::none()
+            }
             Message::WorkspaceContext(root, at) => self.reduce_context_workspace_context(root, at),
             Message::SettingsSaved { generation, result } => {
                 self.reduce_context_settings_saved(generation, result)

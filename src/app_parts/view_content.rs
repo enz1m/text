@@ -129,7 +129,34 @@ impl TextApp {
                 .padding(self.spacing().md())
                 .into();
             }
-            // A conditional host wrapper would replace the viewer subtree and its focus state.
+            let label = enzui_core::localized!("text-5c6a8781369d", "name" => crate::safe_text::bounded_inline(&tab.title()), "mode" =>
+                if doc.is_binary_preview() {
+                    enzui_core::localization::text("text-115961becea8")
+                } else {
+                    enzui_core::localization::text("text-be7208bc1b8f")
+                }
+            );
+            if let (Some(index), None) = (doc.index_status(), doc.byte_preview()) {
+                return large_doc::LargeTextView {
+                    state: doc.state(),
+                    viewport: *doc.viewport(),
+                    published_rows: doc.text_rows_cell(),
+                    index,
+                    pending_goto: doc.pending_goto(),
+                    marks: if self.model.search.open {
+                        doc.match_marks()
+                    } else {
+                        Vec::new()
+                    },
+                    label,
+                    id: editor_id(),
+                    theme,
+                    typography: theme.typography,
+                    text_size_px: font_px,
+                    palette: pal,
+                }
+                .into_element();
+            }
             let viewer = match doc.byte_preview() {
                 Some((state, viewport)) => enzui_widgets::paged_text_viewer::enz_paged_byte_viewer(
                     state,
@@ -143,13 +170,7 @@ impl TextApp {
                 ),
             };
             return viewer
-                .label(enzui_core::localized!("text-5c6a8781369d", "name" => crate::safe_text::bounded_inline(&tab.title()), "mode" =>
-                    if doc.is_binary_preview() {
-                        enzui_core::localization::text("text-115961becea8")
-                    } else {
-                        enzui_core::localization::text("text-be7208bc1b8f")
-                    }
-                ))
+                .label(label)
                 .font_from_theme(theme)
                 .typography(theme.typography)
                 .text_size_px(font_px)

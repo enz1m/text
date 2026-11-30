@@ -392,3 +392,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Éjfél
 text-markdown-preview-bound = A Markdown-előnézet legfeljebb 1 MiB adatot és 4096 elemet jelenít meg. A forrásszöveg továbbra is szerkeszthető.
+text-large-lines-of = { $first }–{ $last }. sor, összesen { $total }
+text-large-indexing-lines = Sorszámok indexelése… { $percent }%
+text-large-indexing-goto = Sorszámok indexelése… { $percent }% – a(z) { $line }. sorra ugrik, amint elérhető
+text-large-match-of-so-far = { $current }. / eddig { $count }+…
+text-large-matches-so-far = Eddig { $count }+ találat…
+text-large-match-count = { $count ->
+    [one] { $count } találat
+   *[other] { $count } találat
+    }
+text-large-goto-failed = Az Ugrás sorra nem tudta beolvasni a fájlt. Próbálja újra.
+text-large-read-only-title = Csak olvasásra megnyitva a gyors működés érdekében
+text-large-read-only-size-body = A fájl mérete { $size }, ami meghaladja a { $limit } szerkesztési korlátot, ezért a Text oldalanként olvassa a lemezről. A Keresés, az Ugrás sorra és a görgetés a teljes fájlra kiterjed.
+text-large-read-only-line-body = Az egyik sor { $size } hosszú, ami meghaladja a szerkeszthető sor { $limit } korlátját, ezért a Text csak olvasásra jeleníti meg a fájlt. A Keresés, az Ugrás sorra és a görgetés a teljes fájlra kiterjed.
+text-large-edit-anyway-warning = A Szerkesztés mégis a teljes fájlt a memóriába tölti, ami lassú lehet.
+text-large-edit-anyway = Szerkesztés mégis
+text-encoding-too-large = A(z) { $name } túl nagy ahhoz, hogy { $encoding } kódolással újra megnyíljon; a Text a szerkesztési korlátig dekódol fájlokat.
+text-encoding-decode-failed = A(z) { $name } nem érvényes { $encoding } szöveg, ezért nem nyílt meg így újra.
+text-encoding-line-too-long = A(z) { $name } { $encoding } kódolással olvasva túl hosszú sort tartalmaz a szerkesztéshez.
+text-encoding-unrepresentable = A(z) { $name } nem lett mentve: néhány karakter, például „{ $example }” (összesen { $count }), nem írható { $encoding } kódolással. Az állapotsor kódolási menüjével mentse UTF-8 formátumban.
+text-encoding-reopen-dirty = A(z) { $name } nem mentett módosításokat tartalmaz. Mentse vagy vonja vissza őket, mielőtt más kódolással újra megnyitja.
+text-encoding-bytes = Bájtok
+text-encoding-menu-label = Karakterkódolás
+text-encoding-reopen-with = Újranyitás { $encoding } kódolással
+text-encoding-save-as = Mentés { $encoding } kódolással
+text-binary-notice-title = Bájtokként megjelenítve
+text-binary-notice-body = Ez a fájl nem UTF-8 szöveg. Ha más kódolású szöveg, nyissa meg újra azzal a kódolással.
+text-binary-notice-action = Újranyitás kódolással…

@@ -109,6 +109,25 @@ pub(crate) fn write_document_with(
     document: &DocumentBytes<'_>,
     replaces: Replaces,
 ) -> Result<WriteMode, WriteError> {
+    write_document_encoded(
+        path,
+        document,
+        replaces,
+        crate::encoding::TextEncoding::Utf8,
+    )
+}
+
+// [`write_document_with`], re-encoding the UTF-8 stream as `encoding`.
+//
+// # Errors
+// As [`write_document_with`]; a character `encoding` cannot represent fails
+// before publication.
+pub(crate) fn write_document_encoded(
+    path: &Path,
+    document: &DocumentBytes<'_>,
+    replaces: Replaces,
+    encoding: crate::encoding::TextEncoding,
+) -> Result<WriteMode, WriteError> {
     let policy = match replaces {
         Replaces::Revision(_) => enzui_core::user_file::SavePolicy::ReplaceExisting,
         Replaces::Absent => enzui_core::user_file::SavePolicy::CreateNew,
@@ -134,7 +153,13 @@ pub(crate) fn write_document_with(
             return Err(error);
         }
         let mut output = io::BufWriter::with_capacity(256 * 1024, file);
-        document.stream(&mut output)?;
+        if encoding == crate::encoding::TextEncoding::Utf8 {
+            document.stream(&mut output)?;
+        } else {
+            let mut encoded = crate::encoding::EncodingWriter::new(&mut output, encoding)?;
+            document.stream(&mut encoded)?;
+            encoded.finish()?;
+        }
         std::io::Write::flush(&mut output)?;
         #[cfg(test)]
         fault::run_after_stream(path);

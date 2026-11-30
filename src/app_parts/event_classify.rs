@@ -168,6 +168,14 @@ pub(crate) fn classify_event_for_escape(
             if is_bare_named && !matches!(status, iced::event::Status::Ignored) {
                 return None;
             }
+            // Paging keys nobody claimed move a paged document; the reducer
+            // ignores them for an editable tab, whose editor claims its own.
+            if !modal_owns_keyboard
+                && matches!(status, iced::event::Status::Ignored)
+                && let Some(movement) = unclaimed_paging_key(key, *modifiers)
+            {
+                return Some(Message::PagedNavigate(movement));
+            }
             let shortcut_context = keybindings::ShortcutContext {
                 find_open: matches!(escape_target, Some(EscapeTarget::Find)),
                 modal_owns_keyboard,
@@ -179,4 +187,25 @@ pub(crate) fn classify_event_for_escape(
         _ => {}
     }
     None
+}
+
+fn unclaimed_paging_key(
+    key: &keyboard::Key,
+    modifiers: keyboard::Modifiers,
+) -> Option<enzui_core::paged_text::PagedTextNavigation> {
+    use enzui_core::paged_text::PagedTextNavigation as Nav;
+    use keyboard::key::Named;
+    if modifiers.alt() || modifiers.logo() || modifiers.shift() {
+        return None;
+    }
+    let keyboard::Key::Named(named) = key else {
+        return None;
+    };
+    match (named, modifiers.control()) {
+        (Named::Home, _) => Some(Nav::Home),
+        (Named::End, _) => Some(Nav::End),
+        (Named::PageUp, false) => Some(Nav::PageUp),
+        (Named::PageDown, false) => Some(Nav::PageDown),
+        _ => None,
+    }
 }

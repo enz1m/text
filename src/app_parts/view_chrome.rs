@@ -306,6 +306,9 @@ impl TextApp {
                     .into_element(),
             );
         }
+        if let Some(notice) = self.view_read_only_notice(tab) {
+            notices.push(notice);
+        }
         if tab.externally_changed {
             let body = if tab.dirty {
                 enzui_core::localization::text(
@@ -330,6 +333,59 @@ impl TextApp {
             );
         }
         (!notices.is_empty()).then(|| column(notices).spacing(self.spacing().xs()).into())
+    }
+
+    // Why a large text file opened read-only, and the way out when there is one.
+    pub(crate) fn view_read_only_notice(&self, tab: &Tab) -> Option<Element<'_, Message>> {
+        use enzui_widgets::toast::{ToastTone, enz_toast};
+        let doc = tab.buffer.large()?;
+        if doc.load_error().is_some() || self.read_only_notice_dismissed.contains(&tab.id) {
+            return None;
+        }
+        if doc.is_binary_preview() {
+            return Some(
+                enz_toast(
+                    enzui_core::localization::text("text-binary-notice-title"),
+                    Message::DismissReadOnlyNotice,
+                )
+                .description(enzui_core::localization::text("text-binary-notice-body"))
+                .tone(ToastTone::Info)
+                .action(
+                    enzui_core::localization::text("text-binary-notice-action"),
+                    Message::ToggleEncodingMenu,
+                )
+                .id_prefix("text-binary-preview")
+                .into_element(),
+            );
+        }
+        let limit = large_doc::format_bytes(self.model.large_threshold);
+        let mut body = match doc.reason() {
+            large_doc::PagedReason::LineBytes { observed } => {
+                enzui_core::localized!("text-large-read-only-line-body",
+                    "size" => large_doc::format_bytes(observed),
+                    "limit" => large_doc::format_bytes(large_doc::MAX_EDITABLE_LINE_BYTES as u64))
+            }
+            _ => enzui_core::localized!("text-large-read-only-size-body",
+                "size" => large_doc::format_bytes(doc.byte_len), "limit" => limit),
+        };
+        if doc.can_edit_anyway() {
+            body.push(' ');
+            body.push_str(&enzui_core::localization::text("text-large-edit-anyway-warning"));
+        }
+        let mut notice = enz_toast(
+            enzui_core::localization::text("text-large-read-only-title"),
+            Message::DismissReadOnlyNotice,
+        )
+        .description(body)
+        .tone(ToastTone::Info)
+        .id_prefix("text-large-read-only");
+        if doc.can_edit_anyway() {
+            notice = notice.action(
+                enzui_core::localization::text("text-large-edit-anyway"),
+                Message::LargeEditAnyway,
+            );
+        }
+        Some(notice.into_element())
     }
 
     pub(crate) fn view_print_notification(&self) -> Option<Element<'_, Message>> {

@@ -28,6 +28,11 @@ impl TextApp {
         if self.refuse_capability(large_doc::Capability::Find) {
             return Task::none();
         }
+        if self.model.active_tab().buffer.large().is_some()
+            && self.refuse_capability(large_doc::Capability::Replace)
+        {
+            return Task::none();
+        }
         self.model.goto_open = false;
         self.model.search.open = true;
         self.model.search.replace_open = true;
@@ -63,6 +68,9 @@ impl TextApp {
         if self.refuse_capability(large_doc::Capability::FindStep) {
             return Task::none();
         }
+        if self.model.active_tab().buffer.large().is_some() {
+            return self.large_find_step(large_doc::FindStep::Next);
+        }
         self.model.search.next();
         self.reveal_current_match();
         Task::none()
@@ -70,6 +78,9 @@ impl TextApp {
     pub(crate) fn reduce_find_find_prev(&mut self) -> Task<Message> {
         if self.refuse_capability(large_doc::Capability::FindStep) {
             return Task::none();
+        }
+        if self.model.active_tab().buffer.large().is_some() {
+            return self.large_find_step(large_doc::FindStep::Previous);
         }
         self.model.search.prev();
         self.reveal_current_match();

@@ -392,3 +392,30 @@ text-editor-solarized = Solarized
 text-editor-nord = Nord
 text-editor-midnight = Midnatt
 text-markdown-preview-bound = Förhandsvisning av Markdown är begränsad till 1 MiB och 4096 visningselement. Källtexten går fortfarande att redigera.
+text-large-lines-of = Rader { $first }–{ $last } av { $total }
+text-large-indexing-lines = Indexerar radnummer … { $percent } %
+text-large-indexing-goto = Indexerar radnummer … { $percent } % – går till rad { $line } när den nås
+text-large-match-of-so-far = { $current } av { $count }+ hittills …
+text-large-matches-so-far = { $count }+ träffar hittills …
+text-large-match-count = { $count } { $count ->
+    [one] träff
+   *[other] träffar
+    }
+text-large-goto-failed = Gå till rad kunde inte läsa filen. Försök igen.
+text-large-read-only-title = Öppnad skrivskyddad för att förbli snabb
+text-large-read-only-size-body = Filen är { $size }, över redigeringsgränsen på { $limit }, så Text läser den från disken en sida i taget. Sök, Gå till rad och rullning omfattar hela filen.
+text-large-read-only-line-body = En rad är { $size } lång, över gränsen på { $limit } för en redigerbar rad, så Text visar filen skrivskyddad. Sök, Gå till rad och rullning omfattar hela filen.
+text-large-edit-anyway-warning = Redigera ändå läser in hela filen i minnet, vilket kan gå långsamt.
+text-large-edit-anyway = Redigera ändå
+text-encoding-too-large = { $name } är för stor för att öppnas igen som { $encoding }; Text avkodar filer upp till redigeringsgränsen.
+text-encoding-decode-failed = { $name } är inte giltig { $encoding }-text, så den öppnades inte igen på det sättet.
+text-encoding-line-too-long = { $name } har en rad som är för lång för att redigeras när den läses som { $encoding }.
+text-encoding-unrepresentable = { $name } sparades inte: vissa tecken, till exempel ”{ $example }” ({ $count } totalt), kan inte skrivas i { $encoding }. Använd kodningsmenyn i statusfältet för att spara som UTF-8.
+text-encoding-reopen-dirty = { $name } har osparade ändringar. Spara eller ångra dem innan du öppnar filen igen med en annan kodning.
+text-encoding-bytes = Byte
+text-encoding-menu-label = Teckenkodning
+text-encoding-reopen-with = Öppna igen som { $encoding }
+text-encoding-save-as = Spara som { $encoding }
+text-binary-notice-title = Visas som byte
+text-binary-notice-body = Filen är inte UTF-8-text. Om det är text i en annan kodning kan du öppna den igen med den kodningen.
+text-binary-notice-action = Öppna igen med kodning…

@@ -362,7 +362,11 @@ impl SearchState {
     }
 }
 
-fn compile_regex(query: &str, opts: SearchOptions) -> Result<Regex, String> {
+// The pattern both the editor and the large-document scan compile.
+//
+// # Errors
+// A query longer than [`MAX_QUERY_BYTES`].
+pub(crate) fn search_pattern(query: &str, opts: SearchOptions) -> Result<String, String> {
     // `RegexBuilder` allocates an NFA proportional to the pattern length.
     if query.len() > MAX_QUERY_BYTES {
         return Err(enzui_core::localization::text("text-search-e79364d9dd"));
@@ -372,11 +376,15 @@ fn compile_regex(query: &str, opts: SearchOptions) -> Result<Regex, String> {
     } else {
         regex::escape(query)
     };
-    let pattern = if opts.whole_word {
+    Ok(if opts.whole_word {
         format!(r"\b(?:{base})\b")
     } else {
         base
-    };
+    })
+}
+
+fn compile_regex(query: &str, opts: SearchOptions) -> Result<Regex, String> {
+    let pattern = search_pattern(query, opts)?;
     RegexBuilder::new(&pattern)
         .case_insensitive(!opts.case_sensitive)
         .multi_line(true)

@@ -22,12 +22,28 @@ use enzui_core::paged_text::{
 };
 use enzui_widgets::paged_text_viewer::PagedTextViewportState;
 
+use crate::encoding::TextEncoding;
+
 mod capability;
+mod find;
+mod line_index;
+mod viewer;
 
 pub(crate) use capability::{
     Capability, UNSEARCHABLE_COUNTER, capability_refused_sentence, large_read_only_supports,
     save_refused_sentence,
 };
+pub(crate) use find::{FIND_WINDOW_BYTES, LargeFind, MAX_RETAINED_LARGE_MATCHES};
+pub(crate) use line_index::{
+    INDEX_PAGE_BYTES, IndexStatus, LineIndex, LineLookup, Totals, resolve_line_start,
+};
+pub(crate) use viewer::{LargeTextView, MatchMark};
+
+// The largest file "Edit anyway" loads into the editor.
+pub(crate) const EDIT_ANYWAY_MAX_BYTES: u64 = 256 * 1024 * 1024;
+
+// How often the reducer looks at background index and Find progress.
+pub(crate) const SCAN_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
 
 // Absolute byte ceiling for editable ownership.
 //
@@ -183,6 +199,8 @@ pub(crate) struct LoadedDocument {
     // Whether a decoded snapshot contains replacement characters and must
     // remain read-only. File loads use binary paging instead of lossy snapshots.
     pub decoded_lossily: bool,
+    // The encoding an editable buffer was decoded from and saves back to.
+    pub encoding: TextEncoding,
 }
 
 impl std::fmt::Debug for LoadedDocument {
@@ -299,12 +317,51 @@ pub(crate) fn load_document(
     path: &Path,
     threshold: u64,
 ) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
+    load_document_as(path, threshold, None)
+}
+
+// [`load_document`] with an encoding the user chose; `None` detects UTF-8,
+// UTF-16 with a byte order mark, or legacy single-byte text.
+pub(crate) fn load_document_as(
+    path: &Path,
+    threshold: u64,
+    chosen: Option<TextEncoding>,
+) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
     let (class, initial_identity) = stat_and_classify(path, threshold)?;
+    if let Some(encoding) = chosen.filter(|encoding| *encoding != TextEncoding::Utf8) {
+        let Some(bytes) = read_whole_unchanged(path, class, initial_identity)? else {
+            return Err(crate::document_failure::DocumentFailure::from_refusal(
+                path,
+                enzui_core::localized!("text-encoding-too-large",
+                    "name" => file_label(path), "encoding" => encoding.label()),
+            ));
+        };
+        let Some(text) = encoding.decode(&bytes) else {
+            return Err(crate::document_failure::DocumentFailure::from_refusal(
+                path,
+                enzui_core::localized!("text-encoding-decode-failed",
+                    "name" => file_label(path), "encoding" => encoding.label()),
+            ));
+        };
+        return editable_from_decoded(path, text, threshold, initial_identity, encoding);
+    }
     let paged_source = FilePagedTextSource::open(path)
         .map_err(|error| crate::document_failure::DocumentFailure::from_paged(path, error))?;
     let classification = classify_source(&paged_source)
         .map_err(|error| crate::document_failure::DocumentFailure::from_paged(path, error))?;
     if classification.kind == PreviewKind::Bytes {
+        if chosen.is_none()
+            && paged_source
+                .read_at(0, 64 * 1024)
+                .is_ok_and(|prefix| crate::encoding::plausible_legacy_prefix(&prefix))
+            && let Some(bytes) = read_whole_unchanged(path, class, initial_identity)?
+            && let Some(encoding) = crate::encoding::detect_legacy(&bytes)
+            && let Some(text) = encoding.decode(&bytes)
+            && let Ok(document) =
+                editable_from_decoded(path, text, threshold, initial_identity, encoding)
+        {
+            return Ok(document);
+        }
         return load_binary_preview(path, paged_source, class.byte_len(), initial_identity);
     }
     // Identity binds the metadata decision to the descriptor that supplies pages.
@@ -318,6 +375,7 @@ pub(crate) fn load_document(
             },
             identity: Some(identity),
             decoded_lossily: false,
+            encoding: TextEncoding::Utf8,
         });
     }
 
@@ -382,6 +440,7 @@ pub(crate) fn load_document(
             },
             identity: Some(identity),
             decoded_lossily: false,
+            encoding: TextEncoding::Utf8,
         });
     }
 
@@ -423,6 +482,17 @@ pub(crate) fn load_document(
     // for native shaping, including a truncated UTF-8 scalar at EOF.
     let contents = match String::from_utf8(bytes) {
         Ok(text) if classify_bytes(text.as_bytes(), true) == PreviewKind::Utf8Text => text,
+        Err(error) if chosen.is_none() => {
+            let bytes = error.into_bytes();
+            if let Some(encoding) = crate::encoding::detect_legacy(&bytes)
+                && let Some(text) = encoding.decode(&bytes)
+                && let Ok(document) =
+                    editable_from_decoded(path, text, threshold, final_identity, encoding)
+            {
+                return Ok(document);
+            }
+            return load_binary_preview(path, paged_source, class.byte_len(), final_identity);
+        }
         _ => return load_binary_preview(path, paged_source, class.byte_len(), final_identity),
     };
     let (detected_line_ending, contents) = crate::line_ending::load_normalized_owned(contents);
@@ -441,6 +511,99 @@ pub(crate) fn load_document(
         contents: contents_shape,
         identity: Some(final_identity),
         decoded_lossily: false,
+        encoding: TextEncoding::Utf8,
+    })
+}
+
+fn file_label(path: &Path) -> String {
+    crate::safe_text::bounded_inline(
+        &path
+            .file_name()
+            .map_or_else(|| path.display().to_string(), |name| name.to_string_lossy().into_owned()),
+    )
+}
+
+// The whole file when it fits the editable bound and did not change while it
+// was read; `None` when it is too large to decode into the editor.
+fn read_whole_unchanged(
+    path: &Path,
+    class: DocumentClass,
+    identity: FileIdentity,
+) -> Result<Option<Vec<u8>>, crate::document_failure::DocumentFailure> {
+    if class.is_large() {
+        return Ok(None);
+    }
+    let failure = |error| crate::document_failure::DocumentFailure::from_io(path, error);
+    let mut file = std::fs::File::open(path).map_err(failure)?;
+    let changed = || {
+        crate::document_failure::DocumentFailure::from_detail(
+            path,
+            "file changed while it was being opened; try again",
+        )
+    };
+    if FileIdentity::from_metadata(&file.metadata().map_err(failure)?) != identity {
+        return Err(changed());
+    }
+    let mut bytes = Vec::with_capacity(class.byte_len() as usize);
+    file.read_to_end(&mut bytes).map_err(failure)?;
+    if bytes.len() as u64 != class.byte_len()
+        || FileIdentity::from_metadata(&file.metadata().map_err(failure)?) != identity
+    {
+        return Err(changed());
+    }
+    Ok(Some(bytes))
+}
+
+// Admit text decoded from another encoding under the same line and resident
+// bounds as UTF-8 text.
+fn editable_from_decoded(
+    path: &Path,
+    text: String,
+    threshold: u64,
+    identity: FileIdentity,
+    encoding: TextEncoding,
+) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
+    let decision = editable_budget(threshold.max(text.len() as u64))
+        .assess_reader_stopping(
+            text.len() as u64,
+            std::io::Cursor::new(text.as_bytes()),
+            ResidentStop::ContinueForLineBound,
+        )
+        .map_err(|error| crate::document_failure::DocumentFailure::from_io(path, error))?;
+    let viewport_editable = text.len() as u64 > EAGER_EDITOR_THRESHOLD_BYTES
+        || matches!(
+            &decision,
+            EditableTextDecision::Paged {
+                reason: EditableTextRefusal::ResidentBytes,
+                ..
+            }
+        );
+    if let EditableTextDecision::Paged { reason, .. } = decision
+        && reason != EditableTextRefusal::ResidentBytes
+    {
+        return Err(crate::document_failure::DocumentFailure::from_refusal(
+            path,
+            enzui_core::localized!("text-encoding-line-too-long",
+                "name" => file_label(path), "encoding" => encoding.label()),
+        ));
+    }
+    let (detected_line_ending, contents) = crate::line_ending::load_normalized_owned(text);
+    let contents = if viewport_editable {
+        LoadedContents::EditableViewport {
+            document: TextStore::from_string(contents),
+            detected_line_ending,
+        }
+    } else {
+        LoadedContents::Editable {
+            contents,
+            detected_line_ending,
+        }
+    };
+    Ok(LoadedDocument {
+        contents,
+        identity: Some(identity),
+        decoded_lossily: false,
+        encoding,
     })
 }
 
@@ -461,6 +624,7 @@ fn load_binary_preview(
         },
         identity: Some(identity),
         decoded_lossily: false,
+        encoding: TextEncoding::Utf8,
     })
 }
 
@@ -534,6 +698,75 @@ pub(crate) struct LargeDocument {
     viewport_state: PagedTextViewportState,
     // Why eager editing was refused. The banner says which bound applied.
     reason: PagedReason,
+    // Line index and Find for text pages; byte previews have neither.
+    aids: Option<TextAids>,
+    // Rows the text view last realized, published during layout.
+    text_rows: std::cell::Cell<Option<usize>>,
+}
+
+// A text source that numbers every page the background index has reached.
+struct IndexedSource {
+    inner: Arc<dyn PagedTextSource>,
+    index: Arc<LineIndex>,
+}
+
+impl PagedTextSource for IndexedSource {
+    fn len(&self) -> Result<u64, PagedTextSourceError> {
+        self.inner.len()
+    }
+    fn read_at(&self, offset: u64, length: usize) -> Result<Vec<u8>, PagedTextSourceError> {
+        self.inner.read_at(offset, length)
+    }
+    fn line_prefix_hint(&self, offset: u64) -> Option<u64> {
+        self.index.page_line_number(offset)
+    }
+}
+
+struct TextAids {
+    source: Arc<dyn PagedTextSource>,
+    index: Arc<LineIndex>,
+    find: Option<FindSession>,
+    // A Go to Line request waiting for the index to reach its line.
+    pending_goto: Option<u64>,
+}
+
+struct FindSession {
+    find: Arc<LargeFind>,
+    current: Option<usize>,
+    // The first visible byte when Find started; the first match at or after it
+    // becomes current.
+    origin: u64,
+    // A step that waits for the scan to publish the match it moves to.
+    awaiting: Option<FindStep>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FindStep {
+    First,
+    Next,
+    Previous,
+}
+
+// Work the reducer dispatches after polling background progress.
+#[derive(Default)]
+pub(crate) struct PollOutcome {
+    pub page: Option<PagedTextOperation>,
+    pub goto: Option<(Arc<dyn PagedTextSource>, LineLookup)>,
+}
+
+// Result of asking a paged document for a line.
+pub(crate) enum GotoPlan {
+    Resolve(Arc<dyn PagedTextSource>, LineLookup),
+    // Queued until the index reaches the line.
+    Waiting,
+    Unsupported,
+}
+
+fn spawn_scan(name: &str, work: impl FnOnce() + Send + 'static) -> bool {
+    std::thread::Builder::new()
+        .name(name.to_owned())
+        .spawn(work)
+        .is_ok()
 }
 
 enum DocumentPaging {
@@ -559,10 +792,26 @@ impl LargeDocument {
         visible_rows: usize,
         reason: PagedReason,
     ) -> Result<(Self, PagedTextOperation), String> {
+        let mut aids = None;
         let (paging, operation) = match source.into() {
             PreparedPagedSource::Text(source) => {
+                let index = Arc::new(LineIndex::new(Arc::clone(&source), byte_len));
+                let indexed: Arc<dyn PagedTextSource> = Arc::new(IndexedSource {
+                    inner: Arc::clone(&source),
+                    index: Arc::clone(&index),
+                });
                 let mut state = PagedTextState::new(policy());
-                let operation = state.open(source).map_err(open_failure_sentence)?;
+                let operation = state.open(indexed).map_err(open_failure_sentence)?;
+                let worker = Arc::clone(&index);
+                if !spawn_scan("text-line-index", move || worker.run()) {
+                    index.fail("the line index thread could not start");
+                }
+                aids = Some(TextAids {
+                    source,
+                    index,
+                    find: None,
+                    pending_goto: None,
+                });
                 (
                     DocumentPaging::Text {
                         state,
@@ -590,6 +839,8 @@ impl LargeDocument {
                 paging,
                 viewport_state: PagedTextViewportState::new(),
                 reason,
+                aids,
+                text_rows: std::cell::Cell::new(None),
             },
             operation,
         ))
@@ -640,8 +891,33 @@ impl LargeDocument {
     // current frame by one layout pass, which the policy's overscan covers.
     #[must_use]
     pub(crate) fn published_visible_rows(&self) -> usize {
-        self.viewport_state
-            .visible_rows_or(self.viewport().visible_rows)
+        self.resolved_visible_rows()
+            .unwrap_or(self.viewport().visible_rows)
+    }
+
+    // The row count the last layout realized, if any has run.
+    #[must_use]
+    pub(crate) fn resolved_visible_rows(&self) -> Option<usize> {
+        self.text_rows.get().or_else(|| {
+            self.viewport_state
+                .resolved()
+                .map(|metrics| metrics.visible_rows)
+        })
+    }
+
+    pub(crate) fn text_rows_cell(&self) -> &std::cell::Cell<Option<usize>> {
+        &self.text_rows
+    }
+
+    pub(crate) fn reason(&self) -> PagedReason {
+        self.reason
+    }
+
+    // Whether "Edit anyway" can load this document into the editor: only the
+    // byte ceiling refused it, and its size stays within the forced bound.
+    #[must_use]
+    pub(crate) fn can_edit_anyway(&self) -> bool {
+        self.reason == PagedReason::SourceBytes && self.byte_len <= EDIT_ANYWAY_MAX_BYTES
     }
 
     // Apply a page result. Returns `false` when the framework rejected it as
@@ -748,10 +1024,270 @@ impl LargeDocument {
     }
 
     pub(crate) fn close(&mut self) {
+        self.stop_background();
         match &mut self.paging {
             DocumentPaging::Text { state, .. } => state.close(),
             DocumentPaging::Bytes { state, .. } => state.close(),
         }
+    }
+
+    fn stop_background(&mut self) {
+        if let Some(aids) = &mut self.aids {
+            aids.index.cancel();
+            aids.pending_goto = None;
+            if let Some(session) = aids.find.take() {
+                session.find.cancel();
+            }
+        }
+    }
+
+    // Line-index progress for text pages; `None` for a byte preview.
+    #[must_use]
+    pub(crate) fn index_status(&self) -> Option<IndexStatus> {
+        self.aids.as_ref().map(|aids| aids.index.status())
+    }
+
+    #[must_use]
+    pub(crate) fn pending_goto(&self) -> Option<u64> {
+        self.aids.as_ref().and_then(|aids| aids.pending_goto)
+    }
+
+    // Whether background work still needs the reducer's progress poll.
+    #[must_use]
+    pub(crate) fn needs_poll(&self) -> bool {
+        self.aids.as_ref().is_some_and(|aids| {
+            matches!(aids.index.status(), IndexStatus::Indexing { .. })
+                || aids.pending_goto.is_some()
+                || aids
+                    .find
+                    .as_ref()
+                    .is_some_and(|session| !session.find.progress().done || session.awaiting.is_some())
+        })
+    }
+
+    // Plan Go to Line for one-based `line`.
+    pub(crate) fn goto(&mut self, line: u64) -> GotoPlan {
+        let Some(aids) = &mut self.aids else {
+            return GotoPlan::Unsupported;
+        };
+        match aids.index.lookup(line) {
+            LineLookup::NotYetIndexed => {
+                aids.pending_goto = Some(line);
+                GotoPlan::Waiting
+            }
+            lookup => {
+                aids.pending_goto = None;
+                GotoPlan::Resolve(Arc::clone(&aids.source), lookup)
+            }
+        }
+    }
+
+    // First byte of the topmost visible row.
+    fn visible_start(&self) -> u64 {
+        self.viewport()
+            .materialize_rows(self.state(), 1)
+            .visible_rows()
+            .first()
+            .map_or(self.viewport().anchor_byte, |row| row.byte_range.start)
+    }
+
+    fn visible_bytes(&self) -> Option<std::ops::Range<u64>> {
+        let frame = self
+            .viewport()
+            .materialize_rows(self.state(), self.published_visible_rows());
+        let rows = frame.visible_rows();
+        Some(rows.first()?.byte_range.start..rows.last()?.byte_range.end)
+    }
+
+    // Start a streaming Find, replacing any earlier one.
+    pub(crate) fn start_find(&mut self, query: &str, options: crate::search::SearchOptions) {
+        let origin = self.visible_start();
+        let Some(aids) = &mut self.aids else {
+            return;
+        };
+        if let Some(previous) = aids.find.take() {
+            previous.find.cancel();
+        }
+        if query.is_empty() {
+            return;
+        }
+        let find = Arc::new(LargeFind::new(query.to_owned(), options));
+        let worker = Arc::clone(&find);
+        let source = Arc::clone(&aids.source);
+        if !spawn_scan("text-large-find", move || worker.run(source.as_ref())) {
+            let mut progress = find.progress();
+            progress.error = Some(enzui_core::localization::text("text-search-38272f397b"));
+            progress.done = true;
+        }
+        aids.find = Some(FindSession {
+            find,
+            current: None,
+            origin,
+            awaiting: Some(FindStep::First),
+        });
+    }
+
+    pub(crate) fn stop_find(&mut self) {
+        if let Some(session) = self.aids.as_mut().and_then(|aids| aids.find.take()) {
+            session.find.cancel();
+        }
+    }
+
+    #[must_use]
+    pub(crate) fn has_find_matches(&self) -> bool {
+        self.find_session()
+            .is_some_and(|session| !session.find.progress().matches.is_empty())
+    }
+
+    fn find_session(&self) -> Option<&FindSession> {
+        self.aids.as_ref().and_then(|aids| aids.find.as_ref())
+    }
+
+    // Move the current match and reveal it, or wait for the scan to reach one.
+    pub(crate) fn step_find(&mut self, step: FindStep) -> Option<PagedTextOperation> {
+        let visible_start = self.visible_start();
+        let session = self.aids.as_mut()?.find.as_mut()?;
+        let progress = session.find.progress();
+        let count = progress.matches.len();
+        let done = progress.done;
+        let target = match (step, session.current) {
+            (FindStep::First, _) => {
+                let at = find::first_at_or_after(&progress.matches, session.origin);
+                if at < count {
+                    Some(at)
+                } else if done && count > 0 {
+                    Some(0)
+                } else {
+                    None
+                }
+            }
+            (FindStep::Next, Some(i)) if i + 1 < count => Some(i + 1),
+            (FindStep::Next, Some(_)) => (done && count > 0).then_some(0),
+            (FindStep::Next, None) => {
+                let at = find::first_at_or_after(&progress.matches, visible_start);
+                if at < count {
+                    Some(at)
+                } else {
+                    (done && count > 0).then_some(0)
+                }
+            }
+            (FindStep::Previous, Some(i)) if i > 0 => Some(i - 1),
+            (FindStep::Previous, Some(_)) => (done && count > 0).then(|| count - 1),
+            (FindStep::Previous, None) => {
+                let at = find::first_at_or_after(&progress.matches, visible_start);
+                if at > 0 {
+                    Some(at - 1)
+                } else {
+                    (done && count > 0).then(|| count - 1)
+                }
+            }
+        };
+        let Some(index) = target else {
+            drop(progress);
+            session.awaiting = (!done).then_some(step);
+            return None;
+        };
+        let start = progress.matches[index].start;
+        drop(progress);
+        session.current = Some(index);
+        session.awaiting = None;
+        if self
+            .visible_bytes()
+            .is_some_and(|visible| visible.contains(&start))
+        {
+            return None;
+        }
+        self.navigate(PagedTextNavigation::SeekByte(start))
+    }
+
+    // Apply background progress: a waiting Find step or Go to Line.
+    pub(crate) fn poll(&mut self) -> PollOutcome {
+        let mut outcome = PollOutcome::default();
+        let Some(aids) = &mut self.aids else {
+            return outcome;
+        };
+        if let Some(line) = aids.pending_goto {
+            let lookup = aids.index.lookup(line);
+            if lookup != LineLookup::NotYetIndexed {
+                aids.pending_goto = None;
+                outcome.goto = Some((Arc::clone(&aids.source), lookup));
+            } else if matches!(aids.index.status(), IndexStatus::Failed) {
+                aids.pending_goto = None;
+            }
+        }
+        if let Some(step) = aids.find.as_ref().and_then(|session| session.awaiting) {
+            outcome.page = self.step_find(step);
+        }
+        outcome
+    }
+
+    // Retained matches overlapping the cached page under the viewport.
+    #[must_use]
+    pub(crate) fn match_marks(&self) -> Vec<MatchMark> {
+        let Some(session) = self.find_session() else {
+            return Vec::new();
+        };
+        let chunk = self.chunk_size() as u64;
+        let page_start = self.viewport().anchor_byte / chunk * chunk;
+        // A page can extend a few bytes past its nominal end to finish a scalar.
+        let window = page_start.saturating_sub(8)..page_start.saturating_add(chunk + 8);
+        let progress = session.find.progress();
+        let first = progress
+            .matches
+            .partition_point(|m| m.end <= window.start);
+        progress.matches[first..]
+            .iter()
+            .enumerate()
+            .take_while(|(_, m)| m.start < window.end)
+            .map(|(offset, m)| MatchMark {
+                bytes: m.clone(),
+                current: session.current == Some(first + offset),
+            })
+            .collect()
+    }
+
+    // The find bar's counter for this document.
+    #[must_use]
+    pub(crate) fn find_counter(&self, query: &str) -> String {
+        if query.is_empty() {
+            return String::new();
+        }
+        let Some(session) = self.find_session() else {
+            return String::new();
+        };
+        let progress = session.find.progress();
+        if let Some(error) = &progress.error {
+            return enzui_core::localized!("text-error-p0-8904a2", "p0" => error);
+        }
+        let total = crate::i18n::number(progress.total);
+        match (progress.done, session.current) {
+            (true, _) if progress.total == 0 => {
+                enzui_core::localization::text("text-no-matches-2df01a")
+            }
+            (true, Some(i)) if progress.total > progress.matches.len() as u64 => {
+                enzui_core::localized!("text-p0-of-p1-shown-p2-matches-5a1e2b",
+                    "p0" => crate::i18n::number(i + 1),
+                    "p1" => crate::i18n::number(progress.matches.len()),
+                    "p2" => total)
+            }
+            (true, Some(i)) => enzui_core::localized!("text-p0-of-p1-7667c1",
+                "p0" => crate::i18n::number(i + 1), "p1" => total),
+            (true, None) => {
+                enzui_core::localized!("text-large-match-count", "count" => progress.total)
+            }
+            (_, _) if progress.total == 0 => {
+                enzui_core::localization::text("text-searching-c31723")
+            }
+            (_, Some(i)) => enzui_core::localized!("text-large-match-of-so-far",
+                "current" => crate::i18n::number(i + 1), "count" => total),
+            (_, None) => enzui_core::localized!("text-large-matches-so-far", "count" => total),
+        }
+    }
+}
+
+impl Drop for LargeDocument {
+    fn drop(&mut self) {
+        self.stop_background();
     }
 }
 
@@ -786,7 +1322,7 @@ impl DocumentBuffer {
     pub(crate) fn supports(&self, capability: Capability) -> bool {
         match self {
             Self::Editable => true,
-            Self::LargeReadOnly(_) => large_read_only_supports(capability),
+            Self::LargeReadOnly(doc) => large_read_only_supports(capability, doc.is_binary_preview()),
         }
     }
 

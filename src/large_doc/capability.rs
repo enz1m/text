@@ -68,17 +68,16 @@ impl Capability {
 
 // Whether a `LargeReadOnly` document supports `capability`.
 //
-// It supports none; the exhaustive `match` forces a decision for each new
-// variant.
+// Text pages support the commands the background line index and streaming
+// Find serve; a byte preview supports none. The exhaustive `match` forces a
+// decision for each new variant.
 #[must_use]
-pub(crate) fn large_read_only_supports(capability: Capability) -> bool {
+pub(crate) fn large_read_only_supports(capability: Capability, byte_preview: bool) -> bool {
     match capability {
+        Capability::Find | Capability::FindStep | Capability::Goto => !byte_preview,
         Capability::Edit
         | Capability::Save
-        | Capability::Find
-        | Capability::FindStep
         | Capability::Replace
-        | Capability::Goto
         | Capability::Stats
         | Capability::WordWrap
         | Capability::LineEnding

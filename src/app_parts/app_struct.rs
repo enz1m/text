@@ -40,6 +40,8 @@ pub(crate) struct TextApp {
     // The (tab id, error) of a dismissed large-document load error; a new
     // error, or another tab's, shows again.
     pub(crate) large_load_notice_dismissed: Option<(String, String)>,
+    // Tabs whose read-only explanation the user dismissed.
+    pub(crate) read_only_notice_dismissed: std::collections::BTreeSet<String>,
     pub(crate) session_write_generation: u64,
     pub(crate) session_write_inflight: bool,
     pub(crate) session_write_baseline: session::SessionSnapshot,

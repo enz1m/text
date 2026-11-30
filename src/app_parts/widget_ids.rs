@@ -14,6 +14,10 @@ pub(crate) fn language_pill_id() -> iced::advanced::widget::Id {
     iced::advanced::widget::Id::new("text-app.status.language")
 }
 
+pub(crate) fn encoding_pill_id() -> iced::advanced::widget::Id {
+    iced::advanced::widget::Id::new("text-app.status.encoding")
+}
+
 pub(crate) fn line_ending_pill_id() -> iced::advanced::widget::Id {
     iced::advanced::widget::Id::new("text-app.status.line-ending")
 }
