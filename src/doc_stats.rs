@@ -44,8 +44,7 @@ pub(crate) fn document_stats(text: &str) -> Stats {
         }
     }
     let words = text.split_whitespace().count();
-    // A trailing newline opens a final line for the caret.
-    let lines = crate::doc_index::line_count_of(text);
+    let lines = text.lines().count();
     let bytes = text.len();
     Stats {
         chars,
@@ -79,7 +78,39 @@ pub(crate) fn document_stats_snapshot(snapshot: &enzui_core::chunked_text::TextS
         chars,
         chars_no_spaces,
         words,
-        lines: snapshot.line_count(),
+        lines: crate::doc_index::statistics_line_count(snapshot),
         bytes: snapshot.len(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn statistics_count_lines_without_the_trailing_caret_row() {
+        use enzui_core::chunked_text::TextStore;
+
+        for (text, expected) in [
+            ("", 0),
+            ("one", 1),
+            ("one\n", 1),
+            ("one\r\n", 1),
+            ("one\n\n", 2),
+            ("one\n\ntwo", 3),
+        ] {
+            let store = TextStore::from_string(text.to_owned());
+            assert_eq!(document_stats(text).lines, expected, "{text:?}");
+            assert_eq!(
+                document_stats_snapshot(store.current()).lines,
+                expected,
+                "{text:?}",
+            );
+            assert_eq!(
+                crate::stats::text_stats_snapshot(store.current()).lines,
+                expected,
+                "{text:?}",
+            );
+        }
     }
 }

@@ -515,8 +515,8 @@ impl Tab {
         value
     }
 
-    fn display_lines(&self) -> usize {
-        self.document.current().line_count()
+    pub(crate) fn statistics_line_count(&self) -> usize {
+        crate::doc_index::statistics_line_count(self.document.current())
     }
 }
 // A Replace All plan that [`Tab::preflight_replace_spans`] proved admissible,

@@ -2,8 +2,10 @@
 //!
 //! Native editor position indexes are UTF-8 bytes, not character columns.
 
-pub(crate) fn line_count_of(text: &str) -> usize {
-    text.bytes().filter(|byte| *byte == b'\n').count() + 1
+pub(crate) fn statistics_line_count(snapshot: &enzui_core::chunked_text::TextSnapshot) -> usize {
+    let editor_lines = snapshot.line_count();
+    let ends_at_empty_line = snapshot.line_start(editor_lines - 1) == Some(snapshot.len());
+    editor_lines - usize::from(ends_at_empty_line)
 }
 
 // How many bytes one applied `EditDelta` inserted and deleted.

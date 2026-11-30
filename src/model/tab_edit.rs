@@ -164,7 +164,7 @@ impl Tab {
 
     pub(crate) fn patch_stats(&mut self, counts: EditCounts) {
         let version = self.snapshot_version;
-        let lines = self.display_lines();
+        let lines = self.statistics_line_count();
         let shift = |value: usize, by: isize| value.saturating_add_signed(by);
 
         if let Some((_, mut stats)) = self.text_stats_cache.get() {

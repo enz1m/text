@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 — 2026-11-30
+
+- Count a final newline as a line ending in document statistics.
+
 ## 0.1.2
 
 - Open a file from your file manager while Text is closed and start typing as soon as the editor appears.

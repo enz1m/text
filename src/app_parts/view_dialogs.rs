@@ -55,7 +55,7 @@ impl TextApp {
                 }
                 // Only a buffer whose counts were deferred reports counting.
                 None if tab.stats_pending() => {
-                    enzui_core::localized!("text-counting-p0-lines-c30674", "p0" => tab.total_lines())
+                    enzui_core::localized!("text-counting-p0-lines-c30674", "p0" => tab.statistics_line_count())
                 }
                 None => {
                     let s = tab.text_stats();

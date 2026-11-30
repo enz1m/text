@@ -26,7 +26,7 @@ pub(crate) fn text_stats_snapshot(snapshot: &enzui_core::chunked_text::TextSnaps
     TextStats {
         chars,
         words,
-        lines: snapshot.line_count(),
+        lines: crate::doc_index::statistics_line_count(snapshot),
     }
 }
 

@@ -50,6 +50,13 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.5" date="2026-11-30">
+      <description>
+        <ul>
+          <li>Count a final newline as a line ending in document statistics.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.4" date="2026-11-28">
       <description><p>Update enzUI and iced for more efficient redraws on supported Wayland systems and press-and-hold number controls.</p></description>
     </release>
