@@ -61,6 +61,7 @@ impl Message {
 impl enzui_core::crash_report::MessageKind for Message {
     fn message_kind(&self) -> &'static str {
         match self {
+            Self::ReadAloud(_) => "ReadAloud",
             Self::Desktop(_) => "Desktop",
             Self::NoOp => "NoOp",
             Self::TabStripScrolled(..) => "TabStripScrolled",

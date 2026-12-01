@@ -151,6 +151,9 @@ impl TextApp {
         // `StatusBarItem::Action` has no disabled state, so pills a paged tab
         // cannot honour stay operable and refuse with the keyboard route's
         // explanation (`refuse_capability`).
+        if !tab.loading && tab.buffer.large().is_none() {
+            strip = strip.push_trailing(self.read_aloud_button());
+        }
         strip = strip
             .push_trailing(
                 StatusBarItem::action(

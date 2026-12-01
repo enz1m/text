@@ -20,6 +20,7 @@ impl TextApp {
                 MotionEffect::Size(MotionAxis::Vertical),
             )
             .into(),
+            self.view_read_aloud_error(),
             self.view_editor_row(),
             container(self.view_status_bar(self.model.active_tab()))
                 .padding(Padding::from([0.0, 0.0]).bottom(EDITOR_INTERNAL_PAD))

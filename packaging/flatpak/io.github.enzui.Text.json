@@ -10,6 +10,8 @@
   "command": "text-app",
   "finish-args": [
     "--socket=wayland",
+    "--talk-name=org.enzimos.AI1",
+    "--socket=pulseaudio",
     "--device=dri"
   ],
   "build-options": {
@@ -36,8 +38,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/text/releases/download/v0.1.9/text-cargo-vendor-0.1.9.tar.xz",
-          "sha256": "b279ed78e9b44b699c95d23e141a27a0f4932f0e6f7bf1ab603c22e0fd2bce1c",
+          "url": "https://github.com/enz1m/text/releases/download/v0.1.10/text-cargo-vendor-0.1.10.tar.xz",
+          "sha256": "db1cc2b9468f7e55bd27d190aad9041ec4f4bc9a8d95e25fe8a5a3bf01cce65b",
           "strip-components": 1
         },
         {

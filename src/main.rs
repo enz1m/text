@@ -214,6 +214,7 @@ mod center;
 mod keybindings;
 mod large_doc;
 mod line_ending;
+mod read_aloud;
 
 #[path = "match_ink.rs"]
 mod match_ink;

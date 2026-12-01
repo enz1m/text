@@ -4,6 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    ReadAloud(crate::read_aloud::Action),
     Desktop(crate::desktop::DesktopEvent),
     NoOp,
     TabStripScrolled(iced::widget::scrollable::Viewport),

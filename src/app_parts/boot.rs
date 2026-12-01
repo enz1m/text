@@ -653,6 +653,7 @@ impl TextApp {
             close_save_attempt: None,
             picker,
             document_failure_diagnostic: None,
+            read_aloud: Default::default(),
             workspaces,
             session_store,
             settings_persistence_enabled,

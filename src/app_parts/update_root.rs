@@ -42,6 +42,7 @@ impl TextApp {
         self.sync_settings_presentation();
         let before_focus = self.sync_dialog_focus();
         let task = self.update_inner(message);
+        self.reconcile_read_aloud();
         self.sync_settings_presentation();
         self.settle_desktop_drops();
         let desktop = self.flush_desktop_opens();
@@ -133,6 +134,7 @@ impl TextApp {
 
     pub(crate) fn update_inner(&mut self, message: Message) -> Task<Message> {
         match message {
+            Message::ReadAloud(action) => self.update_read_aloud(action),
             Message::RevealActiveTab => self.reveal_active_tab(),
             Message::TabStripScrolled(viewport) => {
                 self.tab_strip.offset = viewport.absolute_offset().x;

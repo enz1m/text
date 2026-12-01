@@ -919,7 +919,7 @@ dependencies = [
 [[package]]
 name = "enzui-activity"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -931,7 +931,7 @@ dependencies = [
 [[package]]
 name = "enzui-agent"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "enzui-center-protocol",
  "enzui-security",
@@ -943,9 +943,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "enzui-ai"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
+dependencies = [
+ "futures-util",
+ "rustix",
+ "serde",
+ "tokio",
+ "zbus",
+]
+
+[[package]]
 name = "enzui-center-protocol"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "enzui-security",
  "hex",
@@ -956,7 +968,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "enzui-core",
  "enzui-security",
@@ -970,7 +982,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard-runtime"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "enzui-clipboard",
  "enzui-core",
@@ -986,7 +998,7 @@ dependencies = [
 [[package]]
 name = "enzui-core"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "accesskit",
  "ashpd",
@@ -1033,17 +1045,17 @@ dependencies = [
 [[package]]
 name = "enzui-icons"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 
 [[package]]
 name = "enzui-parent-lease"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 
 [[package]]
 name = "enzui-security"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "rustix",
 ]
@@ -1051,7 +1063,7 @@ dependencies = [
 [[package]]
 name = "enzui-services"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "cc",
  "enzui-core",
@@ -1066,7 +1078,7 @@ dependencies = [
 [[package]]
 name = "enzui-theme"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "iced_core",
  "iced_futures",
@@ -1076,7 +1088,7 @@ dependencies = [
 [[package]]
 name = "enzui-wayland"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "enzui-core",
  "enzui-parent-lease",
@@ -1089,7 +1101,7 @@ dependencies = [
 [[package]]
 name = "enzui-widgets"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=cadbc578bc7d507d452fa38b01e528e05abe43a4#cadbc578bc7d507d452fa38b01e528e05abe43a4"
+source = "git+https://github.com/enz1m/enzui.git?rev=038ee47f912f5e86d0d3d22e9b0666e92a0052b4#038ee47f912f5e86d0d3d22e9b0666e92a0052b4"
 dependencies = [
  "bytemuck",
  "enzui-clipboard",
@@ -4095,10 +4107,11 @@ dependencies = [
 
 [[package]]
 name = "text-app"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "enzui-activity",
  "enzui-agent",
+ "enzui-ai",
  "enzui-clipboard",
  "enzui-core",
  "enzui-icons",
@@ -4115,6 +4128,7 @@ dependencies = [
  "rustix",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -4573,6 +4587,7 @@ version = "1.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf3923a6f5c4c6382e0b653c4117f48d631ea17f38ed86e2a828e6f7412f5239"
 dependencies = [
+ "getrandom 0.4.3",
  "js-sys",
  "serde_core",
  "wasm-bindgen",
