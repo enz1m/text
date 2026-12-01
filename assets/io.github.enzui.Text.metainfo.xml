@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.9" date="2026-12-01">
+      <description><p>Lay out lines with many missing characters faster, choose Chinese fonts by region, and include graphics stability fixes.</p></description>
+    </release>
     <release version="0.1.8" date="2026-11-30">
       <description><p>Find and navigate large documents, reopen files with a legacy text encoding, and start typing when Text opens.</p></description>
     </release>
