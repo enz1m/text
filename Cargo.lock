@@ -4125,6 +4125,7 @@ dependencies = [
  "iced_renderer",
  "iced_test",
  "log",
+ "memchr",
  "regex",
  "rustix",
  "serde",

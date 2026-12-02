@@ -232,3 +232,30 @@ fn a_save_before_the_watch_poll_keeps_external_revisions_until_acknowledged() {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "draft two");
     });
 }
+
+#[test]
+fn opening_and_saving_keeps_uniform_line_endings_byte_exact() {
+    crate::test_fixture::with_locale(|| {
+        let exact: [&[u8]; 6] = [
+            "café\r\n日\r\nlast".as_bytes(),
+            b"\r\n\r\na\r\n\r\n",
+            b"a\rb\r\r",
+            b"lone\rcr",
+            b"a\nb\n\nc",
+            b"\xef\xbb\xbfbom\r\nline\r\n",
+        ];
+        let mixed: (&[u8], &[u8]) = (b"a\r\nb\nc\rd\n\re", b"a\nb\nc\nd\ne");
+        for (source, saved) in exact.iter().map(|bytes| (*bytes, *bytes)).chain([mixed]) {
+            let dir = TempDir::new();
+            let path = dir.write("doc.txt", source);
+            let mut app = TextApp::for_test();
+            assert!(app.open_path(&path));
+            let snapshot = app.model.active_tab().snapshot();
+            assert!(!snapshot.contains('\r'));
+            dirty(&mut app, &snapshot);
+            let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+            assert!(!app.model.active_tab().dirty);
+            assert_eq!(std::fs::read(&path).unwrap(), saved);
+        }
+    });
+}

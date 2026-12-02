@@ -22,6 +22,7 @@ portal-dbus = ["enzui-core/portal-dbus"]
 enzui-ai = { git = "https://github.com/enz1m/enzui.git", rev = "a25790678157242c022c65922fbc97651fda7265" }
 tokio = { version = "1", features = ["macros", "process"] }
 log = "0.4"
+memchr = "2"
 enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "a25790678157242c022c65922fbc97651fda7265" }
 enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "a25790678157242c022c65922fbc97651fda7265" }
 enzui-activity = { git = "https://github.com/enz1m/enzui.git", rev = "a25790678157242c022c65922fbc97651fda7265" }
