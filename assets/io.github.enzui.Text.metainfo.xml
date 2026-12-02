@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.11" date="2026-12-02">
+      <description><p>Large files open faster.</p></description>
+    </release>
     <release version="0.1.10" date="2026-12-01">
       <description><p>Listen to a document or selected text with Read Aloud.</p></description>
     </release>

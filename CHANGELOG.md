@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11 — 2026-12-02
+
+- Large files open faster.
+
 ## Unreleased
 
 - Read the selection or document aloud with a local voice and stop playback from the status bar.
