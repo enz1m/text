@@ -13,8 +13,7 @@ use enzui_core::editable_text_budget::{
 };
 use enzui_core::file_watch::FileIdentity;
 use enzui_core::paged_bytes::{
-    PagedByteSource, PagedByteState, PagedByteViewport, PreviewKind, classify_bytes,
-    classify_source,
+    PagedByteSource, PagedByteState, PagedByteViewport, PreviewKind, classify_source, classify_text,
 };
 use enzui_core::paged_text::{
     FilePagedTextSource, NavigateOutcome, PagedTextNavigation, PagedTextOperation, PagedTextPolicy,
@@ -479,7 +478,7 @@ pub(crate) fn load_document_as(
     // A text-like prefix does not establish that the complete buffer is safe
     // for native shaping, including a truncated UTF-8 scalar at EOF.
     let contents = match String::from_utf8(bytes) {
-        Ok(text) if classify_bytes(text.as_bytes(), true) == PreviewKind::Utf8Text => text,
+        Ok(text) if classify_text(&text) == PreviewKind::Utf8Text => text,
         Err(error) if chosen.is_none() => {
             let bytes = error.into_bytes();
             if let Some(encoding) = crate::encoding::detect_legacy(&bytes)
