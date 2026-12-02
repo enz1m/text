@@ -419,3 +419,16 @@ text-encoding-save-as = Spara som { $encoding }
 text-binary-notice-title = Visas som byte
 text-binary-notice-body = Filen är inte UTF-8-text. Om det är text i en annan kodning kan du öppna den igen med den kodningen.
 text-binary-notice-action = Öppna igen med kodning…
+
+text-read-aloud-start = Läs upp
+text-read-aloud-stop = Sluta läsa upp
+text-read-aloud-empty = Det finns ingen text att läsa upp.
+text-read-aloud-prompt = Det gick inte att öppna AI:s behörighetsfråga.
+text-read-aloud-shorter = Markera ett kortare avsnitt att läsa upp.
+text-read-aloud-selection = Det gick inte att läsa den markerade texten.
+text-read-aloud-playback-start = Det gick inte att starta ljudet för uppläsningen.
+text-read-aloud-playback = Det gick inte att spela upp ljudet för uppläsningen.
+text-read-aloud-install = Installera en röst i Inställningar för att läsa upp text.
+text-read-aloud-disabled = Talsyntes är avstängd i Inställningar.
+text-read-aloud-busy = Lokal AI är upptagen. Försök igen om en stund.
+text-read-aloud-failed = Det gick inte att slutföra uppläsningen.

@@ -50,3 +50,17 @@ pub(crate) fn number(value: impl ToString) -> String {
         })
         .unwrap_or(value)
 }
+
+#[cfg(test)]
+#[test]
+fn read_aloud_messages_resolve_in_the_active_locale() {
+    let german = for_locales(vec!["de".parse().expect("locale")]);
+    german.scope(|| {
+        assert_eq!(domain_text("Read aloud"), "Vorlesen");
+        assert_eq!(domain_text("Stop reading"), "Vorlesen beenden");
+        assert_eq!(
+            domain_text("Select a shorter passage for Read aloud."),
+            "Wählen Sie zum Vorlesen einen kürzeren Abschnitt."
+        );
+    });
+}

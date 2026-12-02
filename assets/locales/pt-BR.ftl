@@ -419,3 +419,16 @@ text-encoding-save-as = Salvar como { $encoding }
 text-binary-notice-title = Exibido como bytes
 text-binary-notice-body = Este arquivo não é texto UTF-8. Se for texto em outra codificação, reabra-o com essa codificação.
 text-binary-notice-action = Reabrir com codificação…
+
+text-read-aloud-start = Ler em voz alta
+text-read-aloud-stop = Parar leitura
+text-read-aloud-empty = Não há texto para ler.
+text-read-aloud-prompt = Não foi possível abrir o pedido de permissão da IA.
+text-read-aloud-shorter = Selecione um trecho mais curto para ler em voz alta.
+text-read-aloud-selection = Não foi possível ler o texto selecionado.
+text-read-aloud-playback-start = Não foi possível iniciar o áudio da leitura em voz alta.
+text-read-aloud-playback = Não foi possível reproduzir o áudio da leitura em voz alta.
+text-read-aloud-install = Instale uma voz nos Ajustes para ler em voz alta.
+text-read-aloud-disabled = A síntese de voz está desativada nos Ajustes.
+text-read-aloud-busy = A IA local está ocupada. Tente novamente em instantes.
+text-read-aloud-failed = Não foi possível concluir a leitura em voz alta.

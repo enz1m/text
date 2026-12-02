@@ -419,3 +419,16 @@ text-encoding-save-as = Enregistrer en { $encoding }
 text-binary-notice-title = Affiché en octets
 text-binary-notice-body = Ce fichier n’est pas du texte UTF-8. S’il s’agit de texte dans un autre encodage, rouvrez-le avec cet encodage.
 text-binary-notice-action = Rouvrir avec un encodage…
+
+text-read-aloud-start = Lire à voix haute
+text-read-aloud-stop = Arrêter la lecture
+text-read-aloud-empty = Il n’y a aucun texte à lire.
+text-read-aloud-prompt = Impossible d’ouvrir la demande d’autorisation de l’IA.
+text-read-aloud-shorter = Sélectionnez un passage plus court à lire à voix haute.
+text-read-aloud-selection = Impossible de lire le texte sélectionné.
+text-read-aloud-playback-start = Impossible de démarrer la lecture audio du texte.
+text-read-aloud-playback = Impossible de lire l’audio du texte.
+text-read-aloud-install = Installez une voix de synthèse dans les paramètres pour lire à voix haute.
+text-read-aloud-disabled = La synthèse vocale est désactivée dans les paramètres.
+text-read-aloud-busy = L’IA locale est occupée. Réessayez dans un instant.
+text-read-aloud-failed = Impossible de terminer la lecture à voix haute.

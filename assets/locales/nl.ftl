@@ -419,3 +419,16 @@ text-encoding-save-as = Opslaan als { $encoding }
 text-binary-notice-title = Weergegeven als bytes
 text-binary-notice-body = Dit bestand is geen UTF-8-tekst. Als het tekst in een andere codering is, open het dan opnieuw met die codering.
 text-binary-notice-action = Opnieuw openen met codering…
+
+text-read-aloud-start = Voorlezen
+text-read-aloud-stop = Stoppen met voorlezen
+text-read-aloud-empty = Er is geen tekst om voor te lezen.
+text-read-aloud-prompt = Het AI-toestemmingsvenster kon niet worden geopend.
+text-read-aloud-shorter = Selecteer een kortere passage om voor te lezen.
+text-read-aloud-selection = De geselecteerde tekst kon niet worden gelezen.
+text-read-aloud-playback-start = De audio voor het voorlezen kon niet worden gestart.
+text-read-aloud-playback = De audio voor het voorlezen kon niet worden afgespeeld.
+text-read-aloud-install = Installeer een stem in Instellingen om tekst te laten voorlezen.
+text-read-aloud-disabled = Spraaksynthese is uitgeschakeld in Instellingen.
+text-read-aloud-busy = De lokale AI is bezig. Probeer het zo opnieuw.
+text-read-aloud-failed = Het voorlezen kon niet worden voltooid.

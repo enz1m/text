@@ -419,3 +419,16 @@ text-encoding-save-as = Mentés { $encoding } kódolással
 text-binary-notice-title = Bájtokként megjelenítve
 text-binary-notice-body = Ez a fájl nem UTF-8 szöveg. Ha más kódolású szöveg, nyissa meg újra azzal a kódolással.
 text-binary-notice-action = Újranyitás kódolással…
+
+text-read-aloud-start = Felolvasás
+text-read-aloud-stop = Felolvasás leállítása
+text-read-aloud-empty = Nincs felolvasható szöveg.
+text-read-aloud-prompt = Nem sikerült megnyitni az MI engedélykérését.
+text-read-aloud-shorter = Jelöljön ki rövidebb szakaszt a felolvasáshoz.
+text-read-aloud-selection = Nem sikerült beolvasni a kijelölt szöveget.
+text-read-aloud-playback-start = Nem sikerült elindítani a felolvasás hangját.
+text-read-aloud-playback = Nem sikerült lejátszani a felolvasás hangját.
+text-read-aloud-install = A felolvasáshoz telepítsen beszédhangot a Beállításokban.
+text-read-aloud-disabled = A beszédszintézis ki van kapcsolva a Beállításokban.
+text-read-aloud-busy = A helyi MI foglalt. Próbálkozzon újra egy kis idő múlva.
+text-read-aloud-failed = Nem sikerült befejezni a felolvasást.

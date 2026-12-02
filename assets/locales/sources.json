@@ -362,5 +362,17 @@
   "Solarized": "text-editor-solarized",
   "Nord": "text-editor-nord",
   "Midnight": "text-editor-midnight",
-  "Markdown preview is limited to 1 MiB and 4096 display elements. Source editing remains available.": "text-markdown-preview-bound"
+  "Markdown preview is limited to 1 MiB and 4096 display elements. Source editing remains available.": "text-markdown-preview-bound",
+  "Read aloud": "text-read-aloud-start",
+  "Stop reading": "text-read-aloud-stop",
+  "There is no text to read.": "text-read-aloud-empty",
+  "The AI permission prompt could not open.": "text-read-aloud-prompt",
+  "Select a shorter passage for Read aloud.": "text-read-aloud-shorter",
+  "Could not read the selected text.": "text-read-aloud-selection",
+  "Read aloud could not start audio playback.": "text-read-aloud-playback-start",
+  "Read aloud could not play audio.": "text-read-aloud-playback",
+  "Install a speech voice in Settings to use Read aloud.": "text-read-aloud-install",
+  "Speech synthesis is disabled in Settings.": "text-read-aloud-disabled",
+  "Local AI is busy. Try again in a moment.": "text-read-aloud-busy",
+  "Read aloud could not complete the request.": "text-read-aloud-failed"
 }

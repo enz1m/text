@@ -427,3 +427,16 @@ text-encoding-save-as = Speichern als { $encoding }
 text-binary-notice-title = Als Bytes angezeigt
 text-binary-notice-body = Diese Datei ist kein UTF-8-Text. Wenn es Text in einer anderen Kodierung ist, öffne sie mit dieser Kodierung erneut.
 text-binary-notice-action = Mit Kodierung erneut öffnen…
+
+text-read-aloud-start = Vorlesen
+text-read-aloud-stop = Vorlesen beenden
+text-read-aloud-empty = Es gibt keinen Text zum Vorlesen.
+text-read-aloud-prompt = Die KI-Berechtigungsabfrage konnte nicht geöffnet werden.
+text-read-aloud-shorter = Wählen Sie zum Vorlesen einen kürzeren Abschnitt.
+text-read-aloud-selection = Der ausgewählte Text konnte nicht gelesen werden.
+text-read-aloud-playback-start = Die Audiowiedergabe zum Vorlesen konnte nicht gestartet werden.
+text-read-aloud-playback = Der vorgelesene Text konnte nicht wiedergegeben werden.
+text-read-aloud-install = Installieren Sie zum Vorlesen eine Stimme in den Einstellungen.
+text-read-aloud-disabled = Die Sprachausgabe ist in den Einstellungen deaktiviert.
+text-read-aloud-busy = Die lokale KI ist ausgelastet. Versuchen Sie es gleich noch einmal.
+text-read-aloud-failed = Der Text konnte nicht vollständig vorgelesen werden.

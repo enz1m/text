@@ -441,3 +441,16 @@ text-encoding-save-as = Zapisz jako { $encoding }
 text-binary-notice-title = Wyświetlono jako bajty
 text-binary-notice-body = Ten plik nie jest tekstem UTF-8. Jeśli to tekst w innym kodowaniu, otwórz go ponownie w tym kodowaniu.
 text-binary-notice-action = Otwórz ponownie z kodowaniem…
+
+text-read-aloud-start = Czytaj na głos
+text-read-aloud-stop = Zatrzymaj czytanie
+text-read-aloud-empty = Brak tekstu do przeczytania.
+text-read-aloud-prompt = Nie udało się otworzyć monitu o uprawnienia dla AI.
+text-read-aloud-shorter = Zaznacz krótszy fragment do przeczytania na głos.
+text-read-aloud-selection = Nie udało się odczytać zaznaczonego tekstu.
+text-read-aloud-playback-start = Nie udało się rozpocząć odtwarzania dźwięku.
+text-read-aloud-playback = Nie udało się odtworzyć dźwięku podczas czytania na głos.
+text-read-aloud-install = Zainstaluj głos w Ustawieniach, aby korzystać z czytania na głos.
+text-read-aloud-disabled = Synteza mowy jest wyłączona w Ustawieniach.
+text-read-aloud-busy = Lokalna AI jest zajęta. Spróbuj ponownie za chwilę.
+text-read-aloud-failed = Nie udało się dokończyć czytania na głos.
