@@ -110,3 +110,23 @@ fn a_desktop_search_choice_focuses_reopens_or_finds_in_the_document() {
         assert_eq!(app.model.search.query, "needle");
     });
 }
+
+#[test]
+fn new_document_action_opens_one_empty_tab_in_the_running_instance() {
+    crate::test_fixture::with_locale(|| {
+        let mut app = TextApp::for_test();
+        let tabs = app.model.tabs.len();
+        let request = enzui_core::activation::launch_request(
+            [std::ffi::OsString::from(desktop::NEW_DOCUMENT_OPTION)],
+            std::path::Path::new("/tmp"),
+        );
+        let intent = desktop::launch_intent(request);
+        assert!(desktop::is_new_document(&intent));
+        app.desktop.pending_new_document = desktop::is_new_document(&intent);
+        let _ = app.flush_desktop_opens();
+        assert_eq!(app.model.tabs.len(), tabs + 1);
+        assert!(!app.model.active_tab().dirty);
+        let _ = app.flush_desktop_opens();
+        assert_eq!(app.model.tabs.len(), tabs + 1);
+    });
+}

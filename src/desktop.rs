@@ -14,6 +14,31 @@ pub(crate) type DropKey = (String, crate::large_doc::LoadToken);
 
 const MAX_PENDING_FILES: usize = 64;
 
+/// The desktop entry action and launch option that open an empty document.
+pub(crate) const NEW_DOCUMENT_ACTION: &str = "new-document";
+pub(crate) const NEW_DOCUMENT_OPTION: &str = "--new-document";
+
+/// A launch with `--new-document` asks the running instance for an empty
+/// document; other launches keep the intent their arguments name.
+pub(crate) fn launch_intent(request: enzui_core::activation::LaunchRequest) -> ApplicationIntent {
+    if matches!(request.intent, ApplicationIntent::Activate)
+        && request
+            .options
+            .iter()
+            .any(|option| option == NEW_DOCUMENT_OPTION)
+    {
+        ApplicationIntent::ActivateAction {
+            name: NEW_DOCUMENT_ACTION.to_owned(),
+        }
+    } else {
+        request.intent
+    }
+}
+
+pub(crate) fn is_new_document(intent: &ApplicationIntent) -> bool {
+    matches!(intent, ApplicationIntent::ActivateAction { name } if name == NEW_DOCUMENT_ACTION)
+}
+
 #[derive(Clone)]
 pub(crate) enum DesktopEvent {
     Wake,
@@ -56,6 +81,7 @@ pub(crate) struct Desktop {
     activity_token: Option<String>,
     window: Option<iced::window::Id>,
     pending: VecDeque<PathBuf>,
+    pub(crate) pending_new_document: bool,
     drops: Vec<PendingDrop>,
 }
 
@@ -77,6 +103,7 @@ impl Default for Desktop {
             activity_token: None,
             window: None,
             pending: VecDeque::new(),
+            pending_new_document: false,
             drops: Vec::new(),
         }
     }
@@ -254,7 +281,17 @@ impl TextApp {
             return Task::none();
         }
         let paths = self.desktop.pending.drain(..).collect::<Vec<_>>();
-        Task::batch(paths.into_iter().map(|path| self.begin_open(&path, None)))
+        let mut tasks: Vec<_> = paths
+            .into_iter()
+            .map(|path| self.begin_open(&path, None))
+            .collect();
+        // A tab added before the boot restore settles would supersede it.
+        if self.session_restore_pending.is_none()
+            && std::mem::take(&mut self.desktop.pending_new_document)
+        {
+            tasks.push(self.reduce_tab_new_tab());
+        }
+        Task::batch(tasks)
     }
 
     pub(crate) fn settle_desktop_drops(&mut self) {
@@ -295,6 +332,10 @@ impl TextApp {
                 tasks.push(drained.raise);
                 let raise = Task::batch(tasks);
                 for intent in drained.launches {
+                    if is_new_document(&intent) {
+                        self.desktop.pending_new_document = true;
+                        continue;
+                    }
                     let paths = local_paths(&intent);
                     if let ApplicationIntent::Open(uris) = &intent
                         && paths.len() != uris.len()

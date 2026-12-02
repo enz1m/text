@@ -338,6 +338,7 @@ fn main() -> iced::Result {
                     .take()
                     .expect("boot consumes the owning instance once");
                 app.serve_desktop_search();
+                app.desktop.pending_new_document = desktop::is_new_document(&launch);
                 if rejected_uri {
                     app.picker.failure = Some(enzui_core::localization::text(
                         "text-only-local-files-can-be-opened-in-4f3054",

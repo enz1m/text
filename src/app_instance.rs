@@ -41,7 +41,7 @@ pub(crate) struct Drained<M> {
 impl AppInstance {
     pub(crate) fn start(application_id: &str) -> InstanceStart {
         use enzui_core::activation::dbus::ApplicationServiceError as Error;
-        let intent = launch_request_from_env().intent;
+        let intent = crate::desktop::launch_intent(launch_request_from_env());
         let mut token = InboundActivationToken::from_env().ok().flatten();
         match ApplicationService::connect_or_forward_with_token(
             application_id,
