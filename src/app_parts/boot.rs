@@ -3,13 +3,7 @@
 use super::*;
 
 impl TextApp {
-    // Pure with respect to the process environment, so tests pass literal
-    // roots.
-    // Precedence: `$XDG_CONFIG_HOME`, then `$HOME/.config`, then
-    // `<runtime_fallback>/text-app/settings.conf`, where `runtime_fallback` is
-    // the owner-verified 0700 directory from
-    // [`enzui_core::runtime_dir::runtime_dir`]. `None` disables
-    // persistence rather than writing a predictable world-writable path.
+    // Resolve settings from captured XDG roots or a private runtime fallback.
     pub(crate) fn resolve_boot_settings_path(
         xdg_config_home: Option<&std::path::Path>,
         home: Option<&std::path::Path>,
@@ -25,7 +19,6 @@ impl TextApp {
         runtime_fallback: Option<&std::path::Path>,
     ) -> Option<std::path::PathBuf> {
         let request = session::SessionRequest::for_roots(xdg_data_home, home, runtime_fallback)?;
-        // A directory that cannot be established leaves the open to refuse.
         let _ = request.establish_directory();
         Some(request.path().with_file_name("recovery.json"))
     }
@@ -366,7 +359,6 @@ impl TextApp {
             return Task::none();
         };
         match action {
-            // "Retry".
             SaveChangesAction::SaveAll => {
                 let Some(generation) = self.next_recovery_generation() else {
                     self.recovery_discard = Some(RecoveryDiscard::Failed { window });
@@ -381,7 +373,7 @@ impl TextApp {
                 self.recovery_discard_retry_blocked = false;
                 self.dispatch_recovery_tombstone()
             }
-            // "Close without clearing": recovery is kept.
+            // Closing without clearing retains recovery.
             SaveChangesAction::Discard => {
                 self.recovery_discard = None;
                 for tab in &mut self.model.tabs {
@@ -389,7 +381,6 @@ impl TextApp {
                 }
                 self.close_window(window)
             }
-            // "Keep window open".
             SaveChangesAction::Cancel => {
                 self.recovery_discard = None;
                 let action = self.close_guard.decide(CloseDecision::Cancel);
@@ -528,20 +519,17 @@ impl TextApp {
         Self::boot_at(&BootEnv::from_launch(intent))
     }
 
-    // The theme host and monospace-font installer still read process state.
     pub(crate) fn boot_at(env: &BootEnv) -> (Self, Task<Message>) {
         // iced bundles no monospace face on Linux, where monospace otherwise
         // renders oblique.
         enzui_widgets::monospace_fallback::install_monospace_fallback();
 
-        // Test builds use a deterministic compiled dark theme so fixtures never
-        // touch the environment or filesystem.
+        // A compiled theme keeps tests independent of the host environment.
         #[cfg(not(test))]
         let (themes, theme_boot) = ThemeIntegration::boot();
         #[cfg(test)]
         let (themes, theme_boot) = test_theme_integration(EnzTheme::dark());
         let mut model = Model::default();
-        // Resolved before load so load and save agree on the file.
         let resolved_settings_path = Self::resolve_boot_settings_path(
             env.xdg_config_home.as_deref(),
             env.home.as_deref(),
@@ -553,9 +541,7 @@ impl TextApp {
         model.load_settings(
             settings::Settings::load_from(&settings_config_path).unwrap_or_default(),
         );
-        // The session file is read off-thread (`Message::SessionRestoreCompleted`)
-        // so the first frame draws first; until then a disabled placeholder
-        // store refuses every write.
+        // Block session writes until the asynchronous restore settles.
         let (empty_session, session_store, _placeholder_origin) =
             session::SessionStore::open_disabled();
         let mut picker = picker::Picker::new();
@@ -601,7 +587,6 @@ impl TextApp {
                         },
                     )
                 });
-        // Navigation starts in Open Files; tabs are global across contexts.
 
         // Recovered buffers never overwrite disk bytes; disk-changed ones become
         // external-change conflicts. A future-version session banner keeps the
@@ -615,8 +600,7 @@ impl TextApp {
 
         model.sync_doc_tabs();
 
-        // Baseline captured after every boot-time tab/workspace restoration, so
-        // only a post-boot projection mutation can diverge from it.
+        // Baseline the session after restoring its tabs and workspaces.
         let session_restore_pending = session_path_resolved.then(|| SessionRestorePending {
             cli_opened: session_cli_opened,
             baseline: session::projection(&model, &workspaces),

@@ -1,5 +1,3 @@
-//! TextApp layout and timing constants.
-
 use super::*;
 
 // A timer, not `window::frames()`: each watch message runs an update, so a

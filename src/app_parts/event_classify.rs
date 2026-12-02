@@ -1,5 +1,3 @@
-//! TextApp raw event classification helpers.
-
 use super::*;
 
 // Captured Tab belongs to the focused editor; modified Tab remains tab switching.

@@ -1,5 +1,3 @@
-//! TextApp pending-work payload types.
-
 use super::*;
 
 #[derive(Debug, Clone, Copy)]

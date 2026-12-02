@@ -1,6 +1,4 @@
-//! Workspace tree-row context-menu helpers.
-//!
-//! Stable tree identities and row focus restoration.
+//! Workspace menus restore focus by stable tree identity.
 
 use crate::workspace;
 use enzui_widgets::context_menu_host::FocusRestoreTarget;

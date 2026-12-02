@@ -1,5 +1,3 @@
-//! TextApp blocking work failure type.
-
 use super::*;
 
 impl BlockingWorkFailure {

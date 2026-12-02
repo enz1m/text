@@ -1,5 +1,3 @@
-//! TextApp session handoff types.
-
 use super::*;
 
 type SessionWriteOutcome = (session::SessionStore, bool, session::SessionSnapshot, u64);

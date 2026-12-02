@@ -1,5 +1,3 @@
-//! TextApp background work pump helpers.
-
 use super::*;
 
 impl TextApp {

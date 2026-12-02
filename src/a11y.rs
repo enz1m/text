@@ -1,8 +1,4 @@
-//! Process-wide AccessKit routing for Text's single native window.
-//!
-//! The virtual-text tree builder receives the exact publishing iced window id,
-//! so requests resolve against that one observed map rather than guessing a
-//! node id or using `window::latest()`.
+//! Accessibility requests resolve against the exact window that published the virtual text.
 
 use enzui_core::a11y_action::AccessibilityAction;
 use enzui_core::app_runtime;

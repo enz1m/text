@@ -1,5 +1,3 @@
-//! TextApp application struct.
-
 use super::*;
 
 pub(crate) struct TextApp {

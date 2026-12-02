@@ -1,12 +1,4 @@
-//! The editor's find-match paint, derived once per frame.
-//!
-//! A painted match is a fill quad (`text_editor::background_highlights`) plus
-//! the glyph ink over it; syntax ink left unchanged on a match fill can fall
-//! below the contrast floor. Both halves come from one
-//! `SearchState::matches_in_lines` pass so they always agree on which match is
-//! current. Fill colours belong to `FindMatchTokens::from_palette` and ink to
-//! [`enzui_widgets::match_ink::format_for_editor_ink`]; this module
-//! produces only the visible-viewport subset.
+//! Compute fill and accessible glyph ink from the same visible search matches.
 
 use std::ops::Range;
 

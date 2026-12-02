@@ -1,5 +1,3 @@
-//! Worker attempt structs.
-
 use super::*;
 
 #[derive(Clone)]

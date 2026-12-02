@@ -1,5 +1,3 @@
-//! TextApp message impls.
-
 use super::*;
 
 impl Message {

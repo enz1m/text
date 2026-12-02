@@ -6,17 +6,12 @@ impl TextApp {
     pub(crate) fn goto_line(&mut self, line: usize) {
         let total = self.model.active_tab().total_lines();
         let clamped = line.clamp(1, total.max(1));
-        // `Motion::Down` advances one visual row once cosmic-text has shaped a
-        // wrapped editor, so counting Down motions undershoots any logical line
-        // below a wrapped one. Resolve the logical line through the tab's line
-        // index (no document scan, no document copy) and set the caret directly.
+        // Use the line index because cursor motions count wrapped visual rows.
         let tab = self.model.active_tab_mut();
         tab.reveal_document_line(clamped - 1);
         self.sync_cursor_readout();
     }
 
-    // Every path that moves or rebuilds the caret ends here, so the readout
-    // cannot drift from the native cursor.
     pub(crate) fn sync_cursor_readout(&mut self) {
         let tab = self.model.active_tab();
         let line = tab.editor_cursor().position.line + 1;
@@ -27,10 +22,7 @@ impl TextApp {
         self.model.cursor_col = column;
     }
 
-    // The caret is mapped through `spans` (old-buffer byte coordinates) by
-    // [`search::map_offset`], shifting it by the length delta of replacements
-    // before it so it stays on the same text. Jumping to the last replacement
-    // or keeping the raw byte offset would both move the user.
+    // Map the caret through replacement spans to preserve its position in the text.
     pub(crate) fn load_active_buffer_mapped(
         &mut self,
         new_text: &str,
@@ -43,8 +35,6 @@ impl TextApp {
         // retaining this complete replacement allocation.
         let outcome = tab.reload_preserving_caret_spans(new_text, target, spans);
         if let Some((line, bytes, limit)) = outcome.refusal() {
-            // The buffer is untouched; say so rather than leaving the
-            // user with a find/replace that silently did nothing.
             self.publish_overlong_refusal(line, bytes, limit);
         }
         self.sync_cursor_readout();

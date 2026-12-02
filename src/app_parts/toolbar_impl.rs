@@ -1,5 +1,3 @@
-//! TextApp toolbar action impl.
-
 use super::*;
 
 impl ToolbarAction {

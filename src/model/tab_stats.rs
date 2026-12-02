@@ -1,5 +1,3 @@
-//! Tab document statistics.
-
 use super::*;
 
 impl Tab {

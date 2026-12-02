@@ -15,9 +15,7 @@ pub(crate) fn bar_style(pal: Palette) -> impl Fn(&Theme) -> container::Style {
     }
 }
 
-// When narrow (`Model::is_narrow`) the group collapses to one overflow menu
-// that iterates `ToolbarAction::ALL`, so every variant stays reachable without
-// a keyboard.
+// Keep every toolbar action reachable in narrow layouts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum ToolbarAction {
     Open,

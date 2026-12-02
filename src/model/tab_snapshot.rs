@@ -1,5 +1,3 @@
-//! Tab document snapshots.
-
 use super::*;
 
 impl Tab {

@@ -55,10 +55,7 @@ fn document_id_result() -> Value {
     object_schema(json!({"document_id": {"type": "string"}}), &["document_id"])
 }
 
-/// The agent catalogue, always in English: an installed app's runtime
-/// catalogue must match its packaged (English) manifest byte for byte, and its
-/// descriptor hashes (which saved permissions are bound to) must not change
-/// with the session's language.
+// Keep the runtime catalogue in English so saved permission hashes survive locale changes.
 pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
     crate::i18n::for_locales(vec![enzui_core::localization::Locale::default()])
         .scope(localized_registry)

@@ -1,11 +1,5 @@
-//! One instance per user that also answers the desktop's Search.
-//!
-//! The owner holds the `org.freedesktop.Application` service itself, so the
-//! Search provider is served on the bus name and object path the installed
-//! declaration names, and a chosen result wakes the same subscription as a
-//! forwarded launch. Launch semantics match
-//! `enzui_widgets::single_instance::SingleInstance`: a later launch forwards
-//! its files and exits; without a session bus the app runs on its own.
+//! One owner serves desktop search and receives later file launches over the application bus.
+//! Without a session bus, the app opens independently.
 
 use std::time::Instant;
 

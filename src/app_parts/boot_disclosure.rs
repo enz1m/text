@@ -1,5 +1,3 @@
-//! TextApp boot disclosure helper.
-
 use super::*;
 
 pub(crate) fn recovery_boot_disclosure(

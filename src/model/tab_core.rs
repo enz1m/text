@@ -1,5 +1,3 @@
-//! Tab construction and versions.
-
 use super::*;
 
 impl Tab {

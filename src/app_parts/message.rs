@@ -1,5 +1,3 @@
-//! TextApp message enum.
-
 use super::*;
 
 #[derive(Debug, Clone)]

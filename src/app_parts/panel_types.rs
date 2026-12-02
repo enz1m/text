@@ -1,5 +1,3 @@
-//! TextApp workspace panel and worker-pool types.
-
 use super::*;
 
 #[derive(Debug, Clone)]

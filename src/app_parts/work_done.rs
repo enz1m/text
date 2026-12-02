@@ -1,5 +1,3 @@
-//! TextApp completed-work type.
-
 use super::*;
 
 #[derive(Clone)]

@@ -1,11 +1,4 @@
-//! Editor keyboard shortcuts — one framework catalog for dispatch and help.
-//!
-//! Every command chord, label, alternate, and live-context rule is declared in
-//! [`ALL_BINDINGS`]. Keyboard routing goes through
-//! [`enzui_core::dispatch_shortcut_command`], while inline hints and the
-//! shortcuts dialog derive from [`enzui_core::shortcut_help`]. This keeps
-//! matching, aliases, repeat suppression, and presentation on the framework's
-//! catalog model instead of a text-app copy.
+//! Dispatch and help share one shortcut catalogue, including aliases and repeat policy.
 
 use enzui_core::shortcut::{Modifier, Shortcut};
 use enzui_core::{ShortcutBinding, dispatch_shortcut_command, shortcut_help};

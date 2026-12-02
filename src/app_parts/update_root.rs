@@ -1,5 +1,3 @@
-//! TextApp root update entry point.
-
 use super::*;
 
 impl TextApp {

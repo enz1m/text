@@ -1,5 +1,3 @@
-//! Search replace operations.
-
 use super::*;
 
 // Stale matches and oversized outputs are refused before allocation; captures use the complete haystack.

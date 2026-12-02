@@ -1,5 +1,3 @@
-//! Tab replace batches.
-
 use super::*;
 
 impl Tab {

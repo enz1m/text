@@ -1,5 +1,3 @@
-//! TextApp boot environment snapshot.
-
 // Session delivery precedes settled document reads; capture readiness covers both.
 pub(crate) const CAPTURE_SETTLED_ENV: &str = "TEXT_APP_CAPTURE_SETTLED";
 
@@ -7,9 +5,7 @@ pub(crate) fn capture_settle_requested() -> bool {
     std::env::var_os(CAPTURE_SETTLED_ENV).is_some_and(|v| v == "1")
 }
 
-// `/dev/null/` is not a directory, so a save fails if persistence is enabled
-// on such an app by mistake. Tests that persist use
-// [`TextApp::for_test_persisting_to`] with a sandbox path.
+// The test path cannot resolve to a directory, so accidental persistence fails.
 #[cfg(test)]
 pub(crate) const TEST_INERT_SETTINGS_PATH: &str = "/dev/null/text-app-inert-settings.conf";
 
