@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.13" date="2026-12-02">
+      <description><p>Scroll the editor by touch and select text with a long press.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-02">
       <description><p>Read Aloud uses the app's selected language.</p></description>
     </release>
