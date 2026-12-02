@@ -4108,7 +4108,7 @@ dependencies = [
 
 [[package]]
 name = "text-app"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "enzui-activity",
  "enzui-agent",

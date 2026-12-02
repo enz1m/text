@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12 — 2026-12-02
+
+- Read Aloud uses the app's selected language.
+
 ## 0.1.11 — 2026-12-02
 
 - Large files open faster.

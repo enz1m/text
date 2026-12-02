@@ -38,7 +38,7 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/text/releases/download/v0.1.11/text-cargo-vendor-0.1.11.tar.xz",
+          "url": "https://github.com/enz1m/text/releases/download/v0.1.12/text-cargo-vendor-0.1.12.tar.xz",
           "sha256": "a9d67a4d8f823d84db823be3f3c979638cb84e959f4def445e35733f573df734",
           "strip-components": 1
         },
