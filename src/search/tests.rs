@@ -61,3 +61,23 @@ fn snapshot_whole_word_search_is_exact_at_the_one_mib_window_boundary() {
         assert!(largest < store.current().len());
     });
 }
+
+#[test]
+fn literal_whole_words_can_start_or_end_with_punctuation() {
+    let haystack = "C++ C++17 C# C#8 .NET x.NET .NET6 C++é\nC++";
+    for (needle, offsets) in [("C++", &[0, 40][..]), ("C#", &[10]), (".NET", &[17])] {
+        let pattern = search_pattern(needle, opts(true, true, false)).expect("search pattern");
+        let matches: Vec<_> = Regex::new(&pattern)
+            .expect("editor regex")
+            .find_iter(haystack)
+            .map(|hit| hit.start())
+            .collect();
+        assert_eq!(matches, offsets, "{needle}");
+        let matches: Vec<_> = regex::bytes::Regex::new(&pattern)
+            .expect("paged regex")
+            .find_iter(haystack.as_bytes())
+            .map(|hit| hit.start())
+            .collect();
+        assert_eq!(matches, offsets, "{needle}");
+    }
+}
