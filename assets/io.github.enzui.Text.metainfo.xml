@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.15" date="2026-12-06">
+      <description><p>Unsaved changes in large documents are now kept for crash recovery.</p></description>
+    </release>
     <release version="0.1.14" date="2026-12-02">
       <description><p>Open a blank tab with the New Document action. The Flatpak follows your system theme.</p></description>
     </release>
