@@ -101,6 +101,8 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::SessionRestoreRetire => "SessionRestoreRetire",
             Self::DismissSessionNotice => "DismissSessionNotice",
             Self::DismissAuthorityNotice => "DismissAuthorityNotice",
+            Self::DismissRecoveryLimitNotice => "DismissRecoveryLimitNotice",
+            Self::DismissRecoveryCapNotice => "DismissRecoveryCapNotice",
             Self::DismissLargeLoadNotice => "DismissLargeLoadNotice",
             Self::SessionRestoreOpenLocation => "SessionRestoreOpenLocation",
             Self::AddWorkspace => "AddWorkspace",

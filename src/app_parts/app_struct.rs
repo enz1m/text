@@ -36,6 +36,8 @@ pub(crate) struct TextApp {
     // Tabs whose "authority exhausted" error toast the user dismissed; the
     // state itself persists for the tab, so the toast stays hidden for it.
     pub(crate) authority_notice_dismissed: std::collections::BTreeSet<String>,
+    pub(crate) recovery_limit_notice_dismissed: std::collections::BTreeMap<String, u64>,
+    pub(crate) recovery_cap_notice_dismissed: Option<(usize, u64)>,
     // The (tab id, error) of a dismissed large-document load error; a new
     // error, or another tab's, shows again.
     pub(crate) large_load_notice_dismissed: Option<(String, String)>,

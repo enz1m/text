@@ -246,6 +246,16 @@ impl TextApp {
                 self.authority_notice_dismissed.insert(tab_id);
                 Task::none()
             }
+            Message::DismissRecoveryLimitNotice => {
+                let tab = self.model.active_tab();
+                self.recovery_limit_notice_dismissed
+                    .insert(tab.id.clone(), tab.snapshot_version());
+                Task::none()
+            }
+            Message::DismissRecoveryCapNotice => {
+                self.recovery_cap_notice_dismissed = self.recovery_cap_notice_key();
+                Task::none()
+            }
             Message::DismissLargeLoadNotice => {
                 let tab = self.model.active_tab();
                 self.large_load_notice_dismissed = tab
@@ -336,7 +346,9 @@ impl TextApp {
             Message::ReopenWithEncoding(encoding) => {
                 self.reduce_document_reopen_with_encoding(encoding)
             }
-            Message::SaveWithEncoding(encoding) => self.reduce_document_save_with_encoding(encoding),
+            Message::SaveWithEncoding(encoding) => {
+                self.reduce_document_save_with_encoding(encoding)
+            }
             Message::DismissReadOnlyNotice => {
                 self.read_only_notice_dismissed
                     .insert(self.model.active_tab_id.clone());

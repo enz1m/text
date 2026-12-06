@@ -15,6 +15,7 @@ impl Tab {
             detected_line_ending: LineEnding::Lf,
             language_override: None,
             snapshot_version: 0,
+            last_edit_seq: 0,
             stats_pending: false,
             stats_in_flight: false,
             saving: false,
@@ -55,6 +56,7 @@ impl Tab {
             detected_line_ending: LineEnding::Lf,
             language_override: None,
             snapshot_version: 0,
+            last_edit_seq: 0,
             stats_pending: false,
             stats_in_flight: false,
             saving: false,
@@ -176,6 +178,7 @@ impl Tab {
         if self.line_ending != ending {
             self.line_ending = ending;
             self.dirty = true;
+            self.last_edit_seq = crate::recovery::next_edit_seq();
         }
     }
 
@@ -186,6 +189,7 @@ impl Tab {
             self.encoding = encoding;
             self.chosen_encoding = Some(encoding);
             self.dirty = true;
+            self.last_edit_seq = crate::recovery::next_edit_seq();
         }
     }
 
@@ -267,6 +271,7 @@ impl Tab {
     // pair each reserve with exactly one commit or drop.
     pub(crate) fn commit_snapshot_version(&mut self, reserved: u64) {
         self.snapshot_version = reserved;
+        self.last_edit_seq = crate::recovery::next_edit_seq();
         self.line_count_cache.set(None);
         self.text_stats_cache.set(None);
         self.doc_stats_cache.set(None);

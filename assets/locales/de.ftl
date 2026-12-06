@@ -440,3 +440,7 @@ text-read-aloud-install = Installieren Sie zum Vorlesen eine Stimme in den Einst
 text-read-aloud-disabled = Die Sprachausgabe ist in den Einstellungen deaktiviert.
 text-read-aloud-busy = Die lokale KI ist ausgelastet. Versuchen Sie es gleich noch einmal.
 text-read-aloud-failed = Der Text konnte nicht vollständig vorgelesen werden.
+text-recovery-large-limit-title = Ungespeicherte Änderungen können nicht wiederhergestellt werden
+text-recovery-large-limit-body = Dokumente über { $limit } werden nicht für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
+text-recovery-record-limit-title = Einige ungespeicherte Änderungen können nicht wiederhergestellt werden
+text-recovery-record-limit-body = Nur die { $limit } zuletzt bearbeiteten Dokumente werden für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.

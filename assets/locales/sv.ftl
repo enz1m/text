@@ -432,3 +432,7 @@ text-read-aloud-install = Installera en röst i Inställningar för att läsa up
 text-read-aloud-disabled = Talsyntes är avstängd i Inställningar.
 text-read-aloud-busy = Lokal AI är upptagen. Försök igen om en stund.
 text-read-aloud-failed = Det gick inte att slutföra uppläsningen.
+text-recovery-large-limit-title = Osparade ändringar kan inte återställas
+text-recovery-large-limit-body = Dokument större än { $limit } säkerhetskopieras inte för kraschåterställning. Spara ofta så att du behåller dina ändringar.
+text-recovery-record-limit-title = Vissa osparade ändringar kan inte återställas
+text-recovery-record-limit-body = Endast de { $limit } senast redigerade dokumenten säkerhetskopieras för kraschåterställning. Spara ofta så att du behåller dina ändringar.

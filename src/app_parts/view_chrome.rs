@@ -309,6 +309,49 @@ impl TextApp {
         if let Some(notice) = self.view_read_only_notice(tab) {
             notices.push(notice);
         }
+        if Self::tab_exceeds_recovery_limit(tab)
+            && self.recovery_limit_notice_dismissed.get(&tab.id) != Some(&tab.snapshot_version())
+        {
+            let limit = large_doc::format_bytes(recovery::MAX_RECOVERY_CONTENT_BYTES as u64);
+            notices.push(
+                enz_toast(
+                    enzui_core::localization::text("text-recovery-large-limit-title"),
+                    Message::DismissRecoveryLimitNotice,
+                )
+                .description(enzui_core::localized!(
+                    "text-recovery-large-limit-body",
+                    "limit" => limit
+                ))
+                .tone(ToastTone::Warning)
+                .action(
+                    enzui_core::localization::text("text-save-1509f5"),
+                    Message::SaveFile,
+                )
+                .id_prefix("text-recovery-large-limit")
+                .into_element(),
+            );
+        }
+        if let Some(key) = self.recovery_cap_notice_key()
+            && self.recovery_cap_notice_dismissed != Some(key)
+        {
+            notices.push(
+                enz_toast(
+                    enzui_core::localization::text("text-recovery-record-limit-title"),
+                    Message::DismissRecoveryCapNotice,
+                )
+                .description(enzui_core::localized!(
+                    "text-recovery-record-limit-body",
+                    "limit" => recovery::MAX_RECOVERY_RECORDS
+                ))
+                .tone(ToastTone::Warning)
+                .action(
+                    enzui_core::localization::text("text-save-1509f5"),
+                    Message::SaveFile,
+                )
+                .id_prefix("text-recovery-record-limit")
+                .into_element(),
+            );
+        }
         if tab.externally_changed {
             let body = if tab.dirty {
                 enzui_core::localization::text(
@@ -370,7 +413,9 @@ impl TextApp {
         };
         if doc.can_edit_anyway() {
             body.push(' ');
-            body.push_str(&enzui_core::localization::text("text-large-edit-anyway-warning"));
+            body.push_str(&enzui_core::localization::text(
+                "text-large-edit-anyway-warning",
+            ));
         }
         let mut notice = enz_toast(
             enzui_core::localization::text("text-large-read-only-title"),

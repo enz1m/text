@@ -432,3 +432,7 @@ text-read-aloud-install = Installeer een stem in Instellingen om tekst te laten 
 text-read-aloud-disabled = Spraaksynthese is uitgeschakeld in Instellingen.
 text-read-aloud-busy = De lokale AI is bezig. Probeer het zo opnieuw.
 text-read-aloud-failed = Het voorlezen kon niet worden voltooid.
+text-recovery-large-limit-title = Niet-opgeslagen wijzigingen kunnen niet worden hersteld
+text-recovery-large-limit-body = Documenten groter dan { $limit } worden niet bewaard voor crashherstel. Sla vaak op om je wijzigingen te behouden.
+text-recovery-record-limit-title = Sommige niet-opgeslagen wijzigingen kunnen niet worden hersteld
+text-recovery-record-limit-body = Alleen de { $limit } laatst bewerkte documenten worden bewaard voor crashherstel. Sla vaak op om je wijzigingen te behouden.

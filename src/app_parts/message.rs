@@ -116,6 +116,8 @@ pub(crate) enum Message {
     // Hide the active tab's "authority exhausted" / large-document load
     // error toast until that state changes.
     DismissAuthorityNotice,
+    DismissRecoveryLimitNotice,
+    DismissRecoveryCapNotice,
     DismissLargeLoadNotice,
     AddWorkspace,
     // The Search command (the titlebar icon and its overflow row) toggles

@@ -456,6 +456,9 @@ pub(crate) struct Tab {
     // The buffer version, bumped on every document change; derived scans are
     // cached against it in `Cell`s because the view path only has `&Tab`.
     snapshot_version: u64,
+    // Monotonic edit sequence shared across tabs so crash recovery prioritizes
+    // the most recently edited buffers on same-millisecond ties.
+    pub(crate) last_edit_seq: u64,
     stats_pending: bool,
     stats_in_flight: bool,
     // A background save of this tab is in flight; the buffer stays editable.

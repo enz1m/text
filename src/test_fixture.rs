@@ -33,6 +33,8 @@ pub(super) fn inert_app() -> TextApp {
         session_debt: None,
         session_notice_dismissed: None,
         authority_notice_dismissed: std::collections::BTreeSet::new(),
+        recovery_limit_notice_dismissed: std::collections::BTreeMap::new(),
+        recovery_cap_notice_dismissed: None,
         large_load_notice_dismissed: None,
         read_only_notice_dismissed: std::collections::BTreeSet::new(),
         session_write_generation: 0,

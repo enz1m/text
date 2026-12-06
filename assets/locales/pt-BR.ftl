@@ -432,3 +432,7 @@ text-read-aloud-install = Instale uma voz nos Ajustes para ler em voz alta.
 text-read-aloud-disabled = A síntese de voz está desativada nos Ajustes.
 text-read-aloud-busy = A IA local está ocupada. Tente novamente em instantes.
 text-read-aloud-failed = Não foi possível concluir a leitura em voz alta.
+text-recovery-large-limit-title = Alterações não salvas não podem ser recuperadas
+text-recovery-large-limit-body = Documentos com mais de { $limit } não têm cópia para recuperação após falha. Salve com frequência para manter suas alterações.
+text-recovery-record-limit-title = Algumas alterações não salvas não podem ser recuperadas
+text-recovery-record-limit-body = Apenas os { $limit } documentos editados mais recentemente têm cópia para recuperação após falha. Salve com frequência para manter suas alterações.

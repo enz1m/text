@@ -440,3 +440,7 @@ text-read-aloud-install = Install a speech voice in Settings to use Read aloud.
 text-read-aloud-disabled = Speech synthesis is disabled in Settings.
 text-read-aloud-busy = Local AI is busy. Try again in a moment.
 text-read-aloud-failed = Read aloud could not complete the request.
+text-recovery-large-limit-title = Unsaved changes can't be recovered
+text-recovery-large-limit-body = Documents over { $limit } aren't backed up for crash recovery. Save often to keep your edits.
+text-recovery-record-limit-title = Some unsaved changes can't be recovered
+text-recovery-record-limit-body = Only the { $limit } most recently edited documents are backed up for crash recovery. Save often to keep your edits.

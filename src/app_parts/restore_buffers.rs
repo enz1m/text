@@ -42,8 +42,26 @@ pub(crate) fn restore_recovered_buffers(
             Some(index) => (index, model.tabs[index].id.clone()),
             None => (model.tabs.len(), recovered_tab_id(model, &rec.document_id)),
         };
-        let mut tab = Tab::with_text(id, rec.content.as_str());
+        // Multi-line buffers above the eager shaping ceiling restore into the
+        // chunked viewport editor; overlong single lines fall back to the
+        // eager buffer so recovery never drops or panics on an admitted record.
+        let use_viewport = rec.content.len() as u64
+            > crate::large_doc::EAGER_EDITOR_THRESHOLD_BYTES
+            && rec
+                .content
+                .split('\n')
+                .all(|line| line.len() <= crate::large_doc::MAX_EDITABLE_LINE_BYTES);
+        let (mut tab, is_viewport) = if use_viewport {
+            let mut tab = Tab::new(id);
+            tab.install_viewport_document(enzui_core::chunked_text::TextStore::from_string(
+                rec.content,
+            ));
+            (tab, true)
+        } else {
+            (Tab::with_text(id, rec.content.as_str()), false)
+        };
         tab.dirty = true;
+        tab.last_edit_seq = rec.edit_seq;
         tab.file_path.clone_from(&rec.original_path);
         tab.line_ending = ending;
         tab.language_override.clone_from(&rec.language_override);
@@ -61,23 +79,28 @@ pub(crate) fn restore_recovered_buffers(
         } else {
             model.tabs.push(tab);
         }
-        let name_of = |rec: &recovery::RecoveryRecord| {
-            rec.original_path
-                .as_deref()
-                .map(crate::safe_text::bounded_path)
-        };
+        let original_name = rec
+            .original_path
+            .as_deref()
+            .map(crate::safe_text::bounded_path);
         if is_conflict {
             model.tabs[index].externally_changed = true;
-            if let Some(name) = name_of(&rec) {
+            if let Some(name) = original_name {
                 conflicts.push(name);
             }
-        } else if is_deleted && let Some(name) = name_of(&rec) {
+        } else if is_deleted && let Some(name) = original_name {
             deleted.push(name);
         }
         claimed.insert(index);
-        restore_caret_selection(&mut model.tabs[index].content, &rec.caret);
-        model.tabs[index].pending_scroll =
-            (rec.caret.scroll_offset > 0.5).then_some(rec.caret.scroll_offset);
+        if is_viewport {
+            if rec.caret.cursor_line > 0 {
+                let _ = model.tabs[index].materialize_editor_window(rec.caret.cursor_line, Some(0));
+            }
+        } else {
+            restore_caret_selection(&mut model.tabs[index].content, &rec.caret);
+            model.tabs[index].pending_scroll =
+                (rec.caret.scroll_offset > 0.5).then_some(rec.caret.scroll_offset);
+        }
         restored += 1;
     }
     RecoveryBootReport {

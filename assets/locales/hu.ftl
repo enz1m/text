@@ -432,3 +432,7 @@ text-read-aloud-install = A felolvasáshoz telepítsen beszédhangot a Beállít
 text-read-aloud-disabled = A beszédszintézis ki van kapcsolva a Beállításokban.
 text-read-aloud-busy = A helyi MI foglalt. Próbálkozzon újra egy kis idő múlva.
 text-read-aloud-failed = Nem sikerült befejezni a felolvasást.
+text-recovery-large-limit-title = A nem mentett módosítások nem állíthatók helyre
+text-recovery-large-limit-body = A(z) { $limit } feletti dokumentumokról nem készül biztonsági mentés összeomlás esetére. Mentsen gyakran, hogy megmaradjanak a módosítások.
+text-recovery-record-limit-title = Egyes nem mentett módosítások nem állíthatók helyre
+text-recovery-record-limit-body = Csak a(z) { $limit } legutóbb szerkesztett dokumentumról készül biztonsági mentés összeomlás esetére. Mentsen gyakran, hogy megmaradjanak a módosítások.

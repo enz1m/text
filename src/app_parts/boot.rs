@@ -24,33 +24,85 @@ impl TextApp {
     }
 
     pub(crate) fn is_recoverable(tab: &Tab) -> bool {
-        tab.dirty && !tab.is_read_only() && !tab.loading
+        tab.dirty
+            && !tab.is_read_only()
+            && !tab.loading
+            && tab.document().len() <= recovery::MAX_RECOVERY_CONTENT_BYTES
+    }
+
+    pub(crate) fn tab_exceeds_recovery_limit(tab: &Tab) -> bool {
+        tab.dirty
+            && !tab.is_read_only()
+            && !tab.loading
+            && tab.document().len() > recovery::MAX_RECOVERY_CONTENT_BYTES
+    }
+
+    pub(crate) fn prioritized_recoverable_tabs(&self) -> Vec<&Tab> {
+        let active_id = self.model.active_tab_id.as_str();
+        let mut tabs: Vec<(usize, &Tab)> = self
+            .model
+            .tabs
+            .iter()
+            .enumerate()
+            .filter(|(_, tab)| Self::is_recoverable(tab))
+            .collect();
+        tabs.sort_by(|(idx_a, a), (idx_b, b)| {
+            let a_active = a.id == active_id;
+            let b_active = b.id == active_id;
+            b_active
+                .cmp(&a_active)
+                .then_with(|| b.last_edit_seq.cmp(&a.last_edit_seq))
+                .then_with(|| idx_b.cmp(idx_a))
+        });
+        tabs.into_iter().map(|(_, tab)| tab).collect()
+    }
+
+    pub(crate) fn retained_recoverable_tabs(&self) -> Vec<&Tab> {
+        self.prioritized_recoverable_tabs()
+            .into_iter()
+            .take(recovery::MAX_RECOVERY_RECORDS)
+            .collect()
+    }
+
+    pub(crate) fn unprotected_recovery_tab_count(&self) -> usize {
+        self.model
+            .tabs
+            .iter()
+            .filter(|tab| Self::is_recoverable(tab))
+            .count()
+            .saturating_sub(recovery::MAX_RECOVERY_RECORDS)
+    }
+
+    pub(crate) fn recovery_cap_notice_key(&self) -> Option<(usize, u64)> {
+        let omitted = self.unprotected_recovery_tab_count();
+        if omitted == 0 {
+            return None;
+        }
+        let max_seq = self
+            .model
+            .tabs
+            .iter()
+            .filter(|tab| Self::is_recoverable(tab))
+            .map(|tab| tab.last_edit_seq)
+            .max()
+            .unwrap_or(0);
+        Some((omitted, max_seq))
     }
 
     pub(crate) fn recovery_has_debt(&self) -> bool {
         if !self.recovery_store.is_enabled() {
             return false;
         }
-        for tab in self
-            .model
-            .tabs
+        let retained = self.retained_recoverable_tabs();
+        if retained
             .iter()
-            .filter(|tab| Self::is_recoverable(tab))
-            .take(recovery::MAX_RECOVERY_RECORDS)
+            .any(|tab| self.recovery_published.get(&tab.id) != Some(&tab.snapshot_version()))
         {
-            if self.recovery_published.get(&tab.id) != Some(&tab.snapshot_version()) {
-                return true;
-            }
+            return true;
         }
-        self.recovery_published.keys().any(|id| {
-            !self
-                .model
-                .tabs
-                .iter()
-                .filter(|tab| Self::is_recoverable(tab))
-                .take(recovery::MAX_RECOVERY_RECORDS)
-                .any(|tab| &tab.id == id)
-        })
+        self.recovery_published
+            .keys()
+            .any(|id| !retained.iter().any(|tab| &tab.id == id))
     }
 
     pub(crate) fn next_recovery_generation(&mut self) -> Option<u64> {
@@ -85,17 +137,12 @@ impl TextApp {
         if self.recovery_retry.is_some() {
             return self.dispatch_recovery_retry();
         }
+        let active_id = self.model.active_tab_id.clone();
         let mut leases: Vec<RecoveryLease> = Vec::new();
         let mut captured: std::collections::HashMap<String, u64> = std::collections::HashMap::new();
-        for tab in self
-            .model
-            .tabs
-            .iter()
-            .filter(|tab| Self::is_recoverable(tab))
-            .take(recovery::MAX_RECOVERY_RECORDS)
-        {
+        for tab in self.retained_recoverable_tabs() {
             captured.insert(tab.id.clone(), tab.snapshot_version());
-            leases.push(recovery_lease_for(tab));
+            leases.push(recovery_lease_for(tab, tab.id == active_id));
         }
         let Some(generation) = self.next_recovery_generation() else {
             self.recovery_retry_blocked = true;
@@ -130,13 +177,12 @@ impl TextApp {
         let worker_localizer = enzui_core::localization::current();
         let task = self.blocking_tasks.submit(generation, move |_| {
             worker_localizer.scope(|| {
-                let records = worker_attempt
+                let leases = worker_attempt
                     .leases
                     .into_iter()
-                    .map(RecoveryLease::into_record)
+                    .map(RecoveryLease::into_lease_snapshot)
                     .collect();
-                let snapshot = recovery::RecoverySnapshot::from_records(records);
-                store.publish(generation, snapshot).committed()
+                store.publish_leases(generation, leases).committed()
             })
         });
         Task::perform(task, move |settlement| Message::RecoveryWritten {
@@ -185,7 +231,7 @@ impl TextApp {
                 self.recovery_published = captured;
                 self.recovery_retry = None;
                 self.recovery_retry_blocked = false;
-                if self.recovery_has_debt() {
+                if self.recovery_has_debt() && self.close_drain.is_some() {
                     self.blocking_retry_pending = true;
                 }
             }
@@ -619,7 +665,7 @@ impl TextApp {
             startup_editor_focus: Some(
                 pending_startup
                     .first()
-                    .map_or(model.active_tab().load_token, |open| open.token),
+                    .map_or_else(|| model.active_tab().load_token, |open| open.token),
             ),
             model,
             dialog_focus: None,
@@ -662,6 +708,8 @@ impl TextApp {
             session_debt: None,
             session_notice_dismissed: None,
             authority_notice_dismissed: std::collections::BTreeSet::new(),
+            recovery_limit_notice_dismissed: std::collections::BTreeMap::new(),
+            recovery_cap_notice_dismissed: None,
             large_load_notice_dismissed: None,
             read_only_notice_dismissed: std::collections::BTreeSet::new(),
             session_write_generation: 0,

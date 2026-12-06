@@ -432,3 +432,7 @@ text-read-aloud-install = Installez une voix de synthèse dans les paramètres p
 text-read-aloud-disabled = La synthèse vocale est désactivée dans les paramètres.
 text-read-aloud-busy = L’IA locale est occupée. Réessayez dans un instant.
 text-read-aloud-failed = Impossible de terminer la lecture à voix haute.
+text-recovery-large-limit-title = Les modifications non enregistrées ne peuvent pas être récupérées
+text-recovery-large-limit-body = Les documents de plus de { $limit } ne sont pas sauvegardés pour la récupération après plantage. Enregistrez souvent pour conserver vos modifications.
+text-recovery-record-limit-title = Certaines modifications non enregistrées ne peuvent pas être récupérées
+text-recovery-record-limit-body = Seuls les { $limit } documents modifiés le plus récemment sont sauvegardés pour la récupération après plantage. Enregistrez souvent pour conserver vos modifications.
