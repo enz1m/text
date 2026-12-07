@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.16" date="2026-12-07">
+      <description><p>Whole-word search finds terms such as C++, C# and .NET, in both plain and regular-expression searches.</p></description>
+    </release>
     <release version="0.1.15" date="2026-12-06">
       <description><p>Unsaved changes in large documents are now kept for crash recovery.</p></description>
     </release>
