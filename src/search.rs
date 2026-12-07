@@ -377,7 +377,7 @@ pub(crate) fn search_pattern(query: &str, opts: SearchOptions) -> Result<String,
         regex::escape(query)
     };
     Ok(match (opts.whole_word, opts.regex) {
-        (true, true) => format!(r"\b(?:{base})\b"),
+        (true, true) => format!(r"\b{{start-half}}(?:{base})\b{{end-half}}"),
         (true, false) => format!(r"\b{{start-half}}{base}\b{{end-half}}"),
         (false, _) => base,
     })

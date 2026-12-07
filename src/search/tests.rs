@@ -81,3 +81,17 @@ fn literal_whole_words_can_start_or_end_with_punctuation() {
         assert_eq!(matches, offsets, "{needle}");
     }
 }
+
+#[test]
+fn regex_whole_words_use_the_same_punctuation_aware_boundaries() {
+    let haystack = "C++ C++17 C++_ C++é C#8 foo foobar";
+    for (needle, offsets) in [(r"C\+\+", &[0][..]), (r"fo+", &[25])] {
+        let pattern = search_pattern(needle, opts(true, true, true)).expect("search pattern");
+        let matches: Vec<_> = Regex::new(&pattern)
+            .expect("editor regex")
+            .find_iter(haystack)
+            .map(|hit| hit.start())
+            .collect();
+        assert_eq!(matches, offsets, "{needle}");
+    }
+}
