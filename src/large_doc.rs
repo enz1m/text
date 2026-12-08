@@ -11,6 +11,7 @@ use enzui_core::chunked_text::TextStore;
 use enzui_core::editable_text_budget::{
     EditableTextBudget, EditableTextDecision, EditableTextRefusal, ResidentStop,
 };
+use enzui_core::editable_text_viewport::EditableTextViewportPolicy;
 use enzui_core::file_watch::FileIdentity;
 use enzui_core::paged_bytes::{
     PagedByteSource, PagedByteState, PagedByteViewport, PreviewKind, classify_source, classify_text,
@@ -223,6 +224,7 @@ pub(crate) enum LoadedContents {
         // Fully prepared authoritative store, built on the loading worker so
         // the reducer only materializes a bounded visible window.
         document: TextStore,
+        policy: EditableTextViewportPolicy,
         detected_line_ending: crate::line_ending::LineEnding,
     },
     // A read-only random-access source plus the length `stat` reported.
@@ -279,7 +281,7 @@ pub(crate) enum PagedReason {
     // Source metadata exceeded the absolute eager byte ceiling.
     SourceBytes,
     // One logical line exceeded cosmic-text's safe paragraph bound.
-    LineBytes { observed: u64 },
+    LineBytes,
 }
 
 impl std::fmt::Debug for LoadedContents {
@@ -314,7 +316,7 @@ pub(crate) fn load_document(
     path: &Path,
     threshold: u64,
 ) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
-    load_document_as(path, threshold, None)
+    load_document_as(path, threshold, None, false)
 }
 
 // [`load_document`] with an encoding the user chose; `None` detects UTF-8,
@@ -323,6 +325,7 @@ pub(crate) fn load_document_as(
     path: &Path,
     threshold: u64,
     chosen: Option<TextEncoding>,
+    edit_anyway: bool,
 ) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
     let (class, initial_identity) = stat_and_classify(path, threshold)?;
     if let Some(encoding) = chosen.filter(|encoding| *encoding != TextEncoding::Utf8) {
@@ -394,12 +397,11 @@ pub(crate) fn load_document_as(
             "file changed while it was being opened; try again",
         ));
     }
-    // A resident refusal selects the bounded *editable* viewport, which
-    // still cannot shape a paragraph over `MAX_EDITABLE_LINE_BYTES`. Stopping
-    // at the first dense kilobyte would admit a file whose later 20 MiB line
-    // every frame would then refuse, so the scan continues — retaining nothing
-    // — until it can also answer the paragraph question.
-    let decision = editable_budget(threshold)
+    let mut budget = editable_budget(threshold);
+    if edit_anyway {
+        budget.max_line_bytes = threshold;
+    }
+    let decision = budget
         .assess_reader_stopping(
             class.byte_len(),
             BufReader::new(&mut file),
@@ -420,9 +422,7 @@ pub(crate) fn load_document_as(
     {
         let reason = match reason {
             EditableTextRefusal::SourceBytes => PagedReason::SourceBytes,
-            EditableTextRefusal::LineBytes => PagedReason::LineBytes {
-                observed: shape.longest_line_bytes,
-            },
+            EditableTextRefusal::LineBytes => PagedReason::LineBytes,
             EditableTextRefusal::ResidentBytes => unreachable!("handled by viewport editor"),
         };
         drop(file);
@@ -494,8 +494,13 @@ pub(crate) fn load_document_as(
     };
     let (detected_line_ending, contents) = crate::line_ending::load_normalized_owned(contents);
     let contents_shape = if viewport_editable {
+        let longest = shape.longest_line_bytes as usize;
+        let mut policy = EditableTextViewportPolicy::default();
+        policy.max_line_bytes = policy.max_line_bytes.max(longest);
+        policy.max_cached_bytes = policy.max_cached_bytes.max(longest);
         LoadedContents::EditableViewport {
             document: TextStore::from_string(contents),
+            policy,
             detected_line_ending,
         }
     } else {
@@ -588,6 +593,7 @@ fn editable_from_decoded(
     let contents = if viewport_editable {
         LoadedContents::EditableViewport {
             document: TextStore::from_string(contents),
+            policy: EditableTextViewportPolicy::default(),
             detected_line_ending,
         }
     } else {
@@ -910,11 +916,9 @@ impl LargeDocument {
         self.reason
     }
 
-    // Whether "Edit anyway" can load this document into the editor: only the
-    // byte ceiling refused it, and its size stays within the forced bound.
     #[must_use]
     pub(crate) fn can_edit_anyway(&self) -> bool {
-        self.reason == PagedReason::SourceBytes && self.byte_len <= EDIT_ANYWAY_MAX_BYTES
+        !self.is_binary_preview() && self.byte_len <= EDIT_ANYWAY_MAX_BYTES
     }
 
     // Apply a page result. Returns `false` when the framework rejected it as

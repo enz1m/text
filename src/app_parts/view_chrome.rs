@@ -450,9 +450,8 @@ impl TextApp {
         }
         let limit = large_doc::format_bytes(self.model.large_threshold);
         let mut body = match doc.reason() {
-            large_doc::PagedReason::LineBytes { observed } => {
+            large_doc::PagedReason::LineBytes => {
                 enzui_core::localized!("text-large-read-only-line-body",
-                    "size" => large_doc::format_bytes(observed),
                     "limit" => large_doc::format_bytes(large_doc::MAX_EDITABLE_LINE_BYTES as u64))
             }
             _ => enzui_core::localized!("text-large-read-only-size-body",

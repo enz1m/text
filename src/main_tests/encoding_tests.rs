@@ -184,7 +184,7 @@ fn a_mebibyte_line_opens_in_the_bounded_paged_viewer() {
         assert_eq!(document.byte_len, 1024 * 1024);
         assert!(matches!(
             document.reason(),
-            large_doc::PagedReason::LineBytes { .. }
+            large_doc::PagedReason::LineBytes
         ));
         assert!(tab.is_read_only());
         assert_eq!(std::fs::read(&path).expect("fixture bytes"), original);

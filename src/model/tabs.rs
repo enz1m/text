@@ -185,6 +185,7 @@ impl Model {
             }
             crate::large_doc::LoadedContents::EditableViewport {
                 document,
+                policy,
                 detected_line_ending,
             } => {
                 let effective = match detected_line_ending {
@@ -193,7 +194,7 @@ impl Model {
                 };
                 let tab = &mut self.tabs[index];
                 tab.buffer = crate::large_doc::DocumentBuffer::Editable;
-                tab.install_viewport_document(document);
+                tab.install_viewport_document_with_policy(document, policy);
                 tab.file_path = Some(path.to_path_buf());
                 tab.detected_line_ending = detected_line_ending;
                 tab.line_ending = effective;

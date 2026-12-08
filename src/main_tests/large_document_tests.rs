@@ -171,3 +171,28 @@ fn edit_anyway_loads_the_large_file_into_the_editor() {
         );
     });
 }
+
+#[test]
+fn edit_anyway_opens_a_line_over_the_shaping_limit() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let original = "x".repeat(1024 * 1024);
+        let path = dir.write("long.txt", original.as_bytes());
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        assert!(matches!(
+            app.model
+                .active_tab()
+                .buffer
+                .large()
+                .expect("paged")
+                .reason(),
+            large_doc::PagedReason::LineBytes
+        ));
+
+        let _ = crate::task_driver::update_driven(&mut app, Message::LargeEditAnyway);
+        let tab = app.model.active_tab();
+        assert!(!tab.is_read_only());
+        assert_eq!(tab.document().len(), original.len());
+    });
+}
