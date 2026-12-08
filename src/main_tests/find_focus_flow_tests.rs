@@ -237,6 +237,38 @@ fn explicit_startup_file_accepts_keyboard_input_after_load() {
 }
 
 #[test]
+fn the_editor_publishes_its_document_lines_to_assistive_technology() {
+    let dir = crate::test_support::TempDir::new();
+    let path = dir.write("lines.txt", b"first line\nsecond line");
+    let env = BootEnv::from_parts(None, None, None, [path.into_os_string()].into_iter(), None);
+    let (mut app, boot) = TextApp::boot_at(&env);
+    let mut driver = Driver::new();
+    let opened = app.update(Message::Desktop(desktop::DesktopEvent::WindowOpened(
+        window::Id::unique(),
+    )));
+    drive_boot(&mut driver, &mut app, opened);
+    drive_boot(&mut driver, &mut app, boot);
+
+    let nodes = driver.nodes(&app);
+    let editor = nodes
+        .iter()
+        .find(|node| node.id.as_ref() == Some(&editor_id()))
+        .expect("the editor is published");
+    assert!(editor.semantics.multiline);
+    let lines: Vec<&str> = editor
+        .semantics
+        .text
+        .as_deref()
+        .expect("the editor carries its text")
+        .1
+        .lines
+        .iter()
+        .map(|line| line.text.as_str())
+        .collect();
+    assert_eq!(lines, ["first line", "second line"]);
+}
+
+#[test]
 fn startup_load_respects_the_open_find_field() {
     let dir = crate::test_support::TempDir::new();
     let path = dir.write("startup.txt", b"fixture");

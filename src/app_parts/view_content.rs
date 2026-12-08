@@ -305,9 +305,13 @@ impl TextApp {
         } else {
             editor
         };
-        // The field's prefix value must not advertise whole-document SetValue.
-        // Its native menu overlays remain outside this semantic boundary.
-        let editor_element: Element<Message> = enzui_widgets::decorative::decorative(editor).into();
+        // The viewport editor holds only a window of the document, so its
+        // semantics come from the virtual text surface instead.
+        let editor_element: Element<Message> = if is_viewport_editor {
+            enzui_widgets::decorative::decorative(editor).into()
+        } else {
+            editor.into()
+        };
 
         let scrollbar = enz_editor_scrollbar(editor_element, &tab.content, Message::EditorAction)
             .horizontal(!word_wrap);
@@ -332,26 +336,7 @@ impl TextApp {
             .on_input_method(Message::VirtualInputMethod)
             .into()
         } else {
-            // The bounded prefix is disclosure only; full-value replacement
-            // belongs to the app-owned document provider.
-            let mut semantics =
-                enzui_core::semantics::Semantics::new(enzui_core::semantics::Role::TextInput)
-                    .label(enzui_core::localized!("text-p0-document-1eac49", "p0" => crate::safe_text::bounded_inline(&tab.title())))
-                    .read_only(tab.is_read_only());
-            let value = enzui_widgets::text_area::semantics_value(
-                &tab.content,
-                enzui_widgets::text_area::SEMANTICS_VALUE_BUDGET,
-            );
-            if !value.is_empty() {
-                semantics = semantics.value(value);
-            }
-            enzui_widgets::text_field_semantics::TextFieldSemantics::new(
-                editor_with_scrollbar,
-                editor_id(),
-                Some(editor_id()),
-                semantics,
-            )
-            .into()
+            editor_with_scrollbar
         };
 
         // No inset between editor and gutter; padding would expose the pane

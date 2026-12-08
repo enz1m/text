@@ -31,8 +31,13 @@ fn whole_document_selection_and_replace_history_survive_projection_changes() {
                 let field = nodes
                     .iter()
                     .find(|node| node.id == Some(editor_id()))
-                    .expect("bounded document semantics");
-                assert!(!field.semantics.editable);
+                    .expect("document semantics");
+                // Assistive edits splice the whole text, not a bounded value prefix.
+                let text = &field.semantics.text.as_deref().expect("the full text").1;
+                assert_eq!(
+                    text.lines.len(),
+                    app.model.active_tab().content.line_count()
+                );
             }
             driver.click_at(&mut app, iced::Point::new(700.0, 450.0));
             driver.edit_menu_action(&mut app, "select-all");
