@@ -405,6 +405,7 @@ text-large-goto-failed = Aller à la ligne n’a pas pu lire le fichier. Réessa
 text-large-read-only-title = Ouvert en lecture seule pour rester réactif
 text-large-read-only-size-body = Ce fichier fait { $size }, au-delà de la limite d’édition de { $limit } ; Text le lit donc depuis le disque page par page. Rechercher, Aller à la ligne et le défilement couvrent tout le fichier.
 text-large-read-only-line-body = Une ligne dépasse la limite de { $limit } pour une ligne modifiable, donc Text affiche ce fichier en lecture seule. Rechercher, Aller à la ligne et le défilement couvrent tout le fichier.
+text-large-copy-failed = Impossible de copier le document. { $error }
 text-large-edit-anyway-warning = Modifier quand même charge tout le fichier en mémoire, ce qui peut être lent.
 text-large-edit-anyway = Modifier quand même
 text-encoding-too-large = { $name } est trop volumineux pour être rouvert en { $encoding } ; Text décode les fichiers jusqu’à sa limite d’édition.

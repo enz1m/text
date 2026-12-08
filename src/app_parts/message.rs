@@ -20,6 +20,13 @@ pub(crate) enum Message {
     // cosmic can only see the materialized frame.
     VirtualCopy,
     VirtualCut,
+    PagedSelectAll(bool),
+    PagedCopy,
+    PagedCopyCompleted {
+        tab_id: String,
+        token: large_doc::LoadToken,
+        result: Result<String, String>,
+    },
     // Notification from the editor's opt-in same-frame drag path.
     // The widget has already performed the drag; this updates app metadata
     // for the owning tab and must never perform the action a second time.

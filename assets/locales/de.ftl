@@ -413,6 +413,7 @@ text-large-goto-failed = „Gehe zu Zeile“ konnte die Datei nicht lesen. Versu
 text-large-read-only-title = Schreibgeschützt geöffnet, damit Text reaktionsschnell bleibt
 text-large-read-only-size-body = Diese Datei ist { $size } groß und überschreitet die Bearbeitungsgrenze von { $limit }. Text liest sie daher seitenweise von der Festplatte. Suchen, „Gehe zu Zeile“ und Scrollen umfassen die ganze Datei.
 text-large-read-only-line-body = Mindestens eine Zeile überschreitet die Grenze von { $limit } für bearbeitbare Zeilen. Suchen, „Gehe zu Zeile“ und Scrollen umfassen die ganze Datei.
+text-large-copy-failed = Das Dokument konnte nicht kopiert werden. { $error }
 text-large-edit-anyway-warning = „Trotzdem bearbeiten“ lädt die ganze Datei in den Speicher und kann langsam sein.
 text-large-edit-anyway = Trotzdem bearbeiten
 text-encoding-too-large = { $name } ist zu groß, um als { $encoding } erneut geöffnet zu werden; Text dekodiert Dateien bis zu seiner Bearbeitungsgrenze.

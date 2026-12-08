@@ -405,6 +405,7 @@ text-large-goto-failed = Gå till rad kunde inte läsa filen. Försök igen.
 text-large-read-only-title = Öppnad skrivskyddad för att förbli snabb
 text-large-read-only-size-body = Filen är { $size }, över redigeringsgränsen på { $limit }, så Text läser den från disken en sida i taget. Sök, Gå till rad och rullning omfattar hela filen.
 text-large-read-only-line-body = En rad överskrider gränsen på { $limit } för en redigerbar rad, så Text visar filen skrivskyddad. Sök, Gå till rad och rullning omfattar hela filen.
+text-large-copy-failed = Det gick inte att kopiera dokumentet. { $error }
 text-large-edit-anyway-warning = Redigera ändå läser in hela filen i minnet, vilket kan gå långsamt.
 text-large-edit-anyway = Redigera ändå
 text-encoding-too-large = { $name } är för stor för att öppnas igen som { $encoding }; Text avkodar filer upp till redigeringsgränsen.

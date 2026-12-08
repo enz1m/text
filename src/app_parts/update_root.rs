@@ -189,6 +189,20 @@ impl TextApp {
             #[cfg(feature = "center")]
             Message::Center(event) => self.center_event(event),
             Message::VirtualCopy => self.reduce_clipboard_virtual_copy(),
+            Message::PagedSelectAll(selected) => {
+                if let Some(doc) = self.model.active_tab_mut().buffer.large_mut()
+                    && !doc.is_binary_preview()
+                {
+                    doc.selected_all = selected;
+                }
+                Task::none()
+            }
+            Message::PagedCopy => self.reduce_clipboard_paged_copy(),
+            Message::PagedCopyCompleted {
+                tab_id,
+                token,
+                result,
+            } => self.finish_paged_copy(&tab_id, token, result),
             Message::VirtualCut => self.reduce_clipboard_virtual_cut(),
 
             Message::NewTab => self.reduce_tab_new_tab(),

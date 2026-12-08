@@ -15,6 +15,7 @@ impl Message {
                 | Self::WorkspaceReadSettled { .. }
                 | Self::DocumentLoaded { .. }
                 | Self::PagedPageLoaded { .. }
+                | Self::PagedCopyCompleted { .. }
                 | Self::LargeGotoResolved { .. }
                 | Self::SettingsSaved { .. }
                 | Self::RecoveryWritten { .. }
@@ -73,6 +74,9 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::EditorAction(..) => "EditorAction",
             Self::VirtualCopy => "VirtualCopy",
             Self::VirtualCut => "VirtualCut",
+            Self::PagedSelectAll(..) => "PagedSelectAll",
+            Self::PagedCopy => "PagedCopy",
+            Self::PagedCopyCompleted { .. } => "PagedCopyCompleted",
             Self::EditorDragUpdated { .. } => "EditorDragUpdated",
             Self::SyncGutterScroll => "SyncGutterScroll",
             Self::BlockingWorkFailed(..) => "BlockingWorkFailed",

@@ -427,6 +427,7 @@ text-large-goto-failed = Przejdź do wiersza nie może odczytać pliku. Spróbuj
 text-large-read-only-title = Otwarto tylko do odczytu, aby zachować płynność
 text-large-read-only-size-body = Ten plik ma { $size }, czyli więcej niż limit edycji { $limit }, więc Text odczytuje go z dysku strona po stronie. Znajdź, Przejdź do wiersza i przewijanie obejmują cały plik.
 text-large-read-only-line-body = Jeden wiersz przekracza limit { $limit } dla edytowalnego wiersza, więc Text pokazuje ten plik tylko do odczytu. Znajdź, Przejdź do wiersza i przewijanie obejmują cały plik.
+text-large-copy-failed = Nie udało się skopiować dokumentu. { $error }
 text-large-edit-anyway-warning = Edytuj mimo to wczytuje cały plik do pamięci, co może być powolne.
 text-large-edit-anyway = Edytuj mimo to
 text-encoding-too-large = Plik { $name } jest zbyt duży, aby otworzyć go ponownie jako { $encoding }; Text dekoduje pliki do swojego limitu edycji.

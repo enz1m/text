@@ -405,6 +405,7 @@ text-large-goto-failed = Vai alla riga non è riuscito a leggere il file. Riprov
 text-large-read-only-title = Aperto in sola lettura per restare reattivo
 text-large-read-only-size-body = Questo file è di { $size }, oltre il limite di modifica di { $limit }, quindi Text lo legge dal disco una pagina alla volta. Trova, Vai alla riga e lo scorrimento coprono l’intero file.
 text-large-read-only-line-body = Una riga supera il limite di { $limit } per una riga modificabile, quindi Text mostra questo file in sola lettura. Trova, Vai alla riga e lo scorrimento coprono l’intero file.
+text-large-copy-failed = Impossibile copiare il documento. { $error }
 text-large-edit-anyway-warning = Modifica comunque carica l’intero file in memoria, il che può essere lento.
 text-large-edit-anyway = Modifica comunque
 text-encoding-too-large = { $name } è troppo grande per essere riaperto come { $encoding }; Text decodifica i file fino al suo limite di modifica.

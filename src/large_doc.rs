@@ -705,6 +705,8 @@ pub(crate) struct LargeDocument {
     aids: Option<TextAids>,
     // Rows the text view last realized, published during layout.
     text_rows: std::cell::Cell<Option<usize>>,
+    pub(crate) selected_all: bool,
+    pub(crate) copy_pending: bool,
 }
 
 // A text source that numbers every page the background index has reached.
@@ -844,6 +846,8 @@ impl LargeDocument {
                 reason,
                 aids,
                 text_rows: std::cell::Cell::new(None),
+                selected_all: false,
+                copy_pending: false,
             },
             operation,
         ))
@@ -1024,7 +1028,16 @@ impl LargeDocument {
         self.state().failure().map(open_failure_diagnostic)
     }
 
+    pub(crate) fn selected_source(&self) -> Option<Arc<dyn PagedTextSource>> {
+        if !self.selected_all || self.state().failure().is_some() {
+            return None;
+        }
+        Some(Arc::clone(&self.aids.as_ref()?.source))
+    }
+
     pub(crate) fn close(&mut self) {
+        self.selected_all = false;
+        self.copy_pending = false;
         self.stop_background();
         match &mut self.paging {
             DocumentPaging::Text { state, .. } => state.close(),

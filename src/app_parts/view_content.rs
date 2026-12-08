@@ -144,6 +144,7 @@ impl TextApp {
                     published_rows: doc.text_rows_cell(),
                     index,
                     pending_goto: doc.pending_goto(),
+                    selected_all: doc.selected_all,
                     marks: if self.model.search.open {
                         doc.match_marks()
                     } else {

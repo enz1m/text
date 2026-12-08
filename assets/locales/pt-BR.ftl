@@ -405,6 +405,7 @@ text-large-goto-failed = Ir para a linha não conseguiu ler o arquivo. Tente nov
 text-large-read-only-title = Aberto somente para leitura para continuar responsivo
 text-large-read-only-size-body = Este arquivo tem { $size }, acima do limite de edição de { $limit }, então o Text o lê do disco uma página por vez. Localizar, Ir para a linha e a rolagem cobrem o arquivo inteiro.
 text-large-read-only-line-body = Uma linha excede o limite de { $limit } para edição, então o Text mostra este arquivo somente para leitura. Localizar, Ir para a linha e a rolagem cobrem o arquivo inteiro.
+text-large-copy-failed = Não foi possível copiar o documento. { $error }
 text-large-edit-anyway-warning = Editar mesmo assim carrega o arquivo inteiro na memória, o que pode ser lento.
 text-large-edit-anyway = Editar mesmo assim
 text-encoding-too-large = { $name } é grande demais para ser reaberto como { $encoding }; o Text decodifica arquivos até o limite de edição.

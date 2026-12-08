@@ -42,6 +42,7 @@ pub(crate) struct LargeTextView<'a> {
     pub published_rows: &'a Cell<Option<usize>>,
     pub index: IndexStatus,
     pub pending_goto: Option<u64>,
+    pub selected_all: bool,
     pub marks: Vec<MatchMark>,
     pub label: String,
     pub id: iced::advanced::widget::Id,
@@ -187,7 +188,20 @@ impl<'a> LargeTextView<'a> {
             .focusable_without_activation(true)
             .disabled_semantics(false)
             .semantics(semantics);
-        keyboard_capture(focus_host, |key, modifiers| {
+        let selected_all = self.selected_all;
+        keyboard_capture(focus_host, move |key, modifiers| {
+            match (key.as_ref(), modifiers) {
+                (keyboard::Key::Character("a" | "A"), keyboard::Modifiers::CTRL) => {
+                    return Some(Message::PagedSelectAll(true));
+                }
+                (keyboard::Key::Character("c" | "C"), keyboard::Modifiers::CTRL) => {
+                    return Some(Message::PagedCopy);
+                }
+                (keyboard::Key::Named(Named::Escape), _) if selected_all => {
+                    return Some(Message::PagedSelectAll(false));
+                }
+                _ => {}
+            }
             navigation_for_key(key, modifiers).map(Message::PagedNavigate)
         })
     }
@@ -215,13 +229,18 @@ impl<'a> LargeTextView<'a> {
             Some(rich) => rich,
             None => self.document_text(item.text.clone()).into(),
         };
+        let selection = self.selected_all.then_some(self.palette.surface_selected);
         row![
             container(number_text)
                 .width(Length::Fixed(GUTTER_WIDTH))
                 .padding(Padding::from([ROW_PAD_Y, 8.0])),
             container(text)
                 .width(Length::Fill)
-                .padding(Padding::from([ROW_PAD_Y, 4.0])),
+                .padding(Padding::from([ROW_PAD_Y, 4.0]))
+                .style(move |_| iced::widget::container::Style {
+                    background: selection.map(iced::Background::Color),
+                    ..Default::default()
+                }),
         ]
         .width(Length::Fill)
         .into()
