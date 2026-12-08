@@ -43,6 +43,8 @@ pub(crate) struct TextApp {
     pub(crate) large_load_notice_dismissed: Option<(String, String)>,
     // Tabs whose read-only explanation the user dismissed.
     pub(crate) read_only_notice_dismissed: std::collections::BTreeSet<String>,
+    // The tab and load whose guessed-encoding notice the user dismissed.
+    pub(crate) encoding_notice_dismissed: Option<(String, crate::large_doc::LoadToken)>,
     pub(crate) session_write_generation: u64,
     pub(crate) session_write_inflight: bool,
     pub(crate) session_write_baseline: session::SessionSnapshot,

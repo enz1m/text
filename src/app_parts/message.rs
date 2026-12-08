@@ -195,6 +195,7 @@ pub(crate) enum Message {
     // Keep the active buffer and write it in this encoding from now on.
     SaveWithEncoding(crate::encoding::TextEncoding),
     DismissReadOnlyNotice,
+    DismissEncodingNotice,
     SettingsSaved {
         generation: u64,
         result: Result<bool, BlockingTaskError>,

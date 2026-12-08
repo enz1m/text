@@ -145,6 +145,9 @@ fn automatic_legacy_decode_warns_and_preserves_original_bytes_on_save() {
         let path = dir.write("mixed.txt", original);
         let mut app = open(&path);
         assert!(app.view_encoding_notice().is_some());
+        let _ = crate::task_driver::update_driven(&mut app, Message::DismissEncodingNotice);
+        assert!(app.view_encoding_notice().is_none());
+        app.encoding_notice_dismissed = None;
         assert!(!app.model.active_tab().is_read_only());
         let updated = format!("{}extra\n", text_of(&app));
         app.load_active_buffer(&updated);

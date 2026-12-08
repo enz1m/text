@@ -375,6 +375,11 @@ impl TextApp {
                     .insert(self.model.active_tab_id.clone());
                 Task::none()
             }
+            Message::DismissEncodingNotice => {
+                let tab = self.model.active_tab();
+                self.encoding_notice_dismissed = Some((tab.id.clone(), tab.load_token));
+                Task::none()
+            }
             Message::WorkspaceContext(root, at) => self.reduce_context_workspace_context(root, at),
             Message::SettingsSaved { generation, result } => {
                 self.reduce_context_settings_saved(generation, result)

@@ -130,6 +130,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::ReopenWithEncoding(..) => "ReopenWithEncoding",
             Self::SaveWithEncoding(..) => "SaveWithEncoding",
             Self::DismissReadOnlyNotice => "DismissReadOnlyNotice",
+            Self::DismissEncodingNotice => "DismissEncodingNotice",
             Self::SettingsSaved { .. } => "SettingsSaved",
             Self::ToggleCounts => "ToggleCounts",
             Self::ToggleLineNumbers => "ToggleLineNumbers",

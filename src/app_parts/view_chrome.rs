@@ -389,6 +389,7 @@ impl TextApp {
             || tab.file_path.is_none()
             || tab.chosen_encoding.is_some()
             || tab.encoding != crate::encoding::TextEncoding::Windows1252
+            || self.encoding_notice_dismissed.as_ref() == Some(&(tab.id.clone(), tab.load_token))
         {
             return None;
         }
@@ -408,18 +409,17 @@ impl TextApp {
         (self.model.encoding_menu != Some(model::EncodingMenu::StatusBar)).then(|| {
             enz_toast(
                 enzui_core::localization::text("text-encoding-fallback-title"),
-                Message::NoOp,
+                Message::DismissEncodingNotice,
             )
             .description(enzui_core::localized!(
                 "text-encoding-fallback-body",
                 "encoding" => tab.encoding.label()
             ))
-            .tone(ToastTone::Warning)
+            .tone(ToastTone::Info)
             .action(
                 enzui_core::localization::text("text-encoding-reopen-as"),
                 Message::OpenEncodingMenu,
             )
-            .dismissible(false)
             .id_prefix("text-encoding-fallback")
             .into_element()
         })
@@ -451,8 +451,7 @@ impl TextApp {
         let limit = large_doc::format_bytes(self.model.large_threshold);
         let mut body = match doc.reason() {
             large_doc::PagedReason::LineBytes => {
-                enzui_core::localized!("text-large-read-only-line-body",
-                    "limit" => large_doc::format_bytes(large_doc::MAX_EDITABLE_LINE_BYTES as u64))
+                enzui_core::localization::text("text-large-read-only-line-body")
             }
             _ => enzui_core::localized!("text-large-read-only-size-body",
                 "size" => large_doc::format_bytes(doc.byte_len), "limit" => limit),
@@ -460,7 +459,11 @@ impl TextApp {
         if doc.can_edit_anyway() {
             body.push(' ');
             body.push_str(&enzui_core::localization::text(
-                "text-large-edit-anyway-warning",
+                if doc.reason() == large_doc::PagedReason::LineBytes {
+                    "text-large-edit-anyway-line-warning"
+                } else {
+                    "text-large-edit-anyway-warning"
+                },
             ));
         }
         let mut notice = enz_toast(
