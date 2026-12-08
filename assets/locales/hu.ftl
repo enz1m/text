@@ -441,3 +441,4 @@ text-recovery-large-limit-title = A nem mentett módosítások nem állíthatók
 text-recovery-large-limit-body = A(z) { $limit } feletti dokumentumokról nem készül biztonsági mentés összeomlás esetére. Mentsen gyakran, hogy megmaradjanak a módosítások.
 text-recovery-record-limit-title = Egyes nem mentett módosítások nem állíthatók helyre
 text-recovery-record-limit-body = Csak a(z) { $limit } legutóbb szerkesztett dokumentumról készül biztonsági mentés összeomlás esetére. Mentsen gyakran, hogy megmaradjanak a módosítások.
+text-line-ending-mixed-saves-as = Vegyes → { $ending }

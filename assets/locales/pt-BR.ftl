@@ -441,3 +441,4 @@ text-recovery-large-limit-title = Alterações não salvas não podem ser recupe
 text-recovery-large-limit-body = Documentos com mais de { $limit } não têm cópia para recuperação após falha. Salve com frequência para manter suas alterações.
 text-recovery-record-limit-title = Algumas alterações não salvas não podem ser recuperadas
 text-recovery-record-limit-body = Apenas os { $limit } documentos editados mais recentemente têm cópia para recuperação após falha. Salve com frequência para manter suas alterações.
+text-line-ending-mixed-saves-as = Misto → { $ending }

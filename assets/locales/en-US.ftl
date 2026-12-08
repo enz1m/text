@@ -449,3 +449,4 @@ text-recovery-large-limit-title = Unsaved changes can't be recovered
 text-recovery-large-limit-body = Documents over { $limit } aren't backed up for crash recovery. Save often to keep your edits.
 text-recovery-record-limit-title = Some unsaved changes can't be recovered
 text-recovery-record-limit-body = Only the { $limit } most recently edited documents are backed up for crash recovery. Save often to keep your edits.
+text-line-ending-mixed-saves-as = Mixed → { $ending }

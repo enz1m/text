@@ -441,3 +441,4 @@ text-recovery-large-limit-title = Osparade ändringar kan inte återställas
 text-recovery-large-limit-body = Dokument större än { $limit } säkerhetskopieras inte för kraschåterställning. Spara ofta så att du behåller dina ändringar.
 text-recovery-record-limit-title = Vissa osparade ändringar kan inte återställas
 text-recovery-record-limit-body = Endast de { $limit } senast redigerade dokumenten säkerhetskopieras för kraschåterställning. Spara ofta så att du behåller dina ändringar.
+text-line-ending-mixed-saves-as = Blandade → { $ending }

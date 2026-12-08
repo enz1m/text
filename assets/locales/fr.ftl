@@ -441,3 +441,4 @@ text-recovery-large-limit-title = Les modifications non enregistrées ne peuvent
 text-recovery-large-limit-body = Les documents de plus de { $limit } ne sont pas sauvegardés pour la récupération après plantage. Enregistrez souvent pour conserver vos modifications.
 text-recovery-record-limit-title = Certaines modifications non enregistrées ne peuvent pas être récupérées
 text-recovery-record-limit-body = Seuls les { $limit } documents modifiés le plus récemment sont sauvegardés pour la récupération après plantage. Enregistrez souvent pour conserver vos modifications.
+text-line-ending-mixed-saves-as = Mixtes → { $ending }

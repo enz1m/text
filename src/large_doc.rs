@@ -214,7 +214,7 @@ impl std::fmt::Debug for LoadedDocument {
 pub(crate) enum LoadedContents {
     Editable {
         contents: String,
-        detected_line_ending: crate::line_ending::LineEnding,
+        detected_line_ending: crate::line_ending::DetectedEnding,
     },
     // Complete text owned by the chunked store, with only a viewport window
     // materialized into the native editor. This is selected for every file
@@ -225,7 +225,7 @@ pub(crate) enum LoadedContents {
         // the reducer only materializes a bounded visible window.
         document: TextStore,
         policy: EditableTextViewportPolicy,
-        detected_line_ending: crate::line_ending::LineEnding,
+        detected_line_ending: crate::line_ending::DetectedEnding,
     },
     // A read-only random-access source plus the length `stat` reported.
     LargeReadOnly {

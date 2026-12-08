@@ -463,3 +463,4 @@ text-recovery-large-limit-title = Niezapisanych zmian nie można odzyskać
 text-recovery-large-limit-body = Dokumenty większe niż { $limit } nie są zabezpieczane na wypadek awarii. Zapisuj często, aby zachować zmiany.
 text-recovery-record-limit-title = Niektórych niezapisanych zmian nie można odzyskać
 text-recovery-record-limit-body = Na wypadek awarii zabezpieczane są tylko ostatnio edytowane dokumenty (maks. { $limit }). Zapisuj często, aby zachować zmiany.
+text-line-ending-mixed-saves-as = Mieszane → { $ending }

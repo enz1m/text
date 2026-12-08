@@ -441,3 +441,4 @@ text-recovery-large-limit-title = Niet-opgeslagen wijzigingen kunnen niet worden
 text-recovery-large-limit-body = Documenten groter dan { $limit } worden niet bewaard voor crashherstel. Sla vaak op om je wijzigingen te behouden.
 text-recovery-record-limit-title = Sommige niet-opgeslagen wijzigingen kunnen niet worden hersteld
 text-recovery-record-limit-body = Alleen de { $limit } laatst bewerkte documenten worden bewaard voor crashherstel. Sla vaak op om je wijzigingen te behouden.
+text-line-ending-mixed-saves-as = Gemengd → { $ending }

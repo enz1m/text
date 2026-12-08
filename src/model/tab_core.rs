@@ -193,6 +193,17 @@ impl Tab {
         }
     }
 
+    // Status label for the ending the next save writes. A file opened with
+    // mixed endings says so until a save makes them uniform.
+    pub(crate) fn line_ending_label(&self) -> String {
+        let ending = self.line_ending.display_label();
+        if self.detected_line_ending == LineEnding::Mixed {
+            enzui_core::localized!("text-line-ending-mixed-saves-as", "ending" => ending)
+        } else {
+            ending
+        }
+    }
+
     // Toggle the line ending between LF and CRLF, marking the tab dirty.
     //
     // `Cr` cycles to LF, since the settings surface exposes only LF and CRLF.

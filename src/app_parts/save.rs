@@ -327,6 +327,8 @@ impl TextApp {
 
         let outcome = match result {
             Ok(saved_identity) => {
+                let tab = &mut self.model.tabs[index];
+                tab.detected_line_ending = tab.line_ending;
                 let rebinding = rebind.is_some();
                 if let Some(path) = rebind {
                     // Save As rebinds only on success: a tab that could not be

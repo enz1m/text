@@ -27,14 +27,32 @@ impl LineEnding {
     }
 }
 
+// A loaded document's line-break style and the uniform style it saves with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct DetectedEnding {
+    pub(crate) found: LineEnding,
+    // The most frequent style when `found` is `Mixed`, otherwise `found`.
+    // Ties prefer LF, then CRLF.
+    pub(crate) dominant: LineEnding,
+}
+
+impl DetectedEnding {
+    const fn uniform(style: LineEnding) -> Self {
+        Self {
+            found: style,
+            dominant: style,
+        }
+    }
+}
+
 // Classify a document's line-break style.
 //
 // `Cr` requires at least one bare `\r` and no LF. A document with no line
 // breaks is `Lf`.
-pub(crate) fn detect_dominant(text: &str) -> LineEnding {
+pub(crate) fn detect(text: &str) -> DetectedEnding {
     let bytes = text.as_bytes();
     if memchr::memchr(b'\r', bytes).is_none() {
-        return LineEnding::Lf;
+        return DetectedEnding::uniform(LineEnding::Lf);
     }
 
     let mut crlf = 0usize;
@@ -57,11 +75,22 @@ pub(crate) fn detect_dominant(text: &str) -> LineEnding {
         i += 1;
     }
     match (crlf, bare_cr, bare_lf) {
-        (0, 0, 0) => LineEnding::Lf,
-        (c, 0, 0) if c > 0 => LineEnding::Crlf,
-        (0, r, 0) if r > 0 => LineEnding::Cr,
-        (0, 0, _) => LineEnding::Lf,
-        _ => LineEnding::Mixed,
+        (0, 0, _) => DetectedEnding::uniform(LineEnding::Lf),
+        (_, 0, 0) => DetectedEnding::uniform(LineEnding::Crlf),
+        (0, _, 0) => DetectedEnding::uniform(LineEnding::Cr),
+        _ => {
+            let dominant = if bare_lf >= crlf && bare_lf >= bare_cr {
+                LineEnding::Lf
+            } else if crlf >= bare_cr {
+                LineEnding::Crlf
+            } else {
+                LineEnding::Cr
+            };
+            DetectedEnding {
+                found: LineEnding::Mixed,
+                dominant,
+            }
+        }
     }
 }
 
@@ -96,9 +125,9 @@ pub(crate) fn normalize(text: &str) -> String {
 //
 // A CR-bearing source needs one replacement allocation; `raw` is released
 // before the editor copies the result.
-pub(crate) fn load_normalized_owned(raw: String) -> (LineEnding, String) {
-    let detected = detect_dominant(&raw);
-    let text = match detected {
+pub(crate) fn load_normalized_owned(raw: String) -> (DetectedEnding, String) {
+    let detected = detect(&raw);
+    let text = match detected.found {
         LineEnding::Lf => raw,
         LineEnding::Crlf => {
             // Every CR in a uniform CRLF document starts a pair, and removing
@@ -120,15 +149,44 @@ mod tests {
 
     #[test]
     fn owned_normalization_preserves_break_pairing_and_style() {
-        for (input, style, normalized) in [
-            ("café\n猫", LineEnding::Lf, "café\n猫"),
-            ("café\r\n猫\r\n", LineEnding::Crlf, "café\n猫\n"),
-            ("café\r猫\r", LineEnding::Cr, "café\n猫\n"),
-            ("\r\n\r\rcafé\n\r猫", LineEnding::Mixed, "\n\n\ncafé\n猫"),
+        for (input, found, dominant, normalized) in [
+            ("café\n猫", LineEnding::Lf, LineEnding::Lf, "café\n猫"),
+            (
+                "café\r\n猫\r\n",
+                LineEnding::Crlf,
+                LineEnding::Crlf,
+                "café\n猫\n",
+            ),
+            ("café\r猫\r", LineEnding::Cr, LineEnding::Cr, "café\n猫\n"),
+            (
+                "\r\n\r\rcafé\n\r猫",
+                LineEnding::Mixed,
+                LineEnding::Cr,
+                "\n\n\ncafé\n猫",
+            ),
         ] {
             assert_eq!(
                 load_normalized_owned(input.to_owned()),
-                (style, normalized.to_owned())
+                (DetectedEnding { found, dominant }, normalized.to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn mixed_documents_save_with_their_most_frequent_ending() {
+        for (input, dominant) in [
+            ("a\r\nb\r\nc\nd", LineEnding::Crlf),
+            ("a\nb\nc\r\nd", LineEnding::Lf),
+            ("a\r\nb\nc", LineEnding::Lf),
+            ("a\rb\rc\r\nd", LineEnding::Cr),
+        ] {
+            assert_eq!(
+                detect(input),
+                DetectedEnding {
+                    found: LineEnding::Mixed,
+                    dominant,
+                },
+                "{input:?}"
             );
         }
     }

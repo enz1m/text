@@ -106,7 +106,7 @@ impl TextApp {
             )));
         }
 
-        let le_label = tab.line_ending.display_label();
+        let le_label = tab.line_ending_label();
         let lang_label = tab
             .display_language()
             .unwrap_or_else(|| enzui_core::localization::text("text-plain-text-7b5cb3"));

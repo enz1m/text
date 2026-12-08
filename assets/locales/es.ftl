@@ -441,3 +441,4 @@ text-recovery-large-limit-title = Los cambios sin guardar no se pueden recuperar
 text-recovery-large-limit-body = Los documentos de más de { $limit } no se protegen para la recuperación tras un fallo. Guarda a menudo para conservar los cambios.
 text-recovery-record-limit-title = Algunos cambios sin guardar no se pueden recuperar
 text-recovery-record-limit-body = Solo los { $limit } documentos editados más recientemente se protegen para la recuperación tras un fallo. Guarda a menudo para conservar los cambios.
+text-line-ending-mixed-saves-as = Mixto → { $ending }

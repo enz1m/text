@@ -244,8 +244,7 @@ fn opening_and_saving_keeps_uniform_line_endings_byte_exact() {
             b"a\nb\n\nc",
             b"\xef\xbb\xbfbom\r\nline\r\n",
         ];
-        let mixed: (&[u8], &[u8]) = (b"a\r\nb\nc\rd\n\re", b"a\nb\nc\nd\ne");
-        for (source, saved) in exact.iter().map(|bytes| (*bytes, *bytes)).chain([mixed]) {
+        for source in exact {
             let dir = TempDir::new();
             let path = dir.write("doc.txt", source);
             let mut app = TextApp::for_test();
@@ -255,7 +254,38 @@ fn opening_and_saving_keeps_uniform_line_endings_byte_exact() {
             dirty(&mut app, &snapshot);
             let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
             assert!(!app.model.active_tab().dirty);
+            assert_eq!(std::fs::read(&path).unwrap(), source);
+        }
+    });
+}
+
+#[test]
+fn saving_mixed_line_endings_keeps_the_most_frequent_one() {
+    crate::test_fixture::with_locale(|| {
+        let cases: [(&[u8], &[u8], &str); 3] = [
+            (
+                b"a\r\nb\r\nc\nd\r\n",
+                b"a\r\nb\r\nc\r\nd\r\n",
+                "CRLF (Windows)",
+            ),
+            (b"a\nb\r\nc\nd", b"a\nb\nc\nd", "LF (Unix)"),
+            (b"a\r\nb\nc\rd\n\re", b"a\nb\nc\nd\ne", "LF (Unix)"),
+        ];
+        for (source, saved, ending) in cases {
+            let dir = TempDir::new();
+            let path = dir.write("doc.txt", source);
+            let mut app = TextApp::for_test();
+            assert!(app.open_path(&path));
+            let label = app.model.active_tab().line_ending_label();
+            assert!(label.starts_with("Mixed"), "{label}");
+            assert!(label.contains(ending), "{label}");
+            let snapshot = app.model.active_tab().snapshot();
+            dirty(&mut app, &snapshot);
+            let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+            assert!(!app.model.active_tab().dirty);
             assert_eq!(std::fs::read(&path).unwrap(), saved);
+            let label = app.model.active_tab().line_ending_label();
+            assert!(!label.contains("Mixed"), "{label}");
         }
     });
 }

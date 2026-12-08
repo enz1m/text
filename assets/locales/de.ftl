@@ -449,3 +449,4 @@ text-recovery-large-limit-title = Ungespeicherte Änderungen können nicht wiede
 text-recovery-large-limit-body = Dokumente über { $limit } werden nicht für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
 text-recovery-record-limit-title = Einige ungespeicherte Änderungen können nicht wiederhergestellt werden
 text-recovery-record-limit-body = Nur die { $limit } zuletzt bearbeiteten Dokumente werden für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
+text-line-ending-mixed-saves-as = Gemischt → { $ending }

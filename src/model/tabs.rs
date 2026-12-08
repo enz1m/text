@@ -169,16 +169,12 @@ impl Model {
                 contents,
                 detected_line_ending,
             } => {
-                let effective = match detected_line_ending {
-                    crate::line_ending::LineEnding::Mixed => crate::line_ending::LineEnding::Lf,
-                    other => other,
-                };
                 let tab = &mut self.tabs[index];
                 tab.buffer = crate::large_doc::DocumentBuffer::Editable;
                 tab.install_buffer(contents);
                 tab.file_path = Some(path.to_path_buf());
-                tab.detected_line_ending = detected_line_ending;
-                tab.line_ending = effective;
+                tab.detected_line_ending = detected_line_ending.found;
+                tab.line_ending = detected_line_ending.dominant;
                 tab.dirty = false;
                 tab.externally_changed = false;
                 Ok(None)
@@ -188,16 +184,12 @@ impl Model {
                 policy,
                 detected_line_ending,
             } => {
-                let effective = match detected_line_ending {
-                    crate::line_ending::LineEnding::Mixed => crate::line_ending::LineEnding::Lf,
-                    other => other,
-                };
                 let tab = &mut self.tabs[index];
                 tab.buffer = crate::large_doc::DocumentBuffer::Editable;
                 tab.install_viewport_document_with_policy(document, policy);
                 tab.file_path = Some(path.to_path_buf());
-                tab.detected_line_ending = detected_line_ending;
-                tab.line_ending = effective;
+                tab.detected_line_ending = detected_line_ending.found;
+                tab.line_ending = detected_line_ending.dominant;
                 tab.dirty = false;
                 tab.externally_changed = false;
                 Ok(None)
