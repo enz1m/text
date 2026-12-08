@@ -182,6 +182,7 @@ pub(crate) enum Message {
     // Reload the active paged document into the editor despite its size.
     LargeEditAnyway,
     ToggleEncodingMenu,
+    OpenEncodingMenu,
     // Re-read the active file from disk, decoding it as this encoding.
     ReopenWithEncoding(crate::encoding::TextEncoding),
     // Keep the active buffer and write it in this encoding from now on.

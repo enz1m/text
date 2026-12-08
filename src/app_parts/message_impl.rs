@@ -122,6 +122,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::LargeGotoResolved { .. } => "LargeGotoResolved",
             Self::LargeEditAnyway => "LargeEditAnyway",
             Self::ToggleEncodingMenu => "ToggleEncodingMenu",
+            Self::OpenEncodingMenu => "OpenEncodingMenu",
             Self::ReopenWithEncoding(..) => "ReopenWithEncoding",
             Self::SaveWithEncoding(..) => "SaveWithEncoding",
             Self::DismissReadOnlyNotice => "DismissReadOnlyNotice",

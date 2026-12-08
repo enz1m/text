@@ -21,11 +21,11 @@ impl TextApp {
         // The language menu returns focus to its trigger; `enz_titlebar_actions`
         // restores focus for the overflow menu itself.
         let restore_language = self.model.language_menu_open;
-        let restore_encoding = !restore_language && self.model.encoding_menu_open;
+        let restore_encoding = !restore_language && self.model.encoding_menu.is_some();
         // The tab list restores focus to its own chip.
         let restore_tab_list = !restore_language && !restore_encoding && self.model.tab_list_open;
         self.model.language_menu_open = false;
-        self.model.encoding_menu_open = false;
+        self.model.encoding_menu = None;
         self.model.overflow_menu_open = false;
         self.model.tab_list_open = false;
         if restore_language {

@@ -102,7 +102,7 @@ impl TextApp {
         } else if self.a_dialog_is_open() {
             classify_event_modal_owns_keyboard
         } else if self.model.language_menu_open
-            || self.model.encoding_menu_open
+            || self.model.encoding_menu.is_some()
             || self.model.overflow_menu_open
             || self.model.tab_list_open
         {

@@ -548,6 +548,12 @@ pub(crate) struct PreparedReplace {
 
 impl PreparedReplace {}
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EncodingMenu {
+    StatusBar,
+    Warning(crate::large_doc::LoadToken),
+}
+
 pub(crate) struct Model {
     pub tabs: Vec<Tab>,
     pub active_tab_id: String,
@@ -562,7 +568,7 @@ pub(crate) struct Model {
     pub settings_open: bool,
     pub shortcuts_open: bool,
     pub language_menu_open: bool,
-    pub encoding_menu_open: bool,
+    pub encoding_menu: Option<EncodingMenu>,
     // Mobile titlebar overflow "…" menu open.
     pub overflow_menu_open: bool,
     // The titlebar tab list (open-document switcher on the strip's overflow
@@ -600,7 +606,7 @@ impl Default for Model {
             settings_open: false,
             shortcuts_open: false,
             language_menu_open: false,
-            encoding_menu_open: false,
+            encoding_menu: None,
             overflow_menu_open: false,
             tab_list_open: false,
             pending_close: None,

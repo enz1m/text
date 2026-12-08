@@ -338,9 +338,16 @@ impl TextApp {
                 result,
             } => self.reduce_document_large_goto_resolved(tab_id, token, result),
             Message::LargeEditAnyway => self.reduce_document_large_edit_anyway(),
-            Message::ToggleEncodingMenu => {
+            Message::ToggleEncodingMenu | Message::OpenEncodingMenu => {
                 self.model.language_menu_open = false;
-                self.model.encoding_menu_open = !self.model.encoding_menu_open;
+                use model::EncodingMenu;
+                self.model.encoding_menu = match message {
+                    Message::OpenEncodingMenu => {
+                        Some(EncodingMenu::Warning(self.model.active_tab().load_token))
+                    }
+                    _ if self.model.encoding_menu == Some(EncodingMenu::StatusBar) => None,
+                    _ => Some(EncodingMenu::StatusBar),
+                };
                 Task::none()
             }
             Message::ReopenWithEncoding(encoding) => {

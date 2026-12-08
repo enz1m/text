@@ -47,10 +47,9 @@ pub(crate) fn restore_recovered_buffers(
         // eager buffer so recovery never drops or panics on an admitted record.
         let use_viewport = rec.content.len() as u64
             > crate::large_doc::EAGER_EDITOR_THRESHOLD_BYTES
-            && rec
-                .content
-                .split('\n')
-                .all(|line| line.len() <= crate::large_doc::MAX_EDITABLE_LINE_BYTES);
+            && rec.content.split('\n').all(|line| {
+                line.len() <= enzui_core::editable_text_viewport::DEFAULT_MAX_LINE_BYTES
+            });
         let (mut tab, is_viewport) = if use_viewport {
             let mut tab = Tab::new(id);
             tab.install_viewport_document(enzui_core::chunked_text::TextStore::from_string(

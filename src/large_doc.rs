@@ -59,11 +59,11 @@ pub(crate) const EDITABLE_RESIDENT_BUDGET_BYTES: u64 = 128 * 1024 * 1024;
 pub(crate) const RESIDENT_BYTES_PER_SOURCE_BYTE: u64 = 2;
 pub(crate) const RESIDENT_BYTES_PER_LOGICAL_LINE: u64 = 248;
 
-// The longest single line the editable path will accept.
+// The longest single line the file loader admits to the editable renderer.
 //
 // cosmic-text shapes one logical line as one paragraph regardless of the
 // viewport size, so a file with a longer line opens in the paged viewer.
-pub(crate) const MAX_EDITABLE_LINE_BYTES: usize = 1 << 20;
+pub(crate) const MAX_EDITABLE_LINE_BYTES: usize = 64 * 1024;
 
 // The complete eager-editor admission policy.
 //

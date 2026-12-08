@@ -221,7 +221,7 @@ impl TextApp {
             || self.model.search.open
             || self.model.goto_open
             || self.model.language_menu_open
-            || self.model.encoding_menu_open
+            || self.model.encoding_menu.is_some()
             || self.model.overflow_menu_open
             || self.model.tab_list_open
             || self.workspace_context_menu.is_open()

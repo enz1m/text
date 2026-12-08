@@ -309,6 +309,9 @@ impl TextApp {
         if let Some(notice) = self.view_read_only_notice(tab) {
             notices.push(notice);
         }
+        if let Some(notice) = self.view_encoding_notice() {
+            notices.push(notice);
+        }
         if Self::tab_exceeds_recovery_limit(tab)
             && self.recovery_limit_notice_dismissed.get(&tab.id) != Some(&tab.snapshot_version())
         {
@@ -376,6 +379,50 @@ impl TextApp {
             );
         }
         (!notices.is_empty()).then(|| column(notices).spacing(self.spacing().xs()).into())
+    }
+
+    pub(crate) fn view_encoding_notice(&self) -> Option<Element<'_, Message>> {
+        use enzui_widgets::toast::{ToastTone, enz_toast};
+
+        let tab = self.model.active_tab();
+        if tab.loading
+            || tab.file_path.is_none()
+            || tab.chosen_encoding.is_some()
+            || tab.encoding != crate::encoding::TextEncoding::Windows1252
+        {
+            return None;
+        }
+        if self.model.encoding_menu == Some(model::EncodingMenu::Warning(tab.load_token)) {
+            return Some(
+                Self::encoding_menu(tab, false)
+                    .width(300.0)
+                    .push_item(EnzMenuItem::separator("reopen-encoding-separator"))
+                    .push_item(EnzMenuItem::command(
+                        "cancel-reopen-encoding",
+                        enzui_core::localization::text("text-cancel-19766e"),
+                        Message::DismissPopovers,
+                    ))
+                    .into(),
+            );
+        }
+        (self.model.encoding_menu != Some(model::EncodingMenu::StatusBar)).then(|| {
+            enz_toast(
+                enzui_core::localization::text("text-encoding-fallback-title"),
+                Message::NoOp,
+            )
+            .description(enzui_core::localized!(
+                "text-encoding-fallback-body",
+                "encoding" => tab.encoding.label()
+            ))
+            .tone(ToastTone::Warning)
+            .action(
+                enzui_core::localization::text("text-encoding-reopen-as"),
+                Message::OpenEncodingMenu,
+            )
+            .dismissible(false)
+            .id_prefix("text-encoding-fallback")
+            .into_element()
+        })
     }
 
     // Why a large text file opened read-only, and the way out when there is one.

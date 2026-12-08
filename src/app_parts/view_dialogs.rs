@@ -5,6 +5,38 @@ use super::*;
 use iced::widget::column;
 
 impl TextApp {
+    pub(crate) fn encoding_menu(
+        tab: &Tab,
+        include_save: bool,
+    ) -> enzui_widgets::menu::EnzMenu<'static, Message> {
+        let mut menu = enz_menu()
+            .width(220.0)
+            .id_prefix("text-app-encoding-menu")
+            .label(enzui_core::localization::text("text-encoding-menu-label"));
+        if tab.file_path.is_some() {
+            for encoding in crate::encoding::TextEncoding::ALL {
+                menu = menu.push_item(EnzMenuItem::command(
+                    encoding.menu_keys().0,
+                    enzui_core::localized!("text-encoding-reopen-with", "encoding" => encoding.label()),
+                    Message::ReopenWithEncoding(encoding),
+                ));
+            }
+        }
+        if include_save && tab.supports(large_doc::Capability::Save) {
+            if tab.file_path.is_some() {
+                menu = menu.push_item(EnzMenuItem::separator("encoding-separator"));
+            }
+            for encoding in crate::encoding::TextEncoding::ALL {
+                menu = menu.push_item(EnzMenuItem::command(
+                    encoding.menu_keys().1,
+                    enzui_core::localized!("text-encoding-save-as", "encoding" => encoding.label()),
+                    Message::SaveWithEncoding(encoding),
+                ));
+            }
+        }
+        menu
+    }
+
     // Status bar via `enz_status_bar_strip`: item ids are focus-restore targets,
     // the language pill anchors its menu with `anchored_overlay`, and forwarded
     // runtime tokens set the band height, text size and padding.
@@ -100,36 +132,9 @@ impl TextApp {
             Some(_) => crate::encoding::TextEncoding::Utf8.label().to_owned(),
             None => tab.encoding.label().to_owned(),
         };
-        let encoding_popup: Option<Element<'_, Message>> = if self.model.encoding_menu_open {
-            let mut menu = enz_menu()
-                .width(220.0)
-                .id_prefix("text-app-encoding-menu")
-                .label(enzui_core::localization::text("text-encoding-menu-label"));
-            if tab.file_path.is_some() {
-                for encoding in crate::encoding::TextEncoding::ALL {
-                    menu = menu.push_item(EnzMenuItem::command(
-                        encoding.menu_keys().0,
-                        enzui_core::localized!("text-encoding-reopen-with", "encoding" => encoding.label()),
-                        Message::ReopenWithEncoding(encoding),
-                    ));
-                }
-            }
-            if tab.supports(large_doc::Capability::Save) {
-                if tab.file_path.is_some() {
-                    menu = menu.push_item(EnzMenuItem::separator("encoding-separator"));
-                }
-                for encoding in crate::encoding::TextEncoding::ALL {
-                    menu = menu.push_item(EnzMenuItem::command(
-                        encoding.menu_keys().1,
-                        enzui_core::localized!("text-encoding-save-as", "encoding" => encoding.label()),
-                        Message::SaveWithEncoding(encoding),
-                    ));
-                }
-            }
-            Some(menu.into())
-        } else {
-            None
-        };
+        let encoding_popup: Option<Element<'_, Message>> =
+            (self.model.encoding_menu == Some(model::EncodingMenu::StatusBar))
+                .then(|| Self::encoding_menu(tab, true).into());
 
         if tab.is_markdown() {
             strip = strip.push_trailing(

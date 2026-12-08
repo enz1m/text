@@ -214,7 +214,7 @@ impl TextApp {
         &mut self,
         encoding: crate::encoding::TextEncoding,
     ) -> Task<Message> {
-        self.model.encoding_menu_open = false;
+        self.model.encoding_menu = None;
         let id = self.model.active_tab_id.clone();
         let Some(tab) = self.model.tabs.iter_mut().find(|tab| tab.id == id) else {
             return Task::none();
@@ -237,7 +237,7 @@ impl TextApp {
         &mut self,
         encoding: crate::encoding::TextEncoding,
     ) -> Task<Message> {
-        self.model.encoding_menu_open = false;
+        self.model.encoding_menu = None;
         if !self.refuse_capability(large_doc::Capability::Save) {
             self.model.active_tab_mut().set_save_encoding(encoding);
         }
