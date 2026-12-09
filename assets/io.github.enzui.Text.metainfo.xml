@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.17" date="2026-12-09">
+      <description><p>You can copy whole documents from the paged viewer and choose to edit long lines. Notices explain guessed encodings, and saving files with mixed line endings keeps the most common one. Screen readers can read and edit document text.</p></description>
+    </release>
     <release version="0.1.16" date="2026-12-07">
       <description><p>Whole-word search finds terms such as C++, C# and .NET, in both plain and regular-expression searches.</p></description>
     </release>
