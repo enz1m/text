@@ -97,6 +97,7 @@ impl LargeFind {
         let len = source.len().map_err(|error| error.user_summary())?;
         let mut owned_start = 0_u64;
         let mut resume_at = 0_u64;
+        let mut remaining = MAX_RETAINED_LARGE_MATCHES;
         while owned_start < len {
             if self.is_cancelled() {
                 return Ok(());
@@ -109,6 +110,7 @@ impl LargeFind {
             let window = source
                 .read_at(window_start, (window_end - window_start) as usize)
                 .map_err(|error| error.user_summary())?;
+            let mut window_total = 0_u64;
             let mut found = Vec::new();
             let mut at = (resume_at.max(owned_start) - window_start) as usize;
             while at <= window.len() {
@@ -124,14 +126,18 @@ impl LargeFind {
                     continue;
                 }
                 let end = window_start + hit.end() as u64;
-                found.push(start..end);
+                window_total += 1;
+                if found.len() < remaining {
+                    found.push(start..end);
+                }
                 resume_at = end;
                 at = hit.end();
             }
             let mut progress = self.progress();
-            progress.total += found.len() as u64;
+            progress.total += window_total;
             let room = MAX_RETAINED_LARGE_MATCHES.saturating_sub(progress.matches.len());
             progress.matches.extend(found.into_iter().take(room));
+            remaining = MAX_RETAINED_LARGE_MATCHES - progress.matches.len();
             progress.scanned = owned_end;
             drop(progress);
             owned_start = owned_end;
@@ -241,6 +247,23 @@ mod tests {
             MAX_RETAINED_LARGE_MATCHES,
             "retained matches are bounded"
         );
+    }
+
+    #[test]
+    fn retained_prefix_and_count_survive_saturation_between_windows() {
+        let first = MAX_RETAINED_LARGE_MATCHES - 2;
+        let mut bytes = vec![b'x'; first];
+        bytes.resize(FIND_WINDOW_BYTES, b'.');
+        bytes.extend_from_slice(b"x.xx");
+        bytes.resize(2 * FIND_WINDOW_BYTES, b'.');
+        bytes.extend_from_slice(b"xx");
+        let progress = scan(&bytes, "x", SearchOptions::default());
+        let mut expected: Vec<_> = (0..first as u64).map(|at| at..at + 1).collect();
+        let boundary = FIND_WINDOW_BYTES as u64;
+        expected.extend([boundary..boundary + 1, boundary + 2..boundary + 3]);
+        assert_eq!(progress.matches, expected);
+        assert_eq!(progress.total, first as u64 + 5);
+        assert_eq!(progress.scanned, bytes.len() as u64);
     }
 
     #[test]
