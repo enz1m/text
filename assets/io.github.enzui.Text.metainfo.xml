@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.20" date="2026-12-12">
+      <description><p>Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
     <release version="0.1.19" date="2026-12-12">
       <description><p>Opens faster and uses less memory. Find in very large files uses less memory.</p></description>
     </release>
