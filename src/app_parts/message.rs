@@ -285,7 +285,7 @@ pub(crate) enum Message {
     },
     RecoveryDiscardEvent(SaveChangesEvent),
     PrintDocument,
-    // The off-thread PostScript render for `generation` finished — a
+    // The off-thread PDF render for `generation` finished — a
     // sealed document handoff or a typed render error. A generation mismatch
     // means a newer request superseded this one, so the handoff is dropped.
     PrintPrepared {
