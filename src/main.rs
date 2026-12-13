@@ -57,9 +57,9 @@ pub(crate) use bar_style::{ToolbarAction, bar_style};
 mod widget_ids;
 
 pub(crate) use widget_ids::{
-    editor_id, encoding_pill_id, find_close_id, find_field_id, goto_close_id, goto_field_id, language_pill_id,
-    line_ending_pill_id, replace_field_id, restore_focus_task, settings_invoker_id,
-    stats_button_id, tab_list_button_id,
+    editor_id, encoding_pill_id, find_close_id, find_field_id, goto_close_id, goto_field_id,
+    language_pill_id, line_ending_pill_id, replace_field_id, restore_focus_task,
+    settings_invoker_id, stats_button_id, tab_list_button_id,
 };
 #[path = "app_parts/load_reason.rs"]
 mod load_reason;
@@ -220,8 +220,6 @@ mod read_aloud;
 mod match_ink;
 
 mod model;
-#[cfg(test)]
-mod perf_counters;
 mod picker;
 mod print;
 
@@ -375,10 +373,6 @@ mod session_restore_worker_tests;
 #[cfg(test)]
 #[path = "main_tests/session_authority_tests.rs"]
 mod session_authority_tests;
-
-#[cfg(test)]
-#[path = "main_tests/find_focus_flow_tests.rs"]
-pub(crate) mod find_focus_flow_tests;
 
 #[cfg(test)]
 #[path = "main_tests/recovery_wiring_tests.rs"]

@@ -169,7 +169,6 @@ pub(crate) fn first_at_or_after(matches: &[Range<u64>], byte: u64) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
     use super::*;
     use enzui_core::paged_text::MemoryPagedTextSource;
 
@@ -180,13 +179,6 @@ mod tests {
         let progress = find.progress().clone();
         assert!(progress.done, "the scan finishes");
         progress
-    }
-
-    fn naive(haystack: &str, needle: &str) -> Vec<Range<u64>> {
-        haystack
-            .match_indices(needle)
-            .map(|(at, m)| at as u64..(at + m.len()) as u64)
-            .collect()
     }
 
     #[test]

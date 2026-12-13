@@ -700,10 +700,6 @@ pub(crate) mod tests {
                 ..Self::silent()
             }
         }
-
-        pub(crate) fn log(&self) -> Arc<Mutex<StartLog>> {
-            Arc::clone(&self.log)
-        }
     }
 
     impl PortalBackend for ScriptedBackend {

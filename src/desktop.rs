@@ -110,11 +110,6 @@ impl Default for Desktop {
 }
 
 impl Desktop {
-    #[cfg(test)]
-    pub(crate) fn search_ids(&self, text: &str) -> Vec<String> {
-        self.search.ids(text)
-    }
-
     pub(crate) fn subscription(&self) -> Subscription<Message> {
         self.instance
             .subscription(|_| Message::Desktop(DesktopEvent::Wake))

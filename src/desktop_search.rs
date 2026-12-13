@@ -43,19 +43,6 @@ impl SearchIndex {
         self.paths = paths;
     }
 
-    #[cfg(test)]
-    pub(crate) fn ids(&self, text: &str) -> Vec<String> {
-        let query = SearchQuery {
-            text: text.to_owned(),
-            limit: enzui_core::activation::dbus::search::MAX_SEARCH_RESULTS,
-            locale: None,
-        };
-        search(&lock(&self.entries), &query)
-            .iter()
-            .map(|result| result.id().to_owned())
-            .collect()
-    }
-
     pub(crate) fn provider(&self) -> SearchProvider {
         let entries = Arc::clone(&self.entries);
         SearchProvider::blocking(move |query| search(&lock(&entries), query))

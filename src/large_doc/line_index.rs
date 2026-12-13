@@ -310,28 +310,6 @@ mod tests {
     }
 
     // Starts of every line by a naive scan over the same break definition.
-    fn naive_line_starts(bytes: &[u8]) -> Vec<u64> {
-        let mut starts = vec![0];
-        let mut i = 0;
-        while i < bytes.len() {
-            match bytes[i] {
-                b'\r' if bytes.get(i + 1) == Some(&b'\n') => {
-                    i += 2;
-                    starts.push(i as u64);
-                }
-                b'\r' | b'\n' => {
-                    i += 1;
-                    starts.push(i as u64);
-                }
-                _ => i += 1,
-            }
-        }
-        if starts.last() == Some(&(bytes.len() as u64)) && starts.len() > 1 {
-            starts.pop();
-        }
-        starts
-    }
-
     #[test]
     fn counts_lf_crlf_and_lone_cr_once_each() {
         let (_, index) = indexed(b"a\nb\r\nc\rd");
@@ -358,13 +336,20 @@ mod tests {
         let mut bytes = vec![b'x'; INDEX_PAGE_BYTES as usize - 1];
         bytes.extend_from_slice(b"\r\nnext\n");
         let (source, index) = indexed(&bytes);
-        assert_eq!(index.totals().map(|t| t.breaks), Some(2), "one CRLF, one LF");
+        assert_eq!(
+            index.totals().map(|t| t.breaks),
+            Some(2),
+            "one CRLF, one LF"
+        );
         assert_eq!(
             index.page_line_number(INDEX_PAGE_BYTES),
             Some(2),
             "the CR before the boundary ends line 1"
         );
-        assert_eq!(goto(&source, &index, 2), INDEX_PAGE_BYTES + 1, "after the LF");
+        assert_eq!(
+            goto(&source, &index, 2),
+            INDEX_PAGE_BYTES + 1,
+            "after the LF"
+        );
     }
-
 }
