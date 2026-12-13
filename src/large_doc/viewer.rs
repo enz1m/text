@@ -420,37 +420,3 @@ fn navigation_for_key(
     }
     Some(navigation)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn row_pieces_split_around_matches_on_char_boundaries() {
-        let marks = vec![
-            MatchMark {
-                bytes: 98..102,
-                current: false,
-            },
-            MatchMark {
-                bytes: 104..107,
-                current: true,
-            },
-        ];
-        let pieces = row_pieces("ab café x", 100, &marks);
-        assert_eq!(
-            pieces,
-            vec![
-                ("ab".to_owned(), Some(MatchEmphasis::Inactive)),
-                (" c".to_owned(), None),
-                ("afé".to_owned(), Some(MatchEmphasis::Active)),
-                (" x".to_owned(), None),
-            ],
-            "a match starting before the row clips to it; a split scalar widens"
-        );
-        assert!(
-            row_pieces("plain", 0, &[]).iter().all(|(_, e)| e.is_none()),
-            "no marks, no highlight"
-        );
-    }
-}

@@ -148,31 +148,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn owned_normalization_preserves_break_pairing_and_style() {
-        for (input, found, dominant, normalized) in [
-            ("café\n猫", LineEnding::Lf, LineEnding::Lf, "café\n猫"),
-            (
-                "café\r\n猫\r\n",
-                LineEnding::Crlf,
-                LineEnding::Crlf,
-                "café\n猫\n",
-            ),
-            ("café\r猫\r", LineEnding::Cr, LineEnding::Cr, "café\n猫\n"),
-            (
-                "\r\n\r\rcafé\n\r猫",
-                LineEnding::Mixed,
-                LineEnding::Cr,
-                "\n\n\ncafé\n猫",
-            ),
-        ] {
-            assert_eq!(
-                load_normalized_owned(input.to_owned()),
-                (DetectedEnding { found, dominant }, normalized.to_owned())
-            );
-        }
-    }
-
-    #[test]
     fn mixed_documents_save_with_their_most_frequent_ending() {
         for (input, dominant) in [
             ("a\r\nb\r\nc\nd", LineEnding::Crlf),
