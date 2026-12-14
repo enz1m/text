@@ -898,7 +898,7 @@ impl LargeDocument {
     #[must_use]
     pub(crate) fn published_visible_rows(&self) -> usize {
         self.resolved_visible_rows()
-            .unwrap_or(self.viewport().visible_rows)
+            .unwrap_or_else(|| self.viewport().visible_rows)
     }
 
     // The row count the last layout realized, if any has run.
@@ -1100,7 +1100,7 @@ impl LargeDocument {
             .materialize_rows(self.state(), 1)
             .visible_rows()
             .first()
-            .map_or(self.viewport().anchor_byte, |row| row.byte_range.start)
+            .map_or_else(|| self.viewport().anchor_byte, |row| row.byte_range.start)
     }
 
     fn visible_bytes(&self) -> Option<std::ops::Range<u64>> {

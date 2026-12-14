@@ -114,14 +114,10 @@ impl LineIndex {
         }
     }
 
-    pub(crate) fn totals(&self) -> Option<Totals> {
-        self.table().complete
-    }
-
     // One-based number of the line that starts page `offset / INDEX_PAGE_BYTES`,
     // in the pager's numbering; `None` for offsets that are not page starts.
     pub(crate) fn page_line_number(&self, offset: u64) -> Option<u64> {
-        if offset % INDEX_PAGE_BYTES != 0 {
+        if !offset.is_multiple_of(INDEX_PAGE_BYTES) {
             return None;
         }
         let page = usize::try_from(offset / INDEX_PAGE_BYTES).ok()?;
@@ -314,8 +310,8 @@ mod tests {
     fn counts_lf_crlf_and_lone_cr_once_each() {
         let (_, index) = indexed(b"a\nb\r\nc\rd");
         assert_eq!(
-            index.totals(),
-            Some(Totals {
+            index.status(),
+            IndexStatus::Complete(Totals {
                 breaks: 3,
                 lines: 4
             }),
@@ -323,12 +319,22 @@ mod tests {
         );
         let (_, index) = indexed(b"a\nb\n");
         assert_eq!(
-            index.totals().map(|t| t.lines),
-            Some(2),
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 2,
+                lines: 2
+            }),
             "a trailing newline does not add an empty line"
         );
         let (_, index) = indexed(b"");
-        assert_eq!(index.totals().map(|t| t.lines), Some(1), "empty file");
+        assert_eq!(
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 0,
+                lines: 1
+            }),
+            "empty file"
+        );
     }
 
     #[test]
@@ -337,8 +343,11 @@ mod tests {
         bytes.extend_from_slice(b"\r\nnext\n");
         let (source, index) = indexed(&bytes);
         assert_eq!(
-            index.totals().map(|t| t.breaks),
-            Some(2),
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 2,
+                lines: 3
+            }),
             "one CRLF, one LF"
         );
         assert_eq!(

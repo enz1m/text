@@ -254,7 +254,7 @@ pub(crate) fn prepare_document(
         .unwrap_or(text.len());
     let mut pdf = PdfDocument::new(PageSetup::A4);
     pdf.title(title).text(
-        &text[..end],
+        text.get(..end).expect("character boundary selected above"),
         TextStyle {
             font: iced::Font::MONOSPACE,
             ..TextStyle::BODY
