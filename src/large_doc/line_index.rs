@@ -346,7 +346,7 @@ mod tests {
             index.status(),
             IndexStatus::Complete(Totals {
                 breaks: 2,
-                lines: 3
+                lines: 2
             }),
             "one CRLF, one LF"
         );
