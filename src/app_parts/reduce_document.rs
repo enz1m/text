@@ -108,9 +108,9 @@ impl TextApp {
         Task::perform(task, move |settlement| Message::LargeGotoResolved {
             tab_id: tab_id.clone(),
             token,
-            result: settlement.into_result().unwrap_or_else(|_| {
-                Err(enzui_core::localization::text("text-large-goto-failed"))
-            }),
+            result: settlement
+                .into_result()
+                .unwrap_or_else(|_| Err(enzui_core::localization::text("text-large-goto-failed"))),
         })
     }
 
@@ -150,12 +150,12 @@ impl TextApp {
             return Task::none();
         };
         match result {
-            Ok(Some(byte)) => match doc.navigate(
-                enzui_core::paged_text::PagedTextNavigation::SeekByte(byte),
-            ) {
-                Some(operation) => self.paged_page_task(tab_id, token, operation),
-                None => Task::none(),
-            },
+            Ok(Some(byte)) => {
+                match doc.navigate(enzui_core::paged_text::PagedTextNavigation::SeekByte(byte)) {
+                    Some(operation) => self.paged_page_task(tab_id, token, operation),
+                    None => Task::none(),
+                }
+            }
             Ok(None) => Task::none(),
             Err(message) => {
                 self.picker.failure = Some(message);

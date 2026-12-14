@@ -518,11 +518,10 @@ pub(crate) fn load_document_as(
 }
 
 fn file_label(path: &Path) -> String {
-    crate::safe_text::bounded_inline(
-        &path
-            .file_name()
-            .map_or_else(|| path.display().to_string(), |name| name.to_string_lossy().into_owned()),
-    )
+    crate::safe_text::bounded_inline(&path.file_name().map_or_else(
+        || path.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    ))
 }
 
 // The whole file when it fits the editable bound and did not change while it
@@ -1072,10 +1071,9 @@ impl LargeDocument {
         self.aids.as_ref().is_some_and(|aids| {
             matches!(aids.index.status(), IndexStatus::Indexing { .. })
                 || aids.pending_goto.is_some()
-                || aids
-                    .find
-                    .as_ref()
-                    .is_some_and(|session| !session.find.progress().done || session.awaiting.is_some())
+                || aids.find.as_ref().is_some_and(|session| {
+                    !session.find.progress().done || session.awaiting.is_some()
+                })
         })
     }
 
@@ -1246,9 +1244,7 @@ impl LargeDocument {
         // A page can extend a few bytes past its nominal end to finish a scalar.
         let window = page_start.saturating_sub(8)..page_start.saturating_add(chunk + 8);
         let progress = session.find.progress();
-        let first = progress
-            .matches
-            .partition_point(|m| m.end <= window.start);
+        let first = progress.matches.partition_point(|m| m.end <= window.start);
         progress.matches[first..]
             .iter()
             .enumerate()
@@ -1336,7 +1332,9 @@ impl DocumentBuffer {
     pub(crate) fn supports(&self, capability: Capability) -> bool {
         match self {
             Self::Editable => true,
-            Self::LargeReadOnly(doc) => large_read_only_supports(capability, doc.is_binary_preview()),
+            Self::LargeReadOnly(doc) => {
+                large_read_only_supports(capability, doc.is_binary_preview())
+            }
         }
     }
 

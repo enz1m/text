@@ -294,17 +294,19 @@ impl<'a> LargeTextView<'a> {
                 }
             }
             (Some(first), Some(last), _) => match (first.line_number, last.line_number) {
-                (Some(a), Some(b)) => enzui_core::localized!("enzui-paged-text-viewer-lines-bytes-of",
+                (Some(a), Some(b)) => {
+                    enzui_core::localized!("enzui-paged-text-viewer-lines-bytes-of",
                     "first-line" => a, "last-line" => b,
-                    "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total),
+                    "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total)
+                }
                 _ => enzui_core::localized!("enzui-paged-text-viewer-bytes-of",
                     "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total),
             },
             _ if self.state.failure().is_some() => enzui_core::localized!(
                 "enzui-paged-text-viewer-text-unavailable-source-is-bytes", "bytes" => total),
-            _ if total == 0 => enzui_core::localization::text(
-                "enzui-paged-text-viewer-source-is-empty-0-bytes",
-            ),
+            _ if total == 0 => {
+                enzui_core::localization::text("enzui-paged-text-viewer-source-is-empty-0-bytes")
+            }
             _ => enzui_core::localized!(
                 "enzui-paged-text-viewer-loading-requested-text-from-byte-source", "bytes" => total),
         };
@@ -315,7 +317,9 @@ impl<'a> LargeTextView<'a> {
                 Some(match self.pending_goto {
                     Some(line) => enzui_core::localized!("text-large-indexing-goto",
                         "percent" => percent, "line" => crate::i18n::number(line)),
-                    None => enzui_core::localized!("text-large-indexing-lines", "percent" => percent),
+                    None => {
+                        enzui_core::localized!("text-large-indexing-lines", "percent" => percent)
+                    }
                 })
             }
             IndexStatus::Failed => Some(enzui_core::localization::text(

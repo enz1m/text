@@ -67,7 +67,9 @@ impl TextApp {
                 .large()
                 .is_some_and(large_doc::LargeDocument::needs_poll)
         }) {
-            subs.push(iced::time::every(large_doc::SCAN_POLL_INTERVAL).map(|_| Message::LargeScanTick));
+            subs.push(
+                iced::time::every(large_doc::SCAN_POLL_INTERVAL).map(|_| Message::LargeScanTick),
+            );
         }
         if self.close_drain.is_some() {
             subs.push(iced::time::every(CLOSE_DRAIN_POLL).map(|_| Message::CloseDrainTick));

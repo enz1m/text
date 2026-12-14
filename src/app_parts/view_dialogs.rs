@@ -132,9 +132,9 @@ impl TextApp {
             Some(_) => crate::encoding::TextEncoding::Utf8.label().to_owned(),
             None => tab.encoding.label().to_owned(),
         };
-        let encoding_popup: Option<Element<'_, Message>> =
-            (self.model.encoding_menu == Some(model::EncodingMenu::StatusBar))
-                .then(|| Self::encoding_menu(tab, true).into());
+        let encoding_popup: Option<Element<'_, Message>> = (self.model.encoding_menu
+            == Some(model::EncodingMenu::StatusBar))
+        .then(|| Self::encoding_menu(tab, true).into());
 
         if tab.is_markdown() {
             strip = strip.push_trailing(

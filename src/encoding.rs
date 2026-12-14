@@ -142,7 +142,9 @@ impl TextEncoding {
                         u16::from_be_bytes(pair)
                     }
                 });
-                char::decode_utf16(units).collect::<Result<String, _>>().ok()
+                char::decode_utf16(units)
+                    .collect::<Result<String, _>>()
+                    .ok()
             }
             Self::Windows1252 | Self::Iso8859_1 | Self::Iso8859_15 => {
                 Some(bytes.iter().map(|&b| self.decode_byte(b)).collect())
@@ -270,11 +272,12 @@ impl<W: io::Write> EncodingWriter<W> {
                 TextEncoding::Utf16Le | TextEncoding::Utf16Be => {
                     let mut buffer = [0; 2];
                     for unit in c.encode_utf16(&mut buffer) {
-                        self.out.extend_from_slice(&if self.encoding == TextEncoding::Utf16Le {
-                            unit.to_le_bytes()
-                        } else {
-                            unit.to_be_bytes()
-                        });
+                        self.out
+                            .extend_from_slice(&if self.encoding == TextEncoding::Utf16Le {
+                                unit.to_le_bytes()
+                            } else {
+                                unit.to_be_bytes()
+                            });
                     }
                 }
                 single => match single.encode_char(c) {
@@ -404,7 +407,10 @@ mod tests {
         ] {
             let text = encoding.decode(&every_byte).expect("single-byte decodes");
             for split in [0, 1, 129, text.len()] {
-                let split = (0..=split).rev().find(|&at| text.is_char_boundary(at)).unwrap_or(0);
+                let split = (0..=split)
+                    .rev()
+                    .find(|&at| text.is_char_boundary(at))
+                    .unwrap_or(0);
                 assert_eq!(
                     encode(&text, encoding, split).expect("encodes"),
                     every_byte,
@@ -422,7 +428,9 @@ mod tests {
             );
         }
         assert_eq!(
-            TextEncoding::Windows1252.decode(b"\x80\x93ok\x94").as_deref(),
+            TextEncoding::Windows1252
+                .decode(b"\x80\x93ok\x94")
+                .as_deref(),
             Some("€“ok”"),
             "Windows-1252 punctuation"
         );
@@ -452,7 +460,9 @@ mod tests {
             "no euro sign in ISO-8859-1"
         );
         assert_eq!(
-            TextEncoding::Iso8859_15.unrepresentable(["¤"]).map(|found| found.count),
+            TextEncoding::Iso8859_15
+                .unrepresentable(["¤"])
+                .map(|found| found.count),
             Some(1),
             "ISO-8859-15 replaced the currency sign"
         );
