@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22 — 2026-12-15
+
+- The app ID is now dev.enzim.Text.
+
 ## 0.1.12 — 2026-12-02
 
 - Read Aloud uses the app's selected language.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.enzui.Text</id>
+  <id>dev.enzim.Text</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Text</name>
@@ -31,7 +31,7 @@
       <li>Tab/Shift+Tab indentation and line-ending controls.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Text.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Text.desktop</launchable>
   <provides>
     <binary>text-app</binary>
   </provides>
@@ -50,6 +50,7 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Text.</p></description></release>
     <release version="0.1.21" date="2026-12-12">
       <description><p>Printing keeps accented and non-Latin characters, and copies and page ranges chosen in the print dialog now apply.</p></description>
     </release>

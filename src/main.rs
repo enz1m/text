@@ -394,9 +394,9 @@ mod large_document_tests;
 #[path = "main_tests/encoding_tests.rs"]
 mod encoding_tests;
 
-// Must match the basename of `io.github.enzui.Text.desktop` so the compositor
+// Must match the basename of `dev.enzim.Text.desktop` so the compositor
 // groups the window with its desktop entry.
-const DESKTOP_APP_ID: &str = "io.github.enzui.Text";
+const DESKTOP_APP_ID: &str = "dev.enzim.Text";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

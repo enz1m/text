@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Text",
+  "app-id": "dev.enzim.Text",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -24,10 +24,10 @@
       "build-commands": [
         "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin text-app",
         "install -Dm755 target/release/text-app /app/bin/text-app",
-        "install -Dm644 assets/io.github.enzui.Text.desktop /app/share/applications/io.github.enzui.Text.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Text.metainfo.xml /app/share/metainfo/io.github.enzui.Text.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Text.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Text.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Text/LICENSE"
+        "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Text/LICENSE"
       ],
       "sources": [
         {
@@ -38,7 +38,7 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/text/releases/download/v0.1.21/text-cargo-vendor-0.1.21.tar.xz",
+          "url": "https://github.com/enz1m/text/releases/download/v0.1.22/text-cargo-vendor-0.1.22.tar.xz",
           "sha256": "59b28ec8932905872f55eee4e5dc36503744a1aff0af17e15ff5be5ad68929a6",
           "strip-components": 1
         },
