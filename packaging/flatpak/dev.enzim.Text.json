@@ -10,7 +10,7 @@
   "command": "text-app",
   "finish-args": [
     "--socket=wayland",
-    "--talk-name=org.enzimos.AI1",
+    "--talk-name=dev.enzim.AI1",
     "--socket=pulseaudio",
     "--device=dri"
   ],
