@@ -83,7 +83,7 @@ pub(crate) fn editable_budget(source_threshold: u64) -> EditableTextBudget {
 
 pub(crate) const DEFAULT_VISIBLE_ROWS: usize = 20;
 
-// The paging policy text-app runs with (framework defaults: one 64 KiB chunk
+// The paging policy enzim-text runs with (framework defaults: one 64 KiB chunk
 // per request, 512 KiB retained, 4 KiB display rows).
 #[must_use]
 pub(crate) fn policy() -> PagedTextPolicy {
@@ -944,7 +944,7 @@ impl LargeDocument {
         // The full payload is logged once per latch, escaped by `{:?}` into
         // `\u{..}` form so a hostile payload cannot forge a log record.
         if !was_latched && let Some(diagnostic) = self.load_error_diagnostic() {
-            eprintln!("[text-app] paged document read failed: {diagnostic:?}");
+            eprintln!("[enzim-text] paged document read failed: {diagnostic:?}");
         }
         self.resolve()
     }

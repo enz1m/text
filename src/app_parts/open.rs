@@ -189,7 +189,7 @@ impl TextApp {
         // capture.sh greps the log for this marker (`CAPTURE_BUSY_PATTERN`) and
         // fails a capture whose first frame is still optimistic.
         eprintln!(
-            "[CAPTURE_BUSY] text-app: startup tabs not settled — {} document \
+            "[CAPTURE_BUSY] enzim-text: startup tabs not settled — {} document \
              load(s) dispatched asynchronously; the first frame shows loading \
              tabs",
             pending.len()
@@ -437,7 +437,7 @@ impl TextApp {
         summary: String,
     ) {
         let diagnostic = failure.escaped_diagnostic().to_owned();
-        eprintln!("[text-app] document I/O failed: {diagnostic}");
+        eprintln!("[enzim-text] document I/O failed: {diagnostic}");
         self.document_failure_diagnostic = Some(diagnostic);
         self.picker.failure = Some(summary);
     }

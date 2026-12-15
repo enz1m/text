@@ -7,7 +7,7 @@
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "text-app",
+  "command": "enzim-text",
   "finish-args": [
     "--socket=wayland",
     "--talk-name=dev.enzim.AI1",
@@ -22,8 +22,8 @@
       "name": "text",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin text-app",
-        "install -Dm755 target/release/text-app /app/bin/text-app",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-text",
+        "install -Dm755 target/release/enzim-text /app/bin/enzim-text",
         "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",

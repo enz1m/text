@@ -317,7 +317,7 @@ use shell::nav_from_settings;
 
 fn main() -> iced::Result {
     enzui_core::logging::init_default();
-    enzui_core::crash_report::CrashReporter::for_app("text-app", env!("CARGO_PKG_VERSION"));
+    enzui_core::crash_report::CrashReporter::for_app("enzim-text", env!("CARGO_PKG_VERSION"));
     let (instance, launch) = match app_instance::AppInstance::start(DESKTOP_APP_ID) {
         app_instance::InstanceStart::Owner(instance, launch) => (instance, launch),
         app_instance::InstanceStart::Forwarded => return Ok(()),

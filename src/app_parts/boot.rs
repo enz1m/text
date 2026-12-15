@@ -10,7 +10,7 @@ impl TextApp {
         runtime_fallback: Option<&std::path::Path>,
     ) -> Option<std::path::PathBuf> {
         settings::Settings::config_path_from(xdg_config_home, home)
-            .or_else(|| runtime_fallback.map(|dir| dir.join("text-app").join("settings.conf")))
+            .or_else(|| runtime_fallback.map(|dir| dir.join("enzim-text").join("settings.conf")))
     }
 
     pub(crate) fn resolve_boot_recovery_path(

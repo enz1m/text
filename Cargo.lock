@@ -3994,7 +3994,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "text-app"
+name = "enzim-text"
 version = "0.1.22"
 dependencies = [
  "enzui-activity",

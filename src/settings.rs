@@ -85,7 +85,7 @@ impl Settings {
             })
         })?;
         let mut p = base;
-        p.push("text-app");
+        p.push("enzim-text");
         p.push("settings.conf");
         Some(p)
     }

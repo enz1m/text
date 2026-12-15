@@ -185,7 +185,7 @@ impl TextApp {
         };
         match CenterHost::spawn(provision, metadata(), registry()) {
             Ok(host) => self.center = Some(host),
-            Err(error) => eprintln!("text-app: center connector disabled: {error}"),
+            Err(error) => eprintln!("enzim-text: center connector disabled: {error}"),
         }
     }
 

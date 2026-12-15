@@ -422,7 +422,7 @@ impl TextApp {
                     let Some(storage) = enzui_core::persist::XdgResolver::from_env()
                         .resolve(
                             enzui_core::persist::PersistenceKind::State,
-                            "text-app",
+                            "enzim-text",
                             "imports",
                         )
                         .ok()

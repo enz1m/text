@@ -33,7 +33,7 @@
   </description>
   <launchable type="desktop-id">dev.enzim.Text.desktop</launchable>
   <provides>
-    <binary>text-app</binary>
+    <binary>enzim-text</binary>
   </provides>
   <categories>
     <category>Utility</category>

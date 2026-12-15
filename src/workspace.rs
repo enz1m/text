@@ -576,7 +576,7 @@ pub(crate) fn read_directory(path: &Path) -> DirectoryLoad {
         Err(error) => {
             let classified = DirectoryError::classify(&error);
             eprintln!(
-                "[text-app] directory listing failed: kind={:?} detail={}",
+                "[enzim-text] directory listing failed: kind={:?} detail={}",
                 classified.kind(),
                 classified.escaped_diagnostic()
             );

@@ -7,31 +7,31 @@ use iced::advanced::widget::{
 };
 
 pub(crate) fn stats_button_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.status.stats")
+    iced::advanced::widget::Id::new("enzim-text.status.stats")
 }
 
 pub(crate) fn language_pill_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.status.language")
+    iced::advanced::widget::Id::new("enzim-text.status.language")
 }
 
 pub(crate) fn encoding_pill_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.status.encoding")
+    iced::advanced::widget::Id::new("enzim-text.status.encoding")
 }
 
 pub(crate) fn line_ending_pill_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.status.line-ending")
+    iced::advanced::widget::Id::new("enzim-text.status.line-ending")
 }
 
 pub(crate) fn settings_invoker_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.titlebar.overflow")
+    iced::advanced::widget::Id::new("enzim-text.titlebar.overflow")
 }
 
 pub(crate) fn tab_list_button_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.titlebar.tab-list")
+    iced::advanced::widget::Id::new("enzim-text.titlebar.tab-list")
 }
 
 pub(crate) fn editor_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.editor")
+    iced::advanced::widget::Id::new("enzim-text.editor")
 }
 
 pub(crate) fn focus_unclaimed_editor() -> Task<Message> {
@@ -67,25 +67,25 @@ impl Operation<Message> for FocusUnclaimedEditor {
 }
 
 pub(crate) fn find_field_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.find.query")
+    iced::advanced::widget::Id::new("enzim-text.find.query")
 }
 
 pub(crate) fn replace_field_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.find.replacement")
+    iced::advanced::widget::Id::new("enzim-text.find.replacement")
 }
 
 pub(crate) fn find_close_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.find.close")
+    iced::advanced::widget::Id::new("enzim-text.find.close")
 }
 
 pub(crate) fn goto_close_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.goto.close")
+    iced::advanced::widget::Id::new("enzim-text.goto.close")
 }
 
 // `enz_text_field` has no focus-on-mount, so `Message::OpenGoto` focuses
 // this id.
 pub(crate) fn goto_field_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("text-app.goto.query")
+    iced::advanced::widget::Id::new("enzim-text.goto.query")
 }
 
 // Uses [`enzui_widgets::modal_host::restore_focus_operation`], which is a
