@@ -50,6 +50,7 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-text, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Text.</p></description></release>
     <release version="0.1.21" date="2026-12-12">
       <description><p>Printing keeps accented and non-Latin characters, and copies and page ranges chosen in the print dialog now apply.</p></description>
