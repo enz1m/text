@@ -10,6 +10,7 @@
   "command": "enzim-text",
   "finish-args": [
     "--socket=wayland",
+    "--talk-name=org.a11y.Bus",
     "--talk-name=dev.enzim.AI1",
     "--socket=pulseaudio",
     "--device=dri"
