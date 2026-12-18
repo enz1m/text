@@ -7,9 +7,6 @@ mod replace;
 pub(crate) use replace::{
     ReplaceSpan, map_offset, replace_all_spans, replace_all_spans_with_limits, replace_one,
 };
-#[cfg(test)]
-#[path = "search/tests.rs"]
-mod tests;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Match {

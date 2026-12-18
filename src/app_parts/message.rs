@@ -20,6 +20,13 @@ pub(crate) enum Message {
     // cosmic can only see the materialized frame.
     VirtualCopy,
     VirtualCut,
+    PagedSelectAll(bool),
+    PagedCopy,
+    PagedCopyCompleted {
+        tab_id: String,
+        token: large_doc::LoadToken,
+        result: Result<String, String>,
+    },
     // Notification from the editor's opt-in same-frame drag path.
     // The widget has already performed the drag; this updates app metadata
     // for the owning tab and must never perform the action a second time.
@@ -124,6 +131,8 @@ pub(crate) enum Message {
     // Hide the active tab's "authority exhausted" / large-document load
     // error toast until that state changes.
     DismissAuthorityNotice,
+    DismissRecoveryLimitNotice,
+    DismissRecoveryCapNotice,
     DismissLargeLoadNotice,
     AddWorkspace,
     // The Search command (the titlebar icon and its overflow row) toggles
@@ -188,11 +197,13 @@ pub(crate) enum Message {
     // Reload the active paged document into the editor despite its size.
     LargeEditAnyway,
     ToggleEncodingMenu,
+    OpenEncodingMenu,
     // Re-read the active file from disk, decoding it as this encoding.
     ReopenWithEncoding(crate::encoding::TextEncoding),
     // Keep the active buffer and write it in this encoding from now on.
     SaveWithEncoding(crate::encoding::TextEncoding),
     DismissReadOnlyNotice,
+    DismissEncodingNotice,
     SettingsSaved {
         generation: u64,
         result: Result<bool, BlockingTaskError>,
@@ -282,7 +293,7 @@ pub(crate) enum Message {
     },
     RecoveryDiscardEvent(SaveChangesEvent),
     PrintDocument,
-    // The off-thread PostScript render for `generation` finished — a
+    // The off-thread PDF render for `generation` finished — a
     // sealed document handoff or a typed render error. A generation mismatch
     // means a newer request superseded this one, so the handoff is dropped.
     PrintPrepared {

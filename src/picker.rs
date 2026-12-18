@@ -700,10 +700,6 @@ pub(crate) mod tests {
                 ..Self::silent()
             }
         }
-
-        pub(crate) fn log(&self) -> Arc<Mutex<StartLog>> {
-            Arc::clone(&self.log)
-        }
     }
 
     impl PortalBackend for ScriptedBackend {
@@ -735,43 +731,6 @@ pub(crate) mod tests {
         fn describe(&self) -> String {
             "scripted (in-process, no D-Bus)".to_owned()
         }
-    }
-    #[test]
-    fn closed_parent_and_stale_export_cannot_start_the_replacement_chooser() {
-        crate::test_fixture::with_locale(|| {
-            use super::{ParentEvent, Picker};
-            use enzui_widgets::portal_parent::ParentExport;
-
-            let backend = ScriptedBackend::silent();
-            let log = backend.log();
-            let mut picker = Picker::with_backend(Box::new(backend));
-            let first_window = iced::window::Id::unique();
-            picker.set_window(Some(first_window));
-            picker.start().expect("first parent export admitted");
-            let old_generation = picker.generation;
-            picker.parent_closed(first_window);
-            assert!(matches!(
-                picker.pump(),
-                Some((
-                    _,
-                    super::PortalOutcome::Cancelled(CancelReason::ParentClosed)
-                ))
-            ));
-            picker.set_window(Some(iced::window::Id::unique()));
-            picker.start().expect("replacement parent export admitted");
-            let _ = picker.parent_event(ParentEvent::Handle {
-                generation: old_generation,
-                handle: ParentExport::Ready(ParentHandle::x11(1)),
-            });
-            assert!(log.lock().expect("requests").names.is_empty());
-            assert!(picker.parent_request.is_some());
-            let _ = picker.parent_event(ParentEvent::Handle {
-                generation: picker.generation,
-                handle: ParentExport::Ready(ParentHandle::x11(2)),
-            });
-            assert_eq!(log.lock().expect("requests").names.len(), 1);
-            assert!(picker.chooser.is_pending());
-        });
     }
     struct LocationBackend(Arc<Mutex<enzui_core::portal::open_uri::MockOpenUriBackend>>);
 

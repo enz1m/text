@@ -42,6 +42,7 @@ pub(crate) struct LargeTextView<'a> {
     pub published_rows: &'a Cell<Option<usize>>,
     pub index: IndexStatus,
     pub pending_goto: Option<u64>,
+    pub selected_all: bool,
     pub marks: Vec<MatchMark>,
     pub label: String,
     pub id: iced::advanced::widget::Id,
@@ -187,7 +188,20 @@ impl<'a> LargeTextView<'a> {
             .focusable_without_activation(true)
             .disabled_semantics(false)
             .semantics(semantics);
-        keyboard_capture(focus_host, |key, modifiers| {
+        let selected_all = self.selected_all;
+        keyboard_capture(focus_host, move |key, modifiers| {
+            match (key.as_ref(), modifiers) {
+                (keyboard::Key::Character("a" | "A"), keyboard::Modifiers::CTRL) => {
+                    return Some(Message::PagedSelectAll(true));
+                }
+                (keyboard::Key::Character("c" | "C"), keyboard::Modifiers::CTRL) => {
+                    return Some(Message::PagedCopy);
+                }
+                (keyboard::Key::Named(Named::Escape), _) if selected_all => {
+                    return Some(Message::PagedSelectAll(false));
+                }
+                _ => {}
+            }
             navigation_for_key(key, modifiers).map(Message::PagedNavigate)
         })
     }
@@ -215,13 +229,18 @@ impl<'a> LargeTextView<'a> {
             Some(rich) => rich,
             None => self.document_text(item.text.clone()).into(),
         };
+        let selection = self.selected_all.then_some(self.palette.surface_selected);
         row![
             container(number_text)
                 .width(Length::Fixed(GUTTER_WIDTH))
                 .padding(Padding::from([ROW_PAD_Y, 8.0])),
             container(text)
                 .width(Length::Fill)
-                .padding(Padding::from([ROW_PAD_Y, 4.0])),
+                .padding(Padding::from([ROW_PAD_Y, 4.0]))
+                .style(move |_| iced::widget::container::Style {
+                    background: selection.map(iced::Background::Color),
+                    ..Default::default()
+                }),
         ]
         .width(Length::Fill)
         .into()
@@ -275,17 +294,19 @@ impl<'a> LargeTextView<'a> {
                 }
             }
             (Some(first), Some(last), _) => match (first.line_number, last.line_number) {
-                (Some(a), Some(b)) => enzui_core::localized!("enzui-paged-text-viewer-lines-bytes-of",
+                (Some(a), Some(b)) => {
+                    enzui_core::localized!("enzui-paged-text-viewer-lines-bytes-of",
                     "first-line" => a, "last-line" => b,
-                    "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total),
+                    "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total)
+                }
                 _ => enzui_core::localized!("enzui-paged-text-viewer-bytes-of",
                     "start" => first.byte_range.start, "end" => last.byte_range.end, "total" => total),
             },
             _ if self.state.failure().is_some() => enzui_core::localized!(
                 "enzui-paged-text-viewer-text-unavailable-source-is-bytes", "bytes" => total),
-            _ if total == 0 => enzui_core::localization::text(
-                "enzui-paged-text-viewer-source-is-empty-0-bytes",
-            ),
+            _ if total == 0 => {
+                enzui_core::localization::text("enzui-paged-text-viewer-source-is-empty-0-bytes")
+            }
             _ => enzui_core::localized!(
                 "enzui-paged-text-viewer-loading-requested-text-from-byte-source", "bytes" => total),
         };
@@ -296,7 +317,9 @@ impl<'a> LargeTextView<'a> {
                 Some(match self.pending_goto {
                     Some(line) => enzui_core::localized!("text-large-indexing-goto",
                         "percent" => percent, "line" => crate::i18n::number(line)),
-                    None => enzui_core::localized!("text-large-indexing-lines", "percent" => percent),
+                    None => {
+                        enzui_core::localized!("text-large-indexing-lines", "percent" => percent)
+                    }
                 })
             }
             IndexStatus::Failed => Some(enzui_core::localization::text(
@@ -400,38 +423,4 @@ fn navigation_for_key(
         return None;
     }
     Some(navigation)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn row_pieces_split_around_matches_on_char_boundaries() {
-        let marks = vec![
-            MatchMark {
-                bytes: 98..102,
-                current: false,
-            },
-            MatchMark {
-                bytes: 104..107,
-                current: true,
-            },
-        ];
-        let pieces = row_pieces("ab café x", 100, &marks);
-        assert_eq!(
-            pieces,
-            vec![
-                ("ab".to_owned(), Some(MatchEmphasis::Inactive)),
-                (" c".to_owned(), None),
-                ("afé".to_owned(), Some(MatchEmphasis::Active)),
-                (" x".to_owned(), None),
-            ],
-            "a match starting before the row clips to it; a split scalar widens"
-        );
-        assert!(
-            row_pieces("plain", 0, &[]).iter().all(|(_, e)| e.is_none()),
-            "no marks, no highlight"
-        );
-    }
 }

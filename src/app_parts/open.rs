@@ -189,7 +189,7 @@ impl TextApp {
         // capture.sh greps the log for this marker (`CAPTURE_BUSY_PATTERN`) and
         // fails a capture whose first frame is still optimistic.
         eprintln!(
-            "[CAPTURE_BUSY] text-app: startup tabs not settled — {} document \
+            "[CAPTURE_BUSY] enzim-text: startup tabs not settled — {} document \
              load(s) dispatched asynchronously; the first frame shows loading \
              tabs",
             pending.len()
@@ -392,23 +392,25 @@ impl TextApp {
         token: large_doc::LoadToken,
         reason: LoadReason,
     ) -> Task<Message> {
-        let threshold = self.load_threshold_for(&tab_id);
-        let chosen = self
-            .model
-            .tabs
-            .iter()
-            .find(|tab| tab.id == tab_id)
-            .and_then(|tab| tab.chosen_encoding);
+        let tab = self.model.tabs.iter().find(|tab| tab.id == tab_id);
+        let edit_anyway = tab.is_some_and(|tab| tab.allow_large_edit);
+        let threshold = if edit_anyway {
+            self.model
+                .large_threshold
+                .max(large_doc::EDIT_ANYWAY_MAX_BYTES)
+        } else {
+            self.model.large_threshold
+        };
+        let chosen = tab.and_then(|tab| tab.chosen_encoding);
         let target = path.clone();
         let worker_localizer = enzui_core::localization::current();
         let failure_tab = tab_id.clone();
         let failure_path = path.clone();
         let failure_workspace = workspace.clone();
-        let task = self
-            .blocking_tasks
-            .submit(0, move |_| {
-                worker_localizer.scope(|| large_doc::load_document_as(&target, threshold, chosen))
-            });
+        let task = self.blocking_tasks.submit(0, move |_| {
+            worker_localizer
+                .scope(|| large_doc::load_document_as(&target, threshold, chosen, edit_anyway))
+        });
         Task::perform(task, move |settlement| match settlement.into_result() {
             Ok(result) => Message::DocumentLoaded {
                 tab_id: tab_id.clone(),
@@ -429,28 +431,13 @@ impl TextApp {
         })
     }
 
-    // "Edit anyway" raises the read-only threshold for one tab.
-    pub(crate) fn load_threshold_for(&self, tab_id: &str) -> u64 {
-        let base = self.model.large_threshold;
-        if self
-            .model
-            .tabs
-            .iter()
-            .any(|tab| tab.id == tab_id && tab.allow_large_edit)
-        {
-            base.max(large_doc::EDIT_ANYWAY_MAX_BYTES)
-        } else {
-            base
-        }
-    }
-
     pub(crate) fn publish_document_failure(
         &mut self,
         failure: &document_failure::DocumentFailure,
         summary: String,
     ) {
         let diagnostic = failure.escaped_diagnostic().to_owned();
-        eprintln!("[text-app] document I/O failed: {diagnostic}");
+        eprintln!("[enzim-text] document I/O failed: {diagnostic}");
         self.document_failure_diagnostic = Some(diagnostic);
         self.picker.failure = Some(summary);
     }

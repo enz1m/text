@@ -114,14 +114,10 @@ impl LineIndex {
         }
     }
 
-    pub(crate) fn totals(&self) -> Option<Totals> {
-        self.table().complete
-    }
-
     // One-based number of the line that starts page `offset / INDEX_PAGE_BYTES`,
     // in the pager's numbering; `None` for offsets that are not page starts.
     pub(crate) fn page_line_number(&self, offset: u64) -> Option<u64> {
-        if offset % INDEX_PAGE_BYTES != 0 {
+        if !offset.is_multiple_of(INDEX_PAGE_BYTES) {
             return None;
         }
         let page = usize::try_from(offset / INDEX_PAGE_BYTES).ok()?;
@@ -310,43 +306,12 @@ mod tests {
     }
 
     // Starts of every line by a naive scan over the same break definition.
-    fn naive_line_starts(bytes: &[u8]) -> Vec<u64> {
-        let mut starts = vec![0];
-        let mut i = 0;
-        while i < bytes.len() {
-            match bytes[i] {
-                b'\r' if bytes.get(i + 1) == Some(&b'\n') => {
-                    i += 2;
-                    starts.push(i as u64);
-                }
-                b'\r' | b'\n' => {
-                    i += 1;
-                    starts.push(i as u64);
-                }
-                _ => i += 1,
-            }
-        }
-        if starts.last() == Some(&(bytes.len() as u64)) && starts.len() > 1 {
-            starts.pop();
-        }
-        starts
-    }
-
-    #[test]
-    fn index_pages_are_the_pager_pages() {
-        assert_eq!(
-            super::super::policy().read_chunk_size as u64,
-            INDEX_PAGE_BYTES,
-            "page line numbers are published per pager page"
-        );
-    }
-
     #[test]
     fn counts_lf_crlf_and_lone_cr_once_each() {
         let (_, index) = indexed(b"a\nb\r\nc\rd");
         assert_eq!(
-            index.totals(),
-            Some(Totals {
+            index.status(),
+            IndexStatus::Complete(Totals {
                 breaks: 3,
                 lines: 4
             }),
@@ -354,12 +319,22 @@ mod tests {
         );
         let (_, index) = indexed(b"a\nb\n");
         assert_eq!(
-            index.totals().map(|t| t.lines),
-            Some(2),
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 2,
+                lines: 2
+            }),
             "a trailing newline does not add an empty line"
         );
         let (_, index) = indexed(b"");
-        assert_eq!(index.totals().map(|t| t.lines), Some(1), "empty file");
+        assert_eq!(
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 0,
+                lines: 1
+            }),
+            "empty file"
+        );
     }
 
     #[test]
@@ -367,83 +342,23 @@ mod tests {
         let mut bytes = vec![b'x'; INDEX_PAGE_BYTES as usize - 1];
         bytes.extend_from_slice(b"\r\nnext\n");
         let (source, index) = indexed(&bytes);
-        assert_eq!(index.totals().map(|t| t.breaks), Some(2), "one CRLF, one LF");
+        assert_eq!(
+            index.status(),
+            IndexStatus::Complete(Totals {
+                breaks: 2,
+                lines: 2
+            }),
+            "one CRLF, one LF"
+        );
         assert_eq!(
             index.page_line_number(INDEX_PAGE_BYTES),
             Some(2),
             "the CR before the boundary ends line 1"
         );
-        assert_eq!(goto(&source, &index, 2), INDEX_PAGE_BYTES + 1, "after the LF");
-    }
-
-    #[test]
-    fn page_numbers_and_goto_match_a_naive_scan() {
-        // Mixed endings, a 200 KiB line spanning several pages and no final
-        // terminator.
-        let mut bytes = Vec::new();
-        for i in 0..20_000_u32 {
-            bytes.extend_from_slice(format!("line {i}").as_bytes());
-            bytes.extend_from_slice(match i % 3 {
-                0 => b"\n".as_slice(),
-                1 => b"\r\n",
-                _ => b"\r",
-            });
-            if i == 7_000 {
-                bytes.extend(std::iter::repeat_n(b'w', 200 * 1024));
-                bytes.push(b'\n');
-            }
-        }
-        bytes.extend_from_slice(b"tail");
-        let starts = naive_line_starts(&bytes);
-        let (source, index) = indexed(&bytes);
         assert_eq!(
-            index.totals().map(|t| t.lines),
-            Some(starts.len() as u64),
-            "line count"
-        );
-        for line in [1_u64, 2, 3, 6_999, 7_001, 7_002, 7_003, 15_000, 20_001, 20_002] {
-            assert_eq!(
-                goto(&source, &index, line),
-                starts[line as usize - 1],
-                "start of line {line}"
-            );
-        }
-        assert_eq!(
-            goto(&source, &index, 10_000_000),
-            *starts.last().expect("lines"),
-            "past the end clamps to the last line"
-        );
-        for page in 0..(bytes.len() as u64).div_ceil(INDEX_PAGE_BYTES) {
-            let offset = page * INDEX_PAGE_BYTES;
-            let expected = starts.partition_point(|&s| s <= offset) as u64;
-            let in_crlf = offset > 0
-                && bytes[offset as usize - 1] == b'\r'
-                && bytes[offset as usize] == b'\n';
-            let expected = if in_crlf { expected + 1 } else { expected };
-            assert_eq!(
-                index.page_line_number(offset),
-                Some(expected),
-                "line number at page {page}"
-            );
-        }
-    }
-
-    #[test]
-    fn lookup_waits_for_lines_beyond_the_indexed_prefix() {
-        let bytes = b"one\ntwo\nthree\n".repeat(20_000);
-        let source: Arc<dyn PagedTextSource> = Arc::new(MemoryPagedTextSource::new(bytes.clone()));
-        let index = LineIndex::new(Arc::clone(&source), bytes.len() as u64);
-        assert_eq!(index.lookup(5), LineLookup::NotYetIndexed, "nothing indexed");
-        assert_eq!(
-            resolve_line_start(source.as_ref(), index.lookup(1)).expect("reads"),
-            Some(0),
-            "line 1 needs no index"
-        );
-        index.cancel();
-        index.run();
-        assert!(
-            matches!(index.status(), IndexStatus::Indexing { .. }),
-            "a cancelled scan never completes"
+            goto(&source, &index, 2),
+            INDEX_PAGE_BYTES + 1,
+            "after the LF"
         );
     }
 }

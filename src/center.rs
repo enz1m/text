@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 
 use super::*;
 
-pub(crate) const CENTER_APP_ID: &str = "io.github.enzui.Text";
+pub(crate) const CENTER_APP_ID: &str = "dev.enzim.Text";
 pub(crate) const READ_TEXT_BYTES: usize = 16 * 1024;
 pub(crate) const INSERT_TEXT_BYTES: usize = 16 * 1024;
 
@@ -185,7 +185,7 @@ impl TextApp {
         };
         match CenterHost::spawn(provision, metadata(), registry()) {
             Ok(host) => self.center = Some(host),
-            Err(error) => eprintln!("text-app: center connector disabled: {error}"),
+            Err(error) => eprintln!("enzim-text: center connector disabled: {error}"),
         }
     }
 

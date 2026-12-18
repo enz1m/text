@@ -95,6 +95,7 @@ impl Tab {
         // `Applied` is the commit. No cache flush: it would discard the patched
         // counts, and caches on the old version self-invalidate.
         let _reserved = reserved;
+        self.last_edit_seq = crate::recovery::next_edit_seq();
 
         if let Some(state) = &mut self.virtual_editor {
             if first_affected_line != usize::MAX {

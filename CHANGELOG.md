@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.24 — 2026-12-16
+
+- Screen readers can now see and read the app.
+
+## 0.1.23 — 2026-12-16
+
+- The app command is now enzim-text, and integration with the desktop uses the dev.enzim service names.
+
+## 0.1.22 — 2026-12-15
+
+- The app ID is now dev.enzim.Text.
+
 ## 0.1.12 — 2026-12-02
 
 - Read Aloud uses the app's selected language.

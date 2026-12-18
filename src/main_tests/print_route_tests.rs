@@ -1,60 +1,20 @@
 use super::*;
 
 #[test]
-fn unsupported_print_characters_are_refused_without_submitting_or_changing_the_document() {
-    crate::test_fixture::with_locale(|| {
-        let mut app = TextApp::for_test();
-        app.load_active_buffer("Grüße 世界");
-        let before = app.model.active_tab().snapshot();
-        let spool = NeverSpool;
-        app.print = crate::print::PrintState::with_spool(Box::new(spool));
-        let _ = app.update(Message::PrintDocument);
-        let generation = app.print.current_generation().expect("print generation");
-        let prepared = crate::print::prepare_document(&before, "document");
-        assert_eq!(
-            prepared.as_ref().expect_err("unsupported characters"),
-            &crate::print::PrintRenderError::UnsupportedCharacters
-        );
-        let _ = app.update(Message::PrintPrepared {
-            generation,
-            prepared,
-        });
-
-        assert_eq!(app.model.active_tab().snapshot(), before);
-        assert_eq!(
-            app.print.status(),
-            Some(&crate::print::PrintStatus::UnsupportedCharacters)
-        );
-        assert!(
-            app.print
-                .status()
-                .expect("print refusal")
-                .banner()
-                .contains("cannot be printed accurately")
-        );
-    });
-}
-
-struct NeverSpool;
-
-impl crate::print::PrintSpool for NeverSpool {
-    fn start(
-        &mut self,
-        _: enzui_core::portal::print::PrintRequest,
-    ) -> Result<(), enzui_core::portal::PortalOutcome<enzui_core::portal::print::PrintReceipt>>
-    {
-        panic!("an unsupported document reached the print spool")
-    }
-    fn poll(
-        &mut self,
-    ) -> Option<enzui_core::portal::PortalOutcome<enzui_core::portal::print::PrintReceipt>> {
-        None
-    }
-    fn cancel(&mut self, _: enzui_core::portal::CancelReason) {}
-    fn settle(&mut self) {}
-    fn is_live(&self) -> bool {
-        false
-    }
+fn print_snapshot_is_a_paginated_pdf() {
+    use std::io::Read;
+    let text = "Grüße — café\n".repeat(150);
+    let job = crate::print::prepare_document(&text, "document")
+        .unwrap()
+        .take()
+        .unwrap();
+    assert!(job.pages > 1);
+    assert!(!job.truncated);
+    let mut magic = [0; 5];
+    std::fs::File::from(job.document)
+        .read_exact(&mut magic)
+        .unwrap();
+    assert_eq!(&magic, b"%PDF-");
 }
 
 #[test]
@@ -147,7 +107,7 @@ impl crate::print::PrintSpool for RecordingSpool {
         assert!(request.token().is_none());
         assert_eq!(
             request.format(),
-            enzui_core::portal::print::PrintFormat::PostScript
+            enzui_core::portal::print::PrintFormat::Pdf
         );
         let seals = rustix::fs::fcntl_get_seals(request.document()).expect("sealed document");
         assert!(seals.contains(
@@ -165,7 +125,7 @@ impl crate::print::PrintSpool for RecordingSpool {
     ) -> Option<enzui_core::portal::PortalOutcome<enzui_core::portal::print::PrintReceipt>> {
         self.request.as_ref().map(|_| {
             enzui_core::portal::PortalOutcome::Completed(enzui_core::portal::print::PrintReceipt {
-                token: enzui_core::portal::print::PrintToken::from_raw(1),
+                token: None,
             })
         })
     }

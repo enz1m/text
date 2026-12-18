@@ -185,7 +185,7 @@ impl SessionRequest {
         home: Option<&Path>,
         runtime_fallback: Option<&Path>,
     ) -> Option<Self> {
-        let app = AppId::new("text-app").ok()?;
+        let app = AppId::new("enzim-text").ok()?;
         let primary = AppDataResolver::new(data_home, home);
         let resolver = if primary.resolve(&app).is_ok() {
             primary
@@ -305,7 +305,7 @@ impl SessionRequest {
             #[cfg(test)]
             SessionParent::Existing => Ok(()),
             SessionParent::PrivateAppData(resolver) => {
-                let app = AppId::new("text-app").map_err(|_| ())?;
+                let app = AppId::new("enzim-text").map_err(|_| ())?;
                 let dir = resolver.ensure_tightening(&app).map_err(|_| ())?;
                 let resolved = dir.join("session.list").map_err(|_| ())?;
                 (resolved == self.path).then_some(()).ok_or(())

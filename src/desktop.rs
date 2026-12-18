@@ -110,11 +110,6 @@ impl Default for Desktop {
 }
 
 impl Desktop {
-    #[cfg(test)]
-    pub(crate) fn search_ids(&self, text: &str) -> Vec<String> {
-        self.search.ids(text)
-    }
-
     pub(crate) fn subscription(&self) -> Subscription<Message> {
         self.instance
             .subscription(|_| Message::Desktop(DesktopEvent::Wake))
@@ -221,7 +216,7 @@ impl TextApp {
             || self.model.search.open
             || self.model.goto_open
             || self.model.language_menu_open
-            || self.model.encoding_menu_open
+            || self.model.encoding_menu.is_some()
             || self.model.overflow_menu_open
             || self.model.tab_list_open
             || self.workspace_context_menu.is_open()
@@ -427,7 +422,7 @@ impl TextApp {
                     let Some(storage) = enzui_core::persist::XdgResolver::from_env()
                         .resolve(
                             enzui_core::persist::PersistenceKind::State,
-                            "text-app",
+                            "enzim-text",
                             "imports",
                         )
                         .ok()

@@ -309,6 +309,52 @@ impl TextApp {
         if let Some(notice) = self.view_read_only_notice(tab) {
             notices.push(notice);
         }
+        if let Some(notice) = self.view_encoding_notice() {
+            notices.push(notice);
+        }
+        if Self::tab_exceeds_recovery_limit(tab)
+            && self.recovery_limit_notice_dismissed.get(&tab.id) != Some(&tab.snapshot_version())
+        {
+            let limit = large_doc::format_bytes(recovery::MAX_RECOVERY_CONTENT_BYTES as u64);
+            notices.push(
+                enz_toast(
+                    enzui_core::localization::text("text-recovery-large-limit-title"),
+                    Message::DismissRecoveryLimitNotice,
+                )
+                .description(enzui_core::localized!(
+                    "text-recovery-large-limit-body",
+                    "limit" => limit
+                ))
+                .tone(ToastTone::Warning)
+                .action(
+                    enzui_core::localization::text("text-save-1509f5"),
+                    Message::SaveFile,
+                )
+                .id_prefix("text-recovery-large-limit")
+                .into_element(),
+            );
+        }
+        if let Some(key) = self.recovery_cap_notice_key()
+            && self.recovery_cap_notice_dismissed != Some(key)
+        {
+            notices.push(
+                enz_toast(
+                    enzui_core::localization::text("text-recovery-record-limit-title"),
+                    Message::DismissRecoveryCapNotice,
+                )
+                .description(enzui_core::localized!(
+                    "text-recovery-record-limit-body",
+                    "limit" => recovery::MAX_RECOVERY_RECORDS
+                ))
+                .tone(ToastTone::Warning)
+                .action(
+                    enzui_core::localization::text("text-save-1509f5"),
+                    Message::SaveFile,
+                )
+                .id_prefix("text-recovery-record-limit")
+                .into_element(),
+            );
+        }
         if tab.externally_changed {
             let body = if tab.dirty {
                 enzui_core::localization::text(
@@ -333,6 +379,50 @@ impl TextApp {
             );
         }
         (!notices.is_empty()).then(|| column(notices).spacing(self.spacing().xs()).into())
+    }
+
+    pub(crate) fn view_encoding_notice(&self) -> Option<Element<'_, Message>> {
+        use enzui_widgets::toast::{ToastTone, enz_toast};
+
+        let tab = self.model.active_tab();
+        if tab.loading
+            || tab.file_path.is_none()
+            || tab.chosen_encoding.is_some()
+            || tab.encoding != crate::encoding::TextEncoding::Windows1252
+            || self.encoding_notice_dismissed.as_ref() == Some(&(tab.id.clone(), tab.load_token))
+        {
+            return None;
+        }
+        if self.model.encoding_menu == Some(model::EncodingMenu::Warning(tab.load_token)) {
+            return Some(
+                Self::encoding_menu(tab, false)
+                    .width(300.0)
+                    .push_item(EnzMenuItem::separator("reopen-encoding-separator"))
+                    .push_item(EnzMenuItem::command(
+                        "cancel-reopen-encoding",
+                        enzui_core::localization::text("text-cancel-19766e"),
+                        Message::DismissPopovers,
+                    ))
+                    .into(),
+            );
+        }
+        (self.model.encoding_menu != Some(model::EncodingMenu::StatusBar)).then(|| {
+            enz_toast(
+                enzui_core::localization::text("text-encoding-fallback-title"),
+                Message::DismissEncodingNotice,
+            )
+            .description(enzui_core::localized!(
+                "text-encoding-fallback-body",
+                "encoding" => tab.encoding.label()
+            ))
+            .tone(ToastTone::Info)
+            .action(
+                enzui_core::localization::text("text-encoding-reopen-as"),
+                Message::OpenEncodingMenu,
+            )
+            .id_prefix("text-encoding-fallback")
+            .into_element()
+        })
     }
 
     // Why a large text file opened read-only, and the way out when there is one.
@@ -360,17 +450,21 @@ impl TextApp {
         }
         let limit = large_doc::format_bytes(self.model.large_threshold);
         let mut body = match doc.reason() {
-            large_doc::PagedReason::LineBytes { observed } => {
-                enzui_core::localized!("text-large-read-only-line-body",
-                    "size" => large_doc::format_bytes(observed),
-                    "limit" => large_doc::format_bytes(large_doc::MAX_EDITABLE_LINE_BYTES as u64))
+            large_doc::PagedReason::LineBytes => {
+                enzui_core::localization::text("text-large-read-only-line-body")
             }
             _ => enzui_core::localized!("text-large-read-only-size-body",
                 "size" => large_doc::format_bytes(doc.byte_len), "limit" => limit),
         };
         if doc.can_edit_anyway() {
             body.push(' ');
-            body.push_str(&enzui_core::localization::text("text-large-edit-anyway-warning"));
+            body.push_str(&enzui_core::localization::text(
+                if doc.reason() == large_doc::PagedReason::LineBytes {
+                    "text-large-edit-anyway-line-warning"
+                } else {
+                    "text-large-edit-anyway-warning"
+                },
+            ));
         }
         let mut notice = enz_toast(
             enzui_core::localization::text("text-large-read-only-title"),

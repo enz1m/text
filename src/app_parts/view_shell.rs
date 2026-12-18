@@ -17,7 +17,7 @@ impl TextApp {
             && self.capture_startup_settled()
             && !READY.swap(true, std::sync::atomic::Ordering::Relaxed)
         {
-            eprintln!("[CAPTURE_READY] text-app");
+            eprintln!("[CAPTURE_READY] enzim-text");
         }
 
         let framed: Element<Message> = if enzui_widgets::phone::is_phone() {

@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Text",
+  "app-id": "dev.enzim.Text",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -7,10 +7,11 @@
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "text-app",
+  "command": "enzim-text",
   "finish-args": [
     "--socket=wayland",
-    "--talk-name=org.enzimos.AI1",
+    "--talk-name=org.a11y.Bus",
+    "--talk-name=dev.enzim.AI1",
     "--socket=pulseaudio",
     "--device=dri"
   ],
@@ -22,12 +23,12 @@
       "name": "text",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin text-app",
-        "install -Dm755 target/release/text-app /app/bin/text-app",
-        "install -Dm644 assets/io.github.enzui.Text.desktop /app/share/applications/io.github.enzui.Text.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Text.metainfo.xml /app/share/metainfo/io.github.enzui.Text.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Text.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Text.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Text/LICENSE"
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-text",
+        "install -Dm755 target/release/enzim-text /app/bin/enzim-text",
+        "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Text/LICENSE"
       ],
       "sources": [
         {
@@ -38,8 +39,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/text/releases/download/v0.1.14/text-cargo-vendor-0.1.14.tar.xz",
-          "sha256": "60ab025039e1677884744b1202c76d8163380a09842aeaf43910347754e60262",
+          "url": "https://github.com/enz1m/text/releases/download/v0.1.23/text-cargo-vendor-0.1.23.tar.xz",
+          "sha256": "f77e49798553915887188b2c103fb8c0ccd627168feb66fdc8f2eb99b7ccdf83",
           "strip-components": 1
         },
         {

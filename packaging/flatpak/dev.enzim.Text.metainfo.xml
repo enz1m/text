@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <component type="desktop-application">
-  <id>io.github.enzui.Text</id>
+  <id>dev.enzim.Text</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Text</name>
@@ -31,9 +31,9 @@
       <li>Tab/Shift+Tab indentation and line-ending controls.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Text.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Text.desktop</launchable>
   <provides>
-    <binary>text-app</binary>
+    <binary>enzim-text</binary>
   </provides>
   <categories>
     <category>Utility</category>
@@ -45,11 +45,35 @@
     <keyword>source</keyword>
     <keyword>code</keyword>
   </keywords>
-  <content_rating type="oars-1.1"/>
-  <developer id="io.github.enzui">
+  <content_rating type="oars-1.1" />
+  <developer id="dev.enzim">
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.24" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
+    <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-text, and integration with the desktop uses the dev.enzim service names.</p></description></release>
+    <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Text.</p></description></release>
+    <release version="0.1.21" date="2026-12-12">
+      <description><p>Printing keeps accented and non-Latin characters, and copies and page ranges chosen in the print dialog now apply.</p></description>
+    </release>
+    <release version="0.1.20" date="2026-12-12">
+      <description><p>Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
+    <release version="0.1.19" date="2026-12-12">
+      <description><p>Opens faster and uses less memory. Find in very large files uses less memory.</p></description>
+    </release>
+    <release version="0.1.18" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
+    <release version="0.1.17" date="2026-12-09">
+      <description><p>You can copy whole documents from the paged viewer and choose to edit long lines. Notices explain guessed encodings, and saving files with mixed line endings keeps the most common one. Screen readers can read and edit document text.</p></description>
+    </release>
+    <release version="0.1.16" date="2026-12-07">
+      <description><p>Whole-word search finds terms such as C++, C# and .NET, in both plain and regular-expression searches.</p></description>
+    </release>
+    <release version="0.1.15" date="2026-12-06">
+      <description><p>Unsaved changes in large documents are now kept for crash recovery.</p></description>
+    </release>
     <release version="0.1.14" date="2026-12-02">
       <description><p>Open a blank tab with the New Document action. The Flatpak follows your system theme.</p></description>
     </release>
@@ -90,7 +114,23 @@
     <release version="0.1.3" date="2026-11-28">
       <description><p>Shape paragraphs faster, follow the desktop PRIMARY preference, and hide close buttons on clipped tabs.</p></description>
     </release>
-    <release version="0.1.1" date="2026-11-21"/>
-    <release version="0.1.0" date="2026-11-11"/>
+    <release version="0.1.2" date="2026-11-23">
+      <description>
+        <p>Open a file from your file manager while Text is closed and start typing as soon as the editor appears.</p>
+      </description>
+    </release>
+    <release version="0.1.1" date="2026-11-20">
+      <description>
+        <p>Add Flatpak packaging for enzim Apps.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-11" />
   </releases>
+  <url type="homepage">https://github.com/enz1m/text</url>
+  <url type="bugtracker">https://github.com/enz1m/text/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/enz1m/text/a5b7476b2e344d676a4e7fa143a00f81024afafd/docs/screenshots/basic-dark.png</image>
+    </screenshot>
+  </screenshots>
 </component>

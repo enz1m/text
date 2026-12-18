@@ -179,3 +179,196 @@ fn a_failed_tombstone_keeps_open_and_retry_settles() {
         assert!(app.recovery_published.is_empty());
     });
 }
+
+#[test]
+fn recovered_large_buffer_restores_into_viewport_editor_and_warns_above_cap() {
+    crate::test_fixture::with_locale(|| {
+        let line = format!("{}\n", "x".repeat(127));
+        let lines_needed =
+            (crate::recovery::INLINE_RECOVERY_CONTENT_BYTES + 128 * 1024) / line.len() + 1;
+        let big_text = line.repeat(lines_needed);
+        assert!(
+            big_text.len() > crate::recovery::INLINE_RECOVERY_CONTENT_BYTES,
+            "fixture must exceed 8 MiB"
+        );
+        let mut model = Model::default();
+        let rec = RecoveryRecord::new("large-tab", big_text.clone());
+        let report = restore_recovered_buffers(&mut model, vec![rec]);
+        assert_eq!(report.restored, 1, "large recovered buffer must restore");
+        let tab = model
+            .tabs
+            .iter()
+            .find(|t| t.id == "large-tab")
+            .expect("restored large tab");
+        assert!(tab.dirty, "recovered tab must remain dirty");
+        assert!(
+            tab.uses_viewport_editor(),
+            "buffers above the eager threshold must restore into the chunked viewport editor"
+        );
+        assert_eq!(
+            tab.document().len(),
+            big_text.len(),
+            "recovered document length must match"
+        );
+
+        let dir = sandbox("over-cap-warning");
+        let mut app = enabled_app(&dir);
+        let over_cap_lines = (crate::recovery::MAX_RECOVERY_CONTENT_BYTES + 1024) / line.len() + 1;
+        let over_cap = line.repeat(over_cap_lines);
+        app.model.active_tab_mut().install_viewport_buffer(over_cap);
+        app.model.active_tab_mut().dirty = true;
+        let active = app.model.active_tab();
+        assert!(
+            TextApp::tab_exceeds_recovery_limit(active),
+            "dirty buffer over 40 MiB must be flagged as exceeding recovery limit"
+        );
+        assert!(
+            !TextApp::is_recoverable(active),
+            "buffer over recovery cap must not loop as recovery debt"
+        );
+        assert!(
+            app.view_notifications().is_some(),
+            "over-cap buffer must surface a visible warning banner"
+        );
+        let dismissed_version = app.model.active_tab().snapshot_version();
+        let _ = app.update(Message::DismissRecoveryLimitNotice);
+        assert_eq!(
+            app.recovery_limit_notice_dismissed
+                .get(&app.model.active_tab().id),
+            Some(&dismissed_version),
+            "dismiss message must record dismissed snapshot version"
+        );
+        assert!(
+            app.view_notifications().is_none(),
+            "dismissed warning must stay hidden while buffer version is unchanged"
+        );
+    });
+}
+
+#[test]
+fn dismissed_recovery_limit_warning_reappears_after_new_edit() {
+    crate::test_fixture::with_locale(|| {
+        let dir = sandbox("over-cap-rearm");
+        let mut app = enabled_app(&dir);
+        let line = format!("{}\n", "y".repeat(127));
+        let over_cap_lines = (crate::recovery::MAX_RECOVERY_CONTENT_BYTES + 1024) / line.len() + 1;
+        let initial = line.repeat(over_cap_lines);
+        app.model.active_tab_mut().install_viewport_buffer(initial);
+        app.model.active_tab_mut().dirty = true;
+        assert!(
+            app.view_notifications().is_some(),
+            "initial over-cap edit must show warning"
+        );
+
+        let _ = app.update(Message::DismissRecoveryLimitNotice);
+        assert!(
+            app.view_notifications().is_none(),
+            "dismissing warning hides it for current content version"
+        );
+
+        let _ = crate::task_driver::update_driven(
+            &mut app,
+            Message::EditorAction(iced::widget::text_editor::Action::Edit(
+                iced::widget::text_editor::Edit::Insert('z'),
+            )),
+        );
+        assert!(
+            TextApp::tab_exceeds_recovery_limit(app.model.active_tab()),
+            "edited buffer still exceeds recovery limit"
+        );
+        assert!(
+            app.view_notifications().is_some(),
+            "warning must reappear after a later content-changing edit"
+        );
+    });
+}
+
+#[test]
+fn over_cap_dirty_tabs_prioritize_active_and_newest_edits_and_surface_warning() {
+    crate::test_fixture::with_locale(|| {
+        let dir = sandbox("record-cap-wiring");
+        let mut app = enabled_app(&dir);
+
+        let _ = dirty_active(&mut app, "seed-0");
+        for i in 1..crate::recovery::MAX_RECOVERY_RECORDS {
+            let id = app.model.fresh_tab_id();
+            let mut tab = crate::model::Tab::with_text(id, "");
+            tab.set_snapshot(format!("seed-{i}"));
+            tab.dirty = true;
+            tab.loading = false;
+            app.model.add_tab(tab);
+        }
+        assert_eq!(app.unprotected_recovery_tab_count(), 0);
+        assert!(app.view_notifications().is_none());
+
+        let line = format!("{}\n", "x".repeat(127));
+        let lines_needed = (crate::recovery::INLINE_RECOVERY_CONTENT_BYTES + 2048) / line.len() + 1;
+        let big_text = line.repeat(lines_needed);
+        let active_id = app.model.fresh_tab_id();
+        let mut active_tab = crate::model::Tab::new(active_id.clone());
+        active_tab.install_viewport_buffer(big_text.clone());
+        active_tab.dirty = true;
+        active_tab.loading = false;
+        app.model.add_tab(active_tab);
+
+        assert_eq!(app.unprotected_recovery_tab_count(), 1);
+        assert!(
+            app.view_notifications().is_some(),
+            "exceeding the recovery record cap must surface a visible warning"
+        );
+        assert!(app.recovery_has_debt());
+
+        let task = app.publish_recovery();
+        let _ = crate::task_driver::drive_tasks(&mut app, task);
+
+        let (records, _, origin) = RecoveryStore::open(dir.join("recovery.json"));
+        assert_eq!(origin, crate::recovery::Origin::Loaded { dropped: 0 });
+        assert_eq!(records.len(), crate::recovery::MAX_RECOVERY_RECORDS);
+        assert_eq!(
+            records
+                .iter()
+                .find(|r| r.document_id == active_id)
+                .expect("active large tab must be prioritized and persisted")
+                .content,
+            big_text
+        );
+
+        let _ = app.update(Message::DismissRecoveryCapNotice);
+        assert!(
+            app.view_notifications().is_none(),
+            "dismissed cap warning stays hidden while state is unchanged"
+        );
+
+        let _ = crate::task_driver::update_driven(
+            &mut app,
+            Message::EditorAction(iced::widget::text_editor::Action::Edit(
+                iced::widget::text_editor::Edit::Insert('!'),
+            )),
+        );
+        assert!(
+            app.view_notifications().is_some(),
+            "subsequent edit while over cap must re-arm the warning"
+        );
+
+        app.model.tabs[0].dirty = false;
+        assert_eq!(app.unprotected_recovery_tab_count(), 0);
+        assert!(
+            app.view_notifications().is_none(),
+            "saving or cleaning tabs back within the cap clears the warning"
+        );
+    });
+}
+
+#[test]
+fn normal_edit_waits_for_recovery_debounce_instead_of_immediate_retry_tick() {
+    crate::test_fixture::with_locale(|| {
+        let dir = sandbox("debounce");
+        let mut app = enabled_app(&dir);
+        let _ = dirty_active(&mut app, "debounced edit");
+        assert!(app.recovery_has_debt(), "dirty tab has recovery debt");
+        assert!(
+            !app.has_retryable_blocking_debt(),
+            "normal edits must wait for RECOVERY_DEBOUNCE instead of triggering 100ms retry ticks"
+        );
+    });
+}

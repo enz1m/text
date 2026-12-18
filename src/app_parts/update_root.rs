@@ -203,6 +203,20 @@ impl TextApp {
             #[cfg(feature = "center")]
             Message::Center(event) => self.center_event(event),
             Message::VirtualCopy => self.reduce_clipboard_virtual_copy(),
+            Message::PagedSelectAll(selected) => {
+                if let Some(doc) = self.model.active_tab_mut().buffer.large_mut()
+                    && !doc.is_binary_preview()
+                {
+                    doc.selected_all = selected;
+                }
+                Task::none()
+            }
+            Message::PagedCopy => self.reduce_clipboard_paged_copy(),
+            Message::PagedCopyCompleted {
+                tab_id,
+                token,
+                result,
+            } => self.finish_paged_copy(&tab_id, token, result),
             Message::VirtualCut => self.reduce_clipboard_virtual_cut(),
 
             Message::NewTab => self.reduce_tab_new_tab(),
@@ -272,6 +286,16 @@ impl TextApp {
             Message::DismissAuthorityNotice => {
                 let tab_id = self.model.active_tab().id.clone();
                 self.authority_notice_dismissed.insert(tab_id);
+                Task::none()
+            }
+            Message::DismissRecoveryLimitNotice => {
+                let tab = self.model.active_tab();
+                self.recovery_limit_notice_dismissed
+                    .insert(tab.id.clone(), tab.snapshot_version());
+                Task::none()
+            }
+            Message::DismissRecoveryCapNotice => {
+                self.recovery_cap_notice_dismissed = self.recovery_cap_notice_key();
                 Task::none()
             }
             Message::DismissLargeLoadNotice => {
@@ -356,18 +380,32 @@ impl TextApp {
                 result,
             } => self.reduce_document_large_goto_resolved(tab_id, token, result),
             Message::LargeEditAnyway => self.reduce_document_large_edit_anyway(),
-            Message::ToggleEncodingMenu => {
+            Message::ToggleEncodingMenu | Message::OpenEncodingMenu => {
                 self.model.language_menu_open = false;
-                self.model.encoding_menu_open = !self.model.encoding_menu_open;
+                use model::EncodingMenu;
+                self.model.encoding_menu = match message {
+                    Message::OpenEncodingMenu => {
+                        Some(EncodingMenu::Warning(self.model.active_tab().load_token))
+                    }
+                    _ if self.model.encoding_menu == Some(EncodingMenu::StatusBar) => None,
+                    _ => Some(EncodingMenu::StatusBar),
+                };
                 Task::none()
             }
             Message::ReopenWithEncoding(encoding) => {
                 self.reduce_document_reopen_with_encoding(encoding)
             }
-            Message::SaveWithEncoding(encoding) => self.reduce_document_save_with_encoding(encoding),
+            Message::SaveWithEncoding(encoding) => {
+                self.reduce_document_save_with_encoding(encoding)
+            }
             Message::DismissReadOnlyNotice => {
                 self.read_only_notice_dismissed
                     .insert(self.model.active_tab_id.clone());
+                Task::none()
+            }
+            Message::DismissEncodingNotice => {
+                let tab = self.model.active_tab();
+                self.encoding_notice_dismissed = Some((tab.id.clone(), tab.load_token));
                 Task::none()
             }
             Message::WorkspaceContext(root, at) => self.reduce_context_workspace_context(root, at),

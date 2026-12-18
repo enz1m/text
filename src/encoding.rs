@@ -90,7 +90,7 @@ impl TextEncoding {
             Self::Iso8859_15 => ISO_8859_15_CHANGES
                 .iter()
                 .find(|(at, _)| *at == byte)
-                .map_or(char::from(byte), |(_, c)| *c),
+                .map_or_else(|| char::from(byte), |(_, c)| *c),
             _ => char::from(byte),
         }
     }
@@ -134,7 +134,7 @@ impl TextEncoding {
                 if body.len() % 2 != 0 {
                     return None;
                 }
-                let units = body.chunks_exact(2).map(|pair| {
+                let units = body.as_chunks::<2>().0.iter().map(|&pair| {
                     let pair = [pair[0], pair[1]];
                     if self == Self::Utf16Le {
                         u16::from_le_bytes(pair)
@@ -142,24 +142,14 @@ impl TextEncoding {
                         u16::from_be_bytes(pair)
                     }
                 });
-                char::decode_utf16(units).collect::<Result<String, _>>().ok()
+                char::decode_utf16(units)
+                    .collect::<Result<String, _>>()
+                    .ok()
             }
             Self::Windows1252 | Self::Iso8859_1 | Self::Iso8859_15 => {
                 Some(bytes.iter().map(|&b| self.decode_byte(b)).collect())
             }
         }
-    }
-
-    // Count the characters of `chunks` this encoding cannot write.
-    pub(crate) fn unrepresentable<'a>(
-        self,
-        chunks: impl IntoIterator<Item = &'a str>,
-    ) -> Option<Unrepresentable> {
-        let mut found = None;
-        for chunk in chunks {
-            self.note_unrepresentable(chunk, &mut found);
-        }
-        found
     }
 
     // [`Self::unrepresentable`] over a document snapshot.
@@ -270,11 +260,12 @@ impl<W: io::Write> EncodingWriter<W> {
                 TextEncoding::Utf16Le | TextEncoding::Utf16Be => {
                     let mut buffer = [0; 2];
                     for unit in c.encode_utf16(&mut buffer) {
-                        self.out.extend_from_slice(&if self.encoding == TextEncoding::Utf16Le {
-                            unit.to_le_bytes()
-                        } else {
-                            unit.to_be_bytes()
-                        });
+                        self.out
+                            .extend_from_slice(&if self.encoding == TextEncoding::Utf16Le {
+                                unit.to_le_bytes()
+                            } else {
+                                unit.to_be_bytes()
+                            });
                     }
                 }
                 single => match single.encode_char(c) {
@@ -404,7 +395,10 @@ mod tests {
         ] {
             let text = encoding.decode(&every_byte).expect("single-byte decodes");
             for split in [0, 1, 129, text.len()] {
-                let split = (0..=split).rev().find(|&at| text.is_char_boundary(at)).unwrap_or(0);
+                let split = (0..=split)
+                    .rev()
+                    .find(|&at| text.is_char_boundary(at))
+                    .unwrap_or(0);
                 assert_eq!(
                     encode(&text, encoding, split).expect("encodes"),
                     every_byte,
@@ -422,7 +416,9 @@ mod tests {
             );
         }
         assert_eq!(
-            TextEncoding::Windows1252.decode(b"\x80\x93ok\x94").as_deref(),
+            TextEncoding::Windows1252
+                .decode(b"\x80\x93ok\x94")
+                .as_deref(),
             Some("€“ok”"),
             "Windows-1252 punctuation"
         );
@@ -435,29 +431,37 @@ mod tests {
 
     #[test]
     fn unrepresentable_characters_are_counted_and_refused() {
-        let text = ["price: 5 €, arrows → ←", " and ✓"];
+        let text = enzui_core::chunked_text::TextStore::from_string(
+            "price: 5 €, arrows → ← and ✓".to_owned(),
+        )
+        .snapshot();
         assert_eq!(
-            TextEncoding::Windows1252.unrepresentable(text),
+            TextEncoding::Windows1252.unrepresentable_in(&text),
             Some(Unrepresentable {
                 count: 3,
                 example: '→'
             }),
             "the euro sign fits Windows-1252, arrows and check marks do not"
         );
+        let euro = enzui_core::chunked_text::TextStore::from_string("5 €".to_owned()).snapshot();
         assert_eq!(
             TextEncoding::Iso8859_1
-                .unrepresentable(["5 €"])
+                .unrepresentable_in(&euro)
                 .map(|found| found.count),
             Some(1),
             "no euro sign in ISO-8859-1"
         );
+        let currency = enzui_core::chunked_text::TextStore::from_string("¤".to_owned()).snapshot();
         assert_eq!(
-            TextEncoding::Iso8859_15.unrepresentable(["¤"]).map(|found| found.count),
+            TextEncoding::Iso8859_15
+                .unrepresentable_in(&currency)
+                .map(|found| found.count),
             Some(1),
             "ISO-8859-15 replaced the currency sign"
         );
+        let arrow = enzui_core::chunked_text::TextStore::from_string("→".to_owned()).snapshot();
         assert_eq!(
-            TextEncoding::Utf16Le.unrepresentable(["→"]),
+            TextEncoding::Utf16Le.unrepresentable_in(&arrow),
             None,
             "UTF-16 writes everything"
         );

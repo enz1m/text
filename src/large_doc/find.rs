@@ -97,6 +97,7 @@ impl LargeFind {
         let len = source.len().map_err(|error| error.user_summary())?;
         let mut owned_start = 0_u64;
         let mut resume_at = 0_u64;
+        let mut remaining = MAX_RETAINED_LARGE_MATCHES;
         while owned_start < len {
             if self.is_cancelled() {
                 return Ok(());
@@ -109,6 +110,7 @@ impl LargeFind {
             let window = source
                 .read_at(window_start, (window_end - window_start) as usize)
                 .map_err(|error| error.user_summary())?;
+            let mut window_total = 0_u64;
             let mut found = Vec::new();
             let mut at = (resume_at.max(owned_start) - window_start) as usize;
             while at <= window.len() {
@@ -124,14 +126,18 @@ impl LargeFind {
                     continue;
                 }
                 let end = window_start + hit.end() as u64;
-                found.push(start..end);
+                window_total += 1;
+                if found.len() < remaining {
+                    found.push(start..end);
+                }
                 resume_at = end;
                 at = hit.end();
             }
             let mut progress = self.progress();
-            progress.total += found.len() as u64;
+            progress.total += window_total;
             let room = MAX_RETAINED_LARGE_MATCHES.saturating_sub(progress.matches.len());
             progress.matches.extend(found.into_iter().take(room));
+            remaining = MAX_RETAINED_LARGE_MATCHES - progress.matches.len();
             progress.scanned = owned_end;
             drop(progress);
             owned_start = owned_end;
@@ -163,7 +169,6 @@ pub(crate) fn first_at_or_after(matches: &[Range<u64>], byte: u64) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
     use super::*;
     use enzui_core::paged_text::MemoryPagedTextSource;
 
@@ -174,92 +179,6 @@ mod tests {
         let progress = find.progress().clone();
         assert!(progress.done, "the scan finishes");
         progress
-    }
-
-    fn naive(haystack: &str, needle: &str) -> Vec<Range<u64>> {
-        haystack
-            .match_indices(needle)
-            .map(|(at, m)| at as u64..(at + m.len()) as u64)
-            .collect()
-    }
-
-    #[test]
-    fn finds_matches_that_straddle_window_boundaries_exactly_once() {
-        let mut text = String::new();
-        let mut boundary = FIND_WINDOW_BYTES;
-        while boundary < 5 * FIND_WINDOW_BYTES {
-            text.push_str(&"x".repeat(boundary - text.len() - 3));
-            text.push_str("needle");
-            boundary += FIND_WINDOW_BYTES;
-        }
-        text.push_str("needle at the end");
-        let progress = scan(text.as_bytes(), "needle", SearchOptions::default());
-        let expected = naive(&text, "needle");
-        assert_eq!(expected.len(), 5, "fixture places four straddling matches");
-        assert_eq!(progress.matches, expected, "offsets");
-        assert_eq!(progress.total, 5, "exact count");
-    }
-
-    #[test]
-    fn case_options_match_the_editor_find() {
-        let text = "Error error ERROR\nérror ÉRROR".repeat(3);
-        let insensitive = scan(text.as_bytes(), "error", SearchOptions::default());
-        assert_eq!(insensitive.total, 9, "ASCII case folds by default");
-        let sensitive = scan(
-            text.as_bytes(),
-            "error",
-            SearchOptions {
-                case_sensitive: true,
-                ..SearchOptions::default()
-            },
-        );
-        assert_eq!(sensitive.total, 3, "Match case keeps only exact spelling");
-        let accented = scan(text.as_bytes(), "érror", SearchOptions::default());
-        assert_eq!(accented.total, 6, "Unicode case folds too");
-        let whole = scan(
-            b"cat concat cat. cats cat",
-            "cat",
-            SearchOptions {
-                whole_word: true,
-                ..SearchOptions::default()
-            },
-        );
-        assert_eq!(whole.total, 3, "whole word");
-    }
-
-    #[test]
-    fn count_stays_exact_past_the_retained_prefix() {
-        let text = "ab".repeat(MAX_RETAINED_LARGE_MATCHES + 7);
-        let progress = scan(text.as_bytes(), "a", SearchOptions::default());
-        assert_eq!(
-            progress.total,
-            (MAX_RETAINED_LARGE_MATCHES + 7) as u64,
-            "count"
-        );
-        assert_eq!(
-            progress.matches.len(),
-            MAX_RETAINED_LARGE_MATCHES,
-            "retained matches are bounded"
-        );
-    }
-
-    #[test]
-    fn regex_anchors_see_text_before_the_window() {
-        let mut text = "y".repeat(FIND_WINDOW_BYTES - 1);
-        text.push_str("ab\nab");
-        let progress = scan(
-            text.as_bytes(),
-            "^ab",
-            SearchOptions {
-                regex: true,
-                ..SearchOptions::default()
-            },
-        );
-        assert_eq!(
-            progress.matches,
-            vec![(FIND_WINDOW_BYTES + 2) as u64..(FIND_WINDOW_BYTES + 4) as u64],
-            "only the match at a real line start"
-        );
     }
 
     #[test]

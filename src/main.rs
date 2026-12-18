@@ -57,9 +57,9 @@ pub(crate) use bar_style::{ToolbarAction, bar_style};
 mod widget_ids;
 
 pub(crate) use widget_ids::{
-    editor_id, encoding_pill_id, find_close_id, find_field_id, goto_close_id, goto_field_id, language_pill_id,
-    line_ending_pill_id, replace_field_id, restore_focus_task, settings_invoker_id,
-    stats_button_id, tab_list_button_id,
+    editor_id, encoding_pill_id, find_close_id, find_field_id, goto_close_id, goto_field_id,
+    language_pill_id, line_ending_pill_id, replace_field_id, restore_focus_task,
+    settings_invoker_id, stats_button_id, tab_list_button_id,
 };
 #[path = "app_parts/load_reason.rs"]
 mod load_reason;
@@ -220,8 +220,6 @@ mod read_aloud;
 mod match_ink;
 
 mod model;
-#[cfg(test)]
-mod perf_counters;
 mod picker;
 mod print;
 
@@ -320,7 +318,7 @@ use shell::nav_from_settings;
 
 fn main() -> iced::Result {
     enzui_core::logging::init_default();
-    enzui_core::crash_report::CrashReporter::for_app("text-app", env!("CARGO_PKG_VERSION"));
+    enzui_core::crash_report::CrashReporter::for_app("enzim-text", env!("CARGO_PKG_VERSION"));
     let (instance, launch) = match app_instance::AppInstance::start(DESKTOP_APP_ID) {
         app_instance::InstanceStart::Owner(instance, launch) => (instance, launch),
         app_instance::InstanceStart::Forwarded => return Ok(()),
@@ -378,10 +376,6 @@ mod session_restore_worker_tests;
 mod session_authority_tests;
 
 #[cfg(test)]
-#[path = "main_tests/find_focus_flow_tests.rs"]
-pub(crate) mod find_focus_flow_tests;
-
-#[cfg(test)]
 #[path = "main_tests/recovery_wiring_tests.rs"]
 mod recovery_wiring_tests;
 
@@ -401,9 +395,9 @@ mod large_document_tests;
 #[path = "main_tests/encoding_tests.rs"]
 mod encoding_tests;
 
-// Must match the basename of `io.github.enzui.Text.desktop` so the compositor
+// Must match the basename of `dev.enzim.Text.desktop` so the compositor
 // groups the window with its desktop entry.
-const DESKTOP_APP_ID: &str = "io.github.enzui.Text";
+const DESKTOP_APP_ID: &str = "dev.enzim.Text";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

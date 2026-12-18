@@ -14,3 +14,6 @@ text-read-aloud-install = Install a speech voice in Settings to use Read aloud.
 text-read-aloud-disabled = Speech synthesis is disabled in Settings.
 text-read-aloud-busy = Local AI is busy. Try again in a moment.
 text-read-aloud-failed = Read aloud could not complete the request.
+text-encoding-fallback-title = This file contains invalid UTF-8
+text-encoding-fallback-body = It was opened as { $encoding }. Saving keeps this encoding.
+text-encoding-reopen-as = Reopen as…

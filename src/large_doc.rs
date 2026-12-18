@@ -11,6 +11,7 @@ use enzui_core::chunked_text::TextStore;
 use enzui_core::editable_text_budget::{
     EditableTextBudget, EditableTextDecision, EditableTextRefusal, ResidentStop,
 };
+use enzui_core::editable_text_viewport::EditableTextViewportPolicy;
 use enzui_core::file_watch::FileIdentity;
 use enzui_core::paged_bytes::{
     PagedByteSource, PagedByteState, PagedByteViewport, PreviewKind, classify_source, classify_text,
@@ -59,11 +60,11 @@ pub(crate) const EDITABLE_RESIDENT_BUDGET_BYTES: u64 = 128 * 1024 * 1024;
 pub(crate) const RESIDENT_BYTES_PER_SOURCE_BYTE: u64 = 2;
 pub(crate) const RESIDENT_BYTES_PER_LOGICAL_LINE: u64 = 248;
 
-// The longest single line the editable path will accept.
+// The longest single line the file loader admits to the editable renderer.
 //
 // cosmic-text shapes one logical line as one paragraph regardless of the
 // viewport size, so a file with a longer line opens in the paged viewer.
-pub(crate) const MAX_EDITABLE_LINE_BYTES: usize = 1 << 20;
+pub(crate) const MAX_EDITABLE_LINE_BYTES: usize = 64 * 1024;
 
 // The complete eager-editor admission policy.
 //
@@ -82,7 +83,7 @@ pub(crate) fn editable_budget(source_threshold: u64) -> EditableTextBudget {
 
 pub(crate) const DEFAULT_VISIBLE_ROWS: usize = 20;
 
-// The paging policy text-app runs with (framework defaults: one 64 KiB chunk
+// The paging policy enzim-text runs with (framework defaults: one 64 KiB chunk
 // per request, 512 KiB retained, 4 KiB display rows).
 #[must_use]
 pub(crate) fn policy() -> PagedTextPolicy {
@@ -213,7 +214,7 @@ impl std::fmt::Debug for LoadedDocument {
 pub(crate) enum LoadedContents {
     Editable {
         contents: String,
-        detected_line_ending: crate::line_ending::LineEnding,
+        detected_line_ending: crate::line_ending::DetectedEnding,
     },
     // Complete text owned by the chunked store, with only a viewport window
     // materialized into the native editor. This is selected for every file
@@ -223,7 +224,8 @@ pub(crate) enum LoadedContents {
         // Fully prepared authoritative store, built on the loading worker so
         // the reducer only materializes a bounded visible window.
         document: TextStore,
-        detected_line_ending: crate::line_ending::LineEnding,
+        policy: EditableTextViewportPolicy,
+        detected_line_ending: crate::line_ending::DetectedEnding,
     },
     // A read-only random-access source plus the length `stat` reported.
     LargeReadOnly {
@@ -279,7 +281,7 @@ pub(crate) enum PagedReason {
     // Source metadata exceeded the absolute eager byte ceiling.
     SourceBytes,
     // One logical line exceeded cosmic-text's safe paragraph bound.
-    LineBytes { observed: u64 },
+    LineBytes,
 }
 
 impl std::fmt::Debug for LoadedContents {
@@ -314,7 +316,7 @@ pub(crate) fn load_document(
     path: &Path,
     threshold: u64,
 ) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
-    load_document_as(path, threshold, None)
+    load_document_as(path, threshold, None, false)
 }
 
 // [`load_document`] with an encoding the user chose; `None` detects UTF-8,
@@ -323,6 +325,7 @@ pub(crate) fn load_document_as(
     path: &Path,
     threshold: u64,
     chosen: Option<TextEncoding>,
+    edit_anyway: bool,
 ) -> Result<LoadedDocument, crate::document_failure::DocumentFailure> {
     let (class, initial_identity) = stat_and_classify(path, threshold)?;
     if let Some(encoding) = chosen.filter(|encoding| *encoding != TextEncoding::Utf8) {
@@ -394,12 +397,11 @@ pub(crate) fn load_document_as(
             "file changed while it was being opened; try again",
         ));
     }
-    // A resident refusal selects the bounded *editable* viewport, which
-    // still cannot shape a paragraph over `MAX_EDITABLE_LINE_BYTES`. Stopping
-    // at the first dense kilobyte would admit a file whose later 20 MiB line
-    // every frame would then refuse, so the scan continues — retaining nothing
-    // — until it can also answer the paragraph question.
-    let decision = editable_budget(threshold)
+    let mut budget = editable_budget(threshold);
+    if edit_anyway {
+        budget.max_line_bytes = threshold;
+    }
+    let decision = budget
         .assess_reader_stopping(
             class.byte_len(),
             BufReader::new(&mut file),
@@ -420,9 +422,7 @@ pub(crate) fn load_document_as(
     {
         let reason = match reason {
             EditableTextRefusal::SourceBytes => PagedReason::SourceBytes,
-            EditableTextRefusal::LineBytes => PagedReason::LineBytes {
-                observed: shape.longest_line_bytes,
-            },
+            EditableTextRefusal::LineBytes => PagedReason::LineBytes,
             EditableTextRefusal::ResidentBytes => unreachable!("handled by viewport editor"),
         };
         drop(file);
@@ -494,8 +494,13 @@ pub(crate) fn load_document_as(
     };
     let (detected_line_ending, contents) = crate::line_ending::load_normalized_owned(contents);
     let contents_shape = if viewport_editable {
+        let longest = shape.longest_line_bytes as usize;
+        let mut policy = EditableTextViewportPolicy::default();
+        policy.max_line_bytes = policy.max_line_bytes.max(longest);
+        policy.max_cached_bytes = policy.max_cached_bytes.max(longest);
         LoadedContents::EditableViewport {
             document: TextStore::from_string(contents),
+            policy,
             detected_line_ending,
         }
     } else {
@@ -513,11 +518,10 @@ pub(crate) fn load_document_as(
 }
 
 fn file_label(path: &Path) -> String {
-    crate::safe_text::bounded_inline(
-        &path
-            .file_name()
-            .map_or_else(|| path.display().to_string(), |name| name.to_string_lossy().into_owned()),
-    )
+    crate::safe_text::bounded_inline(&path.file_name().map_or_else(
+        || path.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    ))
 }
 
 // The whole file when it fits the editable bound and did not change while it
@@ -588,6 +592,7 @@ fn editable_from_decoded(
     let contents = if viewport_editable {
         LoadedContents::EditableViewport {
             document: TextStore::from_string(contents),
+            policy: EditableTextViewportPolicy::default(),
             detected_line_ending,
         }
     } else {
@@ -699,6 +704,8 @@ pub(crate) struct LargeDocument {
     aids: Option<TextAids>,
     // Rows the text view last realized, published during layout.
     text_rows: std::cell::Cell<Option<usize>>,
+    pub(crate) selected_all: bool,
+    pub(crate) copy_pending: bool,
 }
 
 // A text source that numbers every page the background index has reached.
@@ -838,6 +845,8 @@ impl LargeDocument {
                 reason,
                 aids,
                 text_rows: std::cell::Cell::new(None),
+                selected_all: false,
+                copy_pending: false,
             },
             operation,
         ))
@@ -889,7 +898,7 @@ impl LargeDocument {
     #[must_use]
     pub(crate) fn published_visible_rows(&self) -> usize {
         self.resolved_visible_rows()
-            .unwrap_or(self.viewport().visible_rows)
+            .unwrap_or_else(|| self.viewport().visible_rows)
     }
 
     // The row count the last layout realized, if any has run.
@@ -910,11 +919,9 @@ impl LargeDocument {
         self.reason
     }
 
-    // Whether "Edit anyway" can load this document into the editor: only the
-    // byte ceiling refused it, and its size stays within the forced bound.
     #[must_use]
     pub(crate) fn can_edit_anyway(&self) -> bool {
-        self.reason == PagedReason::SourceBytes && self.byte_len <= EDIT_ANYWAY_MAX_BYTES
+        !self.is_binary_preview() && self.byte_len <= EDIT_ANYWAY_MAX_BYTES
     }
 
     // Apply a page result. Returns `false` when the framework rejected it as
@@ -937,7 +944,7 @@ impl LargeDocument {
         // The full payload is logged once per latch, escaped by `{:?}` into
         // `\u{..}` form so a hostile payload cannot forge a log record.
         if !was_latched && let Some(diagnostic) = self.load_error_diagnostic() {
-            eprintln!("[text-app] paged document read failed: {diagnostic:?}");
+            eprintln!("[enzim-text] paged document read failed: {diagnostic:?}");
         }
         self.resolve()
     }
@@ -1020,7 +1027,16 @@ impl LargeDocument {
         self.state().failure().map(open_failure_diagnostic)
     }
 
+    pub(crate) fn selected_source(&self) -> Option<Arc<dyn PagedTextSource>> {
+        if !self.selected_all || self.state().failure().is_some() {
+            return None;
+        }
+        Some(Arc::clone(&self.aids.as_ref()?.source))
+    }
+
     pub(crate) fn close(&mut self) {
+        self.selected_all = false;
+        self.copy_pending = false;
         self.stop_background();
         match &mut self.paging {
             DocumentPaging::Text { state, .. } => state.close(),
@@ -1055,10 +1071,9 @@ impl LargeDocument {
         self.aids.as_ref().is_some_and(|aids| {
             matches!(aids.index.status(), IndexStatus::Indexing { .. })
                 || aids.pending_goto.is_some()
-                || aids
-                    .find
-                    .as_ref()
-                    .is_some_and(|session| !session.find.progress().done || session.awaiting.is_some())
+                || aids.find.as_ref().is_some_and(|session| {
+                    !session.find.progress().done || session.awaiting.is_some()
+                })
         })
     }
 
@@ -1085,7 +1100,7 @@ impl LargeDocument {
             .materialize_rows(self.state(), 1)
             .visible_rows()
             .first()
-            .map_or(self.viewport().anchor_byte, |row| row.byte_range.start)
+            .map_or_else(|| self.viewport().anchor_byte, |row| row.byte_range.start)
     }
 
     fn visible_bytes(&self) -> Option<std::ops::Range<u64>> {
@@ -1229,9 +1244,7 @@ impl LargeDocument {
         // A page can extend a few bytes past its nominal end to finish a scalar.
         let window = page_start.saturating_sub(8)..page_start.saturating_add(chunk + 8);
         let progress = session.find.progress();
-        let first = progress
-            .matches
-            .partition_point(|m| m.end <= window.start);
+        let first = progress.matches.partition_point(|m| m.end <= window.start);
         progress.matches[first..]
             .iter()
             .enumerate()
@@ -1319,7 +1332,9 @@ impl DocumentBuffer {
     pub(crate) fn supports(&self, capability: Capability) -> bool {
         match self {
             Self::Editable => true,
-            Self::LargeReadOnly(doc) => large_read_only_supports(capability, doc.is_binary_preview()),
+            Self::LargeReadOnly(doc) => {
+                large_read_only_supports(capability, doc.is_binary_preview())
+            }
         }
     }
 

@@ -40,7 +40,12 @@ pub(crate) enum WriteError {
 
 #[cfg(test)]
 pub(crate) fn write_document(path: &Path, bytes: &[u8]) -> Result<WriteMode, WriteError> {
-    write_document_with(path, &DocumentBytes::Exact(bytes), Replaces::Chosen)
+    write_document_encoded(
+        path,
+        &DocumentBytes::Exact(bytes),
+        Replaces::Chosen,
+        crate::encoding::TextEncoding::Utf8,
+    )
 }
 
 // The bytes a save publishes without materialising a second document copy.
@@ -97,31 +102,15 @@ fn write_cr(
     result
 }
 
-// Atomically save a snapshot, converting line endings while streaming.
+// Atomically save a snapshot, converting line endings while streaming and
+// re-encoding the UTF-8 stream as `encoding`.
 //
 // # Errors
 // Returns `ExternalRevision` when the destination is not the revision
 // `replaces` names, before or after streaming; otherwise a classified error
 // when destination admission, writing, or durable publication fails.
-// Pre-publication failures leave the destination unchanged.
-pub(crate) fn write_document_with(
-    path: &Path,
-    document: &DocumentBytes<'_>,
-    replaces: Replaces,
-) -> Result<WriteMode, WriteError> {
-    write_document_encoded(
-        path,
-        document,
-        replaces,
-        crate::encoding::TextEncoding::Utf8,
-    )
-}
-
-// [`write_document_with`], re-encoding the UTF-8 stream as `encoding`.
-//
-// # Errors
-// As [`write_document_with`]; a character `encoding` cannot represent fails
-// before publication.
+// Pre-publication failures leave the destination unchanged. A character the
+// encoding cannot represent fails before publication.
 pub(crate) fn write_document_encoded(
     path: &Path,
     document: &DocumentBytes<'_>,
@@ -400,10 +389,11 @@ mod tests {
             fault::arm_after_stream(move |path| {
                 std::fs::rename(&replacement, path).expect("replace");
             });
-            let refused = write_document_with(
+            let refused = write_document_encoded(
                 &path,
                 &DocumentBytes::Exact(b"draft"),
                 Replaces::Revision(loaded),
+                crate::encoding::TextEncoding::Utf8,
             );
             assert!(
                 matches!(refused, Err(WriteError::ExternalRevision(Some(found))) if found == revision(&path))
@@ -421,10 +411,11 @@ mod tests {
                     .expect("open");
                 io::Write::write_all(&mut file, b" and appended").expect("append");
             });
-            let refused = write_document_with(
+            let refused = write_document_encoded(
                 &path,
                 &DocumentBytes::Exact(b"draft"),
                 Replaces::Revision(loaded),
+                crate::encoding::TextEncoding::Utf8,
             );
             assert!(matches!(
                 refused,
@@ -436,10 +427,11 @@ mod tests {
             );
 
             let loaded = revision(&path);
-            write_document_with(
+            write_document_encoded(
                 &path,
                 &DocumentBytes::Exact(b"draft"),
                 Replaces::Revision(loaded),
+                crate::encoding::TextEncoding::Utf8,
             )
             .expect("the loaded revision is replaced");
             assert_eq!(std::fs::read_to_string(&path).expect("read"), "draft");
@@ -454,8 +446,12 @@ mod tests {
             fault::arm_after_stream(|path| {
                 std::fs::write(path, "created elsewhere").expect("create");
             });
-            let refused =
-                write_document_with(&path, &DocumentBytes::Exact(b"draft"), Replaces::Absent);
+            let refused = write_document_encoded(
+                &path,
+                &DocumentBytes::Exact(b"draft"),
+                Replaces::Absent,
+                crate::encoding::TextEncoding::Utf8,
+            );
             assert!(matches!(
                 refused,
                 Err(WriteError::ExternalRevision(Some(_)))
@@ -466,8 +462,13 @@ mod tests {
             );
 
             std::fs::remove_file(&path).expect("remove");
-            write_document_with(&path, &DocumentBytes::Exact(b"draft"), Replaces::Absent)
-                .expect("an absent file is created");
+            write_document_encoded(
+                &path,
+                &DocumentBytes::Exact(b"draft"),
+                Replaces::Absent,
+                crate::encoding::TextEncoding::Utf8,
+            )
+            .expect("an absent file is created");
             assert_eq!(std::fs::read_to_string(&path).expect("read"), "draft");
         });
     }

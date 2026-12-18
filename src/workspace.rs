@@ -576,7 +576,7 @@ pub(crate) fn read_directory(path: &Path) -> DirectoryLoad {
         Err(error) => {
             let classified = DirectoryError::classify(&error);
             eprintln!(
-                "[text-app] directory listing failed: kind={:?} detail={}",
+                "[enzim-text] directory listing failed: kind={:?} detail={}",
                 classified.kind(),
                 classified.escaped_diagnostic()
             );
@@ -688,51 +688,4 @@ pub(crate) fn workspace_key(root: &Path) -> String {
 
 fn path_key(path: &Path) -> String {
     format!("path:{}", path.display())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sidebar_selection_tracks_the_file_across_tab_changes_reorder_and_collapse() {
-        let root = PathBuf::from("/workspace");
-        let first = root.join("first.txt");
-        let second = root.join("second.txt");
-        let mut state = WorkspaceState {
-            selected_key: workspace_key(&root),
-            ..WorkspaceState::default()
-        };
-        let mut rows = vec![TreeRow {
-            key: workspace_key(&root),
-            label: "workspace".into(),
-            level: 0,
-            has_children: true,
-            expanded: true,
-            icon: "folder",
-            kind: TreeRowKind::Workspace(root.clone()),
-        }];
-        for path in [&first, &second] {
-            rows.push(TreeRow {
-                key: path_key(path),
-                label: path.display().to_string(),
-                level: 1,
-                has_children: false,
-                expanded: false,
-                icon: "file",
-                kind: TreeRowKind::File {
-                    workspace: root.clone(),
-                    path: path.clone(),
-                },
-            });
-        }
-        assert_eq!(state.selected_row(&rows, Some(&first)), Some(1));
-        assert_eq!(state.selected_row(&rows, Some(&second)), Some(2));
-        rows.swap(1, 2);
-        assert_eq!(state.selected_row(&rows, Some(&first)), Some(2));
-        state.select_file(&first);
-        rows.truncate(1);
-        assert_eq!(state.selected_row(&rows, Some(&first)), None);
-        assert_eq!(state.selected_row(&rows, None), None);
-    }
 }

@@ -1,6 +1,6 @@
 //! Bounded snapshot printing through the desktop Print portal.
 //!
-//! Prepared PostScript travels in a sealed memfd; superseded generations are
+//! Prepared PDF travels in a sealed memfd; superseded generations are
 //! discarded before submission.
 
 use std::os::fd::OwnedFd;
@@ -9,215 +9,9 @@ use enzui_core::portal::CancelReason;
 use enzui_core::portal::PortalOutcome;
 use enzui_core::portal::print::{PrintFormat, PrintReceipt, PrintRequest};
 
-const PAGE_WIDTH_PT: f32 = 612.0;
-const PAGE_HEIGHT_PT: f32 = 792.0;
-const MARGIN_PT: f32 = 54.0;
-// Courier at 10 pt with 12 pt leading — a monospace face so the column math
-// that drives wrapping is exact and needs no font-metric queries.
-const FONT_SIZE_PT: f32 = 10.0;
-const LINE_LEADING_PT: f32 = 12.0;
-// Courier's advance width is exactly 0.6 em.
-const CHAR_ADVANCE_PT: f32 = FONT_SIZE_PT * 0.6;
-
-pub(crate) const TAB_WIDTH: usize = 4;
-
-// Upper bound on emitted pages. A document longer than this is printed
-// truncated (with the truncation disclosed), never unbounded.
-pub(crate) const MAX_PAGES: usize = 1000;
-
-// Upper bound on emitted PostScript bytes. Reaching it stops the render at the
-// last whole page, so a hostile or huge buffer cannot exhaust memory.
-pub(crate) const MAX_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
-
-fn columns_per_line() -> usize {
-    let usable = PAGE_WIDTH_PT - 2.0 * MARGIN_PT;
-    ((usable / CHAR_ADVANCE_PT).floor() as usize).max(1)
-}
-
-fn rows_per_page() -> usize {
-    let usable = PAGE_HEIGHT_PT - 2.0 * MARGIN_PT;
-    ((usable / LINE_LEADING_PT).floor() as usize).max(1)
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct RenderedPostScript {
-    // The PostScript program bytes: pure 7-bit ASCII (high bytes are octal
-    // escaped), so the file is portable and valid.
-    pub bytes: Vec<u8>,
-    pub pages: usize,
-    // Whether a page or byte bound truncated the document.
-    pub truncated: bool,
-}
-
-// PostScript's base fonts are single-byte encoded. The policy is explicit and
-// lossless within Latin-1: a scalar in `U+0000..=U+00FF` is emitted as that
-// byte (rendered through `ISOLatin1Encoding`); every scalar above `U+00FF` is
-// replaced with `?` (`0x3F`). Control characters are handled by the caller
-// (tab expansion, line breaks) before this point; any that reach here are
-// emitted as their byte and octal-escaped, which a PostScript interpreter
-// ignores as a non-printing glyph.
-fn latin1_byte(c: char) -> u8 {
-    let cp = c as u32;
-    if cp <= 0x00FF { cp as u8 } else { b'?' }
-}
-
-// `(`, `)` and `\` take backslash escapes; printable ASCII is literal; every
-// other byte (control or high Latin-1) is emitted as a three-digit octal
-// escape, keeping the whole program 7-bit ASCII.
-fn escape_ps_byte(byte: u8, out: &mut Vec<u8>) {
-    match byte {
-        b'(' => out.extend_from_slice(b"\\("),
-        b')' => out.extend_from_slice(b"\\)"),
-        b'\\' => out.extend_from_slice(b"\\\\"),
-        0x20..=0x7E => out.push(byte),
-        other => {
-            out.push(b'\\');
-            out.push(b'0' + ((other >> 6) & 0x07));
-            out.push(b'0' + ((other >> 3) & 0x07));
-            out.push(b'0' + (other & 0x07));
-        }
-    }
-}
-
-fn push_escaped_run(text: &str, out: &mut Vec<u8>) {
-    for c in text.chars() {
-        escape_ps_byte(latin1_byte(c), out);
-    }
-}
-
-fn expand_tabs(line: &str) -> String {
-    let mut out = String::with_capacity(line.len());
-    let mut col = 0usize;
-    for c in line.chars() {
-        if c == '\t' {
-            let advance = TAB_WIDTH - (col % TAB_WIDTH);
-            for _ in 0..advance {
-                out.push(' ');
-            }
-            col += advance;
-        } else {
-            out.push(c);
-            col += 1;
-        }
-    }
-    out
-}
-
-// A line no wider than `cols` yields exactly itself; an empty line yields one
-// empty visual row so blank lines in the source print as blank lines.
-fn wrap_line(line: &str, cols: usize) -> Vec<String> {
-    let expanded = expand_tabs(line);
-    let chars: Vec<char> = expanded.chars().collect();
-    if chars.is_empty() {
-        return vec![String::new()];
-    }
-    let mut rows = Vec::new();
-    let mut start = 0;
-    while start < chars.len() {
-        let end = (start + cols).min(chars.len());
-        rows.push(chars[start..end].iter().collect());
-        start = end;
-    }
-    rows
-}
-
-fn logical_lines(text: &str) -> Vec<String> {
-    let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
-    normalized.split('\n').map(str::to_owned).collect()
-}
-
-fn visual_rows(text: &str, cols: usize) -> Vec<String> {
-    logical_lines(text)
-        .into_iter()
-        .flat_map(|line| wrap_line(&line, cols))
-        .collect()
-}
-
-fn push_str(out: &mut Vec<u8>, s: &str) {
-    out.extend_from_slice(s.as_bytes());
-}
-
-// Render `text` to a bounded, valid PostScript program titled `title`.
-//
-// The document is monospaced Courier on US Letter with 0.75-inch margins.
-// Rendering stops at [`MAX_PAGES`] or [`MAX_OUTPUT_BYTES`], whichever comes
-// first; an empty document still emits exactly one blank page.
-#[must_use]
-pub(crate) fn render_postscript(text: &str, title: &str) -> RenderedPostScript {
-    let cols = columns_per_line();
-    let rows = rows_per_page();
-    let all_rows = visual_rows(text, cols);
-
-    // At least one page even for the empty document.
-    let total_pages_needed = all_rows.len().div_ceil(rows).max(1);
-    let page_cap = total_pages_needed.min(MAX_PAGES);
-
-    let mut body = Vec::new();
-    let mut emitted_pages = 0usize;
-    let mut truncated = total_pages_needed > page_cap;
-
-    'pages: for page_index in 0..page_cap {
-        // Refuse to exceed the byte ceiling: stop at the last whole page.
-        if body.len() >= MAX_OUTPUT_BYTES {
-            truncated = true;
-            break;
-        }
-        let page_number = page_index + 1;
-        push_str(&mut body, &format!("%%Page: {page_number} {page_number}\n"));
-        // `BodyFont` is the ISO-Latin-1 Courier defined once in the prologue.
-        push_str(&mut body, "BodyFont setfont\n");
-
-        let top = PAGE_HEIGHT_PT - MARGIN_PT - FONT_SIZE_PT;
-        let start_row = page_index * rows;
-        let end_row = (start_row + rows).min(all_rows.len());
-        for (row_offset, row) in all_rows[start_row..end_row].iter().enumerate() {
-            let baseline = top - (row_offset as f32) * LINE_LEADING_PT;
-            push_str(&mut body, &format!("{MARGIN_PT:.1} {baseline:.1} moveto ("));
-            push_escaped_run(row, &mut body);
-            push_str(&mut body, ") show\n");
-        }
-        push_str(&mut body, "showpage\n");
-        emitted_pages += 1;
-
-        if body.len() >= MAX_OUTPUT_BYTES && page_index + 1 < page_cap {
-            truncated = true;
-            break 'pages;
-        }
-    }
-
-    let mut out = Vec::with_capacity(body.len() + 512);
-    push_str(&mut out, "%!PS-Adobe-3.0\n");
-    push_str(&mut out, "%%Creator: enzUI text-app\n");
-    push_str(&mut out, "%%Title: (");
-    push_escaped_run(title, &mut out);
-    push_str(&mut out, ")\n");
-    push_str(
-        &mut out,
-        &format!("%%BoundingBox: 0 0 {PAGE_WIDTH_PT:.0} {PAGE_HEIGHT_PT:.0}\n"),
-    );
-    push_str(&mut out, &format!("%%Pages: {emitted_pages}\n"));
-    push_str(&mut out, "%%EndComments\n");
-    // Courier's Latin-1 encoding preserves the escaped high-byte glyphs.
-    push_str(&mut out, "%%BeginProlog\n");
-    push_str(
-        &mut out,
-        &format!(
-            "/BodyFont\n  /Courier findfont\n  dup length dict begin\n    \
-             {{ 1 index /FID ne {{ def }} {{ pop pop }} ifelse }} forall\n    \
-             /Encoding ISOLatin1Encoding def\n    currentdict\n  end\n  \
-             /Courier-Latin1 exch definefont\n  {FONT_SIZE_PT:.1} scalefont\ndef\n"
-        ),
-    );
-    push_str(&mut out, "%%EndProlog\n");
-    out.extend_from_slice(&body);
-    push_str(&mut out, "%%Trailer\n%%EOF\n");
-
-    RenderedPostScript {
-        bytes: out,
-        pages: emitted_pages.max(1),
-        truncated,
-    }
-}
+// Bound shaping memory even for very long lines and dense newline runs.
+const MAX_CHARACTERS: usize = 256 * 1024;
+const MAX_LINES: usize = 10_000;
 
 // The sealed, rewound memfd stays anonymous and owned until the portal consumes it.
 pub(crate) fn sealed_document(bytes: &[u8]) -> std::io::Result<OwnedFd> {
@@ -345,13 +139,12 @@ impl PrintSpool for DbusPrintSpool {
 pub(crate) enum PrintStatus {
     // The spool accepted the whole document for the printer.
     Submitted,
-    // The spool accepted the job, but only `pages` (the `MAX_PAGES` cap) were
-    // sent because the document exceeded the page or byte bound.
+    // The spool accepted the job, but only `pages` were
+    // sent because the document exceeded the rendering bound.
     SubmittedTruncated { pages: usize },
     // The user cancelled the print dialog (or the app/parent cancelled it).
     Cancelled,
     Unavailable,
-    UnsupportedCharacters,
     Failed,
 }
 
@@ -397,9 +190,6 @@ impl PrintStatus {
             PrintStatus::Unavailable => enzui_core::localization::text(
                 "text-printing-is-unavailable-no-print-service-answered-004122",
             ),
-            PrintStatus::UnsupportedCharacters => {
-                enzui_core::localization::text("text-20f01746dc32")
-            }
             PrintStatus::Failed => enzui_core::localization::text(
                 "text-printing-failed-nothing-was-sent-to-the-18a5b6",
             ),
@@ -437,12 +227,11 @@ impl PreparedHandoff {
 // A typed reason the off-thread render could not produce a document.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PrintRenderError {
-    UnsupportedCharacters,
     // The owned descriptor could not be created or sealed.
     Descriptor(String),
 }
 
-// Render `text` to bounded PostScript and place it in an owned sealed
+// Render `text` to bounded PDF and place it in an owned sealed
 // descriptor. Runs off the reducer; the empty document renders one blank page.
 //
 // # Errors
@@ -452,16 +241,34 @@ pub(crate) fn prepare_document(
     text: &str,
     title: &str,
 ) -> Result<PreparedHandoff, PrintRenderError> {
-    if text.chars().any(|character| u32::from(character) > 255) {
-        return Err(PrintRenderError::UnsupportedCharacters);
-    }
-    let rendered = render_postscript(text, title);
-    let document = sealed_document(&rendered.bytes)
+    use enzui_widgets::print_pdf::{PageSetup, PdfDocument, TextStyle};
+    let mut lines = 0;
+    let end = text
+        .char_indices()
+        .take(MAX_CHARACTERS + 1)
+        .enumerate()
+        .find_map(|(count, (offset, ch))| {
+            lines += usize::from(ch == '\n');
+            (count == MAX_CHARACTERS || lines == MAX_LINES).then_some(offset)
+        })
+        .unwrap_or(text.len());
+    let mut pdf = PdfDocument::new(PageSetup::A4);
+    pdf.title(title).text(
+        text.get(..end).expect("character boundary selected above"),
+        TextStyle {
+            font: iced::Font::MONOSPACE,
+            ..TextStyle::BODY
+        },
+    );
+    let (bytes, pages) = pdf
+        .render_with_page_count()
         .map_err(|e| PrintRenderError::Descriptor(e.to_string()))?;
+    let document =
+        sealed_document(&bytes).map_err(|e| PrintRenderError::Descriptor(e.to_string()))?;
     Ok(PreparedHandoff::new(PreparedDocument {
         document,
-        pages: rendered.pages,
-        truncated: rendered.truncated,
+        pages,
+        truncated: end < text.len(),
         title: title.to_owned(),
     }))
 }
@@ -671,15 +478,9 @@ impl PrintState {
         self.parent = None;
     }
 
-    pub(crate) fn render_failed(&mut self, generation: u64, error: Option<&PrintRenderError>) {
+    pub(crate) fn render_failed(&mut self, generation: u64, _error: Option<&PrintRenderError>) {
         if self.current_generation() == Some(generation) && !self.has_admitted_inflight() {
-            self.status = Some(
-                if matches!(error, Some(PrintRenderError::UnsupportedCharacters)) {
-                    PrintStatus::UnsupportedCharacters
-                } else {
-                    PrintStatus::Failed
-                },
-            );
+            self.status = Some(PrintStatus::Failed);
             self.job = None;
         }
     }
@@ -695,7 +496,7 @@ fn build_request(
     title: &str,
     parent: enzui_core::portal::parent::ParentHandle,
 ) -> PrintRequest {
-    PrintRequest::with_dialog(document, PrintFormat::PostScript)
+    PrintRequest::with_dialog(document, PrintFormat::Pdf)
         .title(title.to_owned())
         .parent(parent)
 }

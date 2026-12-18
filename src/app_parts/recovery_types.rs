@@ -33,35 +33,40 @@ pub(crate) struct RecoveryBootReport {
 }
 
 // Holds only an `Arc`-cloned [`enzui_core::chunked_text::TextSnapshot`]
-// and O(1) metadata; [`RecoveryLease::into_record`] materialises the bounded
-// content off the reducer thread.
+// and O(1) metadata; [`RecoveryLease::into_lease_snapshot`] streams large
+// buffers off the reducer thread without materialising an extra copy.
 #[derive(Clone)]
 pub(crate) struct RecoveryLease {
     pub(crate) id: String,
+    pub(crate) version: u64,
     pub(crate) path: Option<std::path::PathBuf>,
     pub(crate) fingerprint: Option<recovery::DiskFingerprint>,
     pub(crate) caret: recovery::CaretMeta,
     pub(crate) line_ending: &'static str,
     pub(crate) language_override: Option<String>,
     pub(crate) snapshot: enzui_core::chunked_text::TextSnapshot,
+    pub(crate) edit_seq: u64,
+    pub(crate) is_active: bool,
 }
 
 impl RecoveryLease {
-    pub(crate) fn into_record(self) -> recovery::RecoveryRecord {
-        let byte_len = self.snapshot.len() as u64;
-        let content = if self.snapshot.len() <= recovery::MAX_RECOVERY_CONTENT_BYTES {
-            self.snapshot.to_string()
-        } else {
-            String::new()
-        };
-        recovery::RecoveryRecord::from_content(self.id, content, byte_len)
-            .with_path(self.path, self.fingerprint)
-            .with_caret(self.caret)
-            .with_metadata("UTF-8", self.line_ending, self.language_override)
+    pub(crate) fn into_lease_snapshot(self) -> recovery::LeaseSnapshot {
+        recovery::LeaseSnapshot {
+            id: self.id,
+            version: self.version,
+            path: self.path,
+            fingerprint: self.fingerprint,
+            caret: self.caret,
+            line_ending: self.line_ending,
+            language_override: self.language_override,
+            snapshot: self.snapshot,
+            edit_seq: self.edit_seq,
+            is_active: self.is_active,
+        }
     }
 }
 
-pub(crate) fn recovery_lease_for(tab: &Tab) -> RecoveryLease {
+pub(crate) fn recovery_lease_for(tab: &Tab, is_active: bool) -> RecoveryLease {
     let cursor = tab.content.cursor();
     let caret = recovery::CaretMeta {
         cursor_line: cursor.position.line,
@@ -84,12 +89,15 @@ pub(crate) fn recovery_lease_for(tab: &Tab) -> RecoveryLease {
         .map(recovery::DiskFingerprint::from_identity);
     RecoveryLease {
         id: tab.id.clone(),
+        version: tab.snapshot_version(),
         path: tab.file_path.clone(),
         fingerprint,
         caret,
         line_ending,
         language_override: tab.language_override.clone(),
         snapshot: tab.snapshot_handle(),
+        edit_seq: tab.last_edit_seq,
+        is_active,
     }
 }
 

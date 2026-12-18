@@ -20,8 +20,6 @@ impl Tab {
     // Frame, search and save paths use [`Tab::document`] or
     // [`Tab::snapshot_handle`]; this serves whole-buffer replaces and tests.
     pub(crate) fn snapshot(&self) -> String {
-        #[cfg(test)]
-        crate::perf_counters::bump_snapshot_materialization();
         self.document.current().to_string()
     }
 
@@ -149,7 +147,5 @@ impl Tab {
         }
         let flattened = self.content.text();
         self.set_snapshot(flattened);
-        #[cfg(test)]
-        crate::perf_counters::bump_snapshot_flatten();
     }
 }

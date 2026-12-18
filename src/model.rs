@@ -456,6 +456,9 @@ pub(crate) struct Tab {
     // The buffer version, bumped on every document change; derived scans are
     // cached against it in `Cell`s because the view path only has `&Tab`.
     snapshot_version: u64,
+    // Monotonic edit sequence shared across tabs so crash recovery prioritizes
+    // the most recently edited buffers on same-millisecond ties.
+    pub(crate) last_edit_seq: u64,
     stats_pending: bool,
     stats_in_flight: bool,
     // A background save of this tab is in flight; the buffer stays editable.
@@ -545,6 +548,12 @@ pub(crate) struct PreparedReplace {
 
 impl PreparedReplace {}
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EncodingMenu {
+    StatusBar,
+    Warning(crate::large_doc::LoadToken),
+}
+
 pub(crate) struct Model {
     pub tabs: Vec<Tab>,
     pub active_tab_id: String,
@@ -559,7 +568,7 @@ pub(crate) struct Model {
     pub settings_open: bool,
     pub shortcuts_open: bool,
     pub language_menu_open: bool,
-    pub encoding_menu_open: bool,
+    pub encoding_menu: Option<EncodingMenu>,
     // Mobile titlebar overflow "…" menu open.
     pub overflow_menu_open: bool,
     // The titlebar tab list (open-document switcher on the strip's overflow
@@ -597,7 +606,7 @@ impl Default for Model {
             settings_open: false,
             shortcuts_open: false,
             language_menu_open: false,
-            encoding_menu_open: false,
+            encoding_menu: None,
             overflow_menu_open: false,
             tab_list_open: false,
             pending_close: None,

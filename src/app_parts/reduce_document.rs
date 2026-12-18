@@ -108,9 +108,9 @@ impl TextApp {
         Task::perform(task, move |settlement| Message::LargeGotoResolved {
             tab_id: tab_id.clone(),
             token,
-            result: settlement.into_result().unwrap_or_else(|_| {
-                Err(enzui_core::localization::text("text-large-goto-failed"))
-            }),
+            result: settlement
+                .into_result()
+                .unwrap_or_else(|_| Err(enzui_core::localization::text("text-large-goto-failed"))),
         })
     }
 
@@ -150,12 +150,12 @@ impl TextApp {
             return Task::none();
         };
         match result {
-            Ok(Some(byte)) => match doc.navigate(
-                enzui_core::paged_text::PagedTextNavigation::SeekByte(byte),
-            ) {
-                Some(operation) => self.paged_page_task(tab_id, token, operation),
-                None => Task::none(),
-            },
+            Ok(Some(byte)) => {
+                match doc.navigate(enzui_core::paged_text::PagedTextNavigation::SeekByte(byte)) {
+                    Some(operation) => self.paged_page_task(tab_id, token, operation),
+                    None => Task::none(),
+                }
+            }
             Ok(None) => Task::none(),
             Err(message) => {
                 self.picker.failure = Some(message);
@@ -214,7 +214,7 @@ impl TextApp {
         &mut self,
         encoding: crate::encoding::TextEncoding,
     ) -> Task<Message> {
-        self.model.encoding_menu_open = false;
+        self.model.encoding_menu = None;
         let id = self.model.active_tab_id.clone();
         let Some(tab) = self.model.tabs.iter_mut().find(|tab| tab.id == id) else {
             return Task::none();
@@ -237,7 +237,7 @@ impl TextApp {
         &mut self,
         encoding: crate::encoding::TextEncoding,
     ) -> Task<Message> {
-        self.model.encoding_menu_open = false;
+        self.model.encoding_menu = None;
         if !self.refuse_capability(large_doc::Capability::Save) {
             self.model.active_tab_mut().set_save_encoding(encoding);
         }

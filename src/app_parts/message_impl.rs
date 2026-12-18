@@ -15,6 +15,7 @@ impl Message {
                 | Self::WorkspaceReadSettled { .. }
                 | Self::DocumentLoaded { .. }
                 | Self::PagedPageLoaded { .. }
+                | Self::PagedCopyCompleted { .. }
                 | Self::LargeGotoResolved { .. }
                 | Self::SettingsSaved { .. }
                 | Self::RecoveryWritten { .. }
@@ -73,6 +74,9 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::EditorAction(..) => "EditorAction",
             Self::VirtualCopy => "VirtualCopy",
             Self::VirtualCut => "VirtualCut",
+            Self::PagedSelectAll(..) => "PagedSelectAll",
+            Self::PagedCopy => "PagedCopy",
+            Self::PagedCopyCompleted { .. } => "PagedCopyCompleted",
             Self::EditorDragUpdated { .. } => "EditorDragUpdated",
             Self::SyncGutterScroll => "SyncGutterScroll",
             Self::BlockingWorkFailed(..) => "BlockingWorkFailed",
@@ -105,6 +109,8 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::SessionRestoreRetire => "SessionRestoreRetire",
             Self::DismissSessionNotice => "DismissSessionNotice",
             Self::DismissAuthorityNotice => "DismissAuthorityNotice",
+            Self::DismissRecoveryLimitNotice => "DismissRecoveryLimitNotice",
+            Self::DismissRecoveryCapNotice => "DismissRecoveryCapNotice",
             Self::DismissLargeLoadNotice => "DismissLargeLoadNotice",
             Self::SessionRestoreOpenLocation => "SessionRestoreOpenLocation",
             Self::AddWorkspace => "AddWorkspace",
@@ -124,9 +130,11 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::LargeGotoResolved { .. } => "LargeGotoResolved",
             Self::LargeEditAnyway => "LargeEditAnyway",
             Self::ToggleEncodingMenu => "ToggleEncodingMenu",
+            Self::OpenEncodingMenu => "OpenEncodingMenu",
             Self::ReopenWithEncoding(..) => "ReopenWithEncoding",
             Self::SaveWithEncoding(..) => "SaveWithEncoding",
             Self::DismissReadOnlyNotice => "DismissReadOnlyNotice",
+            Self::DismissEncodingNotice => "DismissEncodingNotice",
             Self::SettingsSaved { .. } => "SettingsSaved",
             Self::ToggleCounts => "ToggleCounts",
             Self::ToggleLineNumbers => "ToggleLineNumbers",

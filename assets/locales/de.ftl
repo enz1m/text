@@ -409,19 +409,24 @@ text-large-match-count = { $count } { $count ->
     [one] Treffer
    *[other] Treffer
     }
-text-large-goto-failed = „Gehe zu Zeile“ konnte die Datei nicht lesen. Versuche es erneut.
+text-large-goto-failed = „Gehe zu Zeile“ konnte die Datei nicht lesen. Versuchen Sie es erneut.
 text-large-read-only-title = Schreibgeschützt geöffnet, damit Text reaktionsschnell bleibt
 text-large-read-only-size-body = Diese Datei ist { $size } groß und überschreitet die Bearbeitungsgrenze von { $limit }. Text liest sie daher seitenweise von der Festplatte. Suchen, „Gehe zu Zeile“ und Scrollen umfassen die ganze Datei.
-text-large-read-only-line-body = Eine Zeile ist { $size } lang und überschreitet die Grenze von { $limit } für bearbeitbare Zeilen. Text zeigt diese Datei daher schreibgeschützt an. Suchen, „Gehe zu Zeile“ und Scrollen umfassen die ganze Datei.
+text-large-read-only-line-body = Diese Datei enthält eine Zeile, die zu lang zum flüssigen Bearbeiten ist. Suchen, „Gehe zu Zeile“ und Scrollen umfassen die ganze Datei.
+text-large-copy-failed = Das Dokument konnte nicht kopiert werden. { $error }
 text-large-edit-anyway-warning = „Trotzdem bearbeiten“ lädt die ganze Datei in den Speicher und kann langsam sein.
+text-large-edit-anyway-line-warning = Mit „Trotzdem bearbeiten“ können Tippen und Scrollen langsam werden.
 text-large-edit-anyway = Trotzdem bearbeiten
 text-encoding-too-large = { $name } ist zu groß, um als { $encoding } erneut geöffnet zu werden; Text dekodiert Dateien bis zu seiner Bearbeitungsgrenze.
 text-encoding-decode-failed = { $name } ist kein gültiger { $encoding }-Text und wurde deshalb nicht so erneut geöffnet.
 text-encoding-line-too-long = { $name } enthält als { $encoding } gelesen eine Zeile, die zum Bearbeiten zu lang ist.
-text-encoding-unrepresentable = { $name } wurde nicht gespeichert: Einige Zeichen wie „{ $example }“ (insgesamt { $count }) lassen sich nicht in { $encoding } schreiben. Speichere über das Kodierungsmenü in der Statusleiste als UTF-8.
-text-encoding-reopen-dirty = { $name } hat ungespeicherte Änderungen. Speichere oder verwirf sie, bevor du die Datei mit einer anderen Kodierung erneut öffnest.
+text-encoding-unrepresentable = { $name } wurde nicht gespeichert: Einige Zeichen wie „{ $example }“ (insgesamt { $count }) lassen sich nicht in { $encoding } schreiben. Speichern Sie über das Kodierungsmenü in der Statusleiste als UTF-8.
+text-encoding-reopen-dirty = { $name } hat ungespeicherte Änderungen. Speichern oder verwerfen Sie die Änderungen, bevor Sie die Datei mit einer anderen Kodierung erneut öffnen.
 text-encoding-bytes = Bytes
 text-encoding-menu-label = Zeichenkodierung
+text-encoding-fallback-title = Diese Datei enthält ungültiges UTF-8
+text-encoding-fallback-body = Die Datei wurde als { $encoding } geöffnet. Beim Speichern wird diese Kodierung beibehalten.
+text-encoding-reopen-as = Erneut öffnen als…
 text-encoding-reopen-with = Erneut öffnen als { $encoding }
 text-encoding-save-as = Speichern als { $encoding }
 text-binary-notice-title = Als Bytes angezeigt
@@ -440,3 +445,8 @@ text-read-aloud-install = Installieren Sie zum Vorlesen eine Stimme in den Einst
 text-read-aloud-disabled = Die Sprachausgabe ist in den Einstellungen deaktiviert.
 text-read-aloud-busy = Die lokale KI ist ausgelastet. Versuchen Sie es gleich noch einmal.
 text-read-aloud-failed = Der Text konnte nicht vollständig vorgelesen werden.
+text-recovery-large-limit-title = Ungespeicherte Änderungen können nicht wiederhergestellt werden
+text-recovery-large-limit-body = Dokumente über { $limit } werden nicht für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
+text-recovery-record-limit-title = Einige ungespeicherte Änderungen können nicht wiederhergestellt werden
+text-recovery-record-limit-body = Nur die { $limit } zuletzt bearbeiteten Dokumente werden für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
+text-line-ending-mixed-saves-as = Gemischt → { $ending }

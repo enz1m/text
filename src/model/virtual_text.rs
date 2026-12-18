@@ -397,6 +397,7 @@ impl Tab {
             let _ = self.materialize_editor_window(first_visible, None);
             return MutationReply::Refused;
         }
+        self.last_edit_seq = crate::recovery::next_edit_seq();
         self.push_virtual_undo(checkpoint);
         if let Some(state) = &mut self.virtual_editor {
             state.accessibility_selection = selection;
