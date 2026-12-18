@@ -120,11 +120,7 @@ pub(crate) fn normalize(text: &str) -> String {
     out
 }
 
-// Normalize an owned load buffer without retaining a second whole-document
-// copy when it already uses LF endings.
-//
-// A CR-bearing source needs one replacement allocation; `raw` is released
-// before the editor copies the result.
+// Reuse the input allocation for LF, CRLF and mixed line endings.
 pub(crate) fn load_normalized_owned(raw: String) -> (DetectedEnding, String) {
     let detected = detect(&raw);
     let text = match detected.found {
@@ -138,9 +134,35 @@ pub(crate) fn load_normalized_owned(raw: String) -> (DetectedEnding, String) {
                 .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
         }
         LineEnding::Cr => raw.replace('\r', "\n"),
-        LineEnding::Mixed => normalize(&raw),
+        LineEnding::Mixed => normalize_mixed_owned(raw),
     };
     (detected, text)
+}
+
+// Keep mixed-ending folding out of the uniform-ending load path.
+#[inline(never)]
+fn normalize_mixed_owned(raw: String) -> String {
+    let mut bytes = raw.into_bytes();
+    let mut read = 0;
+    let mut written = 0;
+    while let Some(content_len) = memchr::memchr2(b'\r', b'\n', &bytes[read..]) {
+        let end = read + content_len;
+        let mate = if bytes[end] == b'\r' { b'\n' } else { b'\r' };
+        let next = end + 1 + usize::from(bytes.get(end + 1) == Some(&mate));
+        if read != written {
+            bytes.copy_within(read..end, written);
+        }
+        written += content_len;
+        bytes[written] = b'\n';
+        written += 1;
+        read = next;
+    }
+    if read != written {
+        bytes.copy_within(read.., written);
+    }
+    bytes.truncate(written + bytes.len() - read);
+    String::from_utf8(bytes)
+        .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
 }
 
 #[cfg(test)]
@@ -164,5 +186,23 @@ mod tests {
                 "{input:?}"
             );
         }
+    }
+
+    #[test]
+    fn mixed_owned_normalization_reuses_the_load_buffer() {
+        let raw = String::from("\u{feff}α\r\nβ\n\r🦀\r\nδ\r");
+        let allocation = raw.as_ptr();
+
+        let (ending, normalized) = load_normalized_owned(raw);
+
+        assert_eq!(normalized, "\u{feff}α\nβ\n🦀\nδ\n");
+        assert_eq!(
+            ending,
+            DetectedEnding {
+                found: LineEnding::Mixed,
+                dominant: LineEnding::Crlf,
+            }
+        );
+        assert_eq!(normalized.as_ptr(), allocation);
     }
 }
