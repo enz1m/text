@@ -2,6 +2,8 @@
 
 Edit plain text and source files in a native tabbed editor. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Text on enzim.dev](https://enzim.dev/apps/text)
+
 <table>
   <tr>
     <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Text — Rust · light"></a><br><sub>Rust · light</sub></td>
