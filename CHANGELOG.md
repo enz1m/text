@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.27 — 2026-12-20
+
+- Let Assistant work with the document you approve in an open editor.
+
 ## 0.1.26 — 2026-12-20
 
 - Open About in Settings to see the app version, licence, website and source code.
