@@ -26,17 +26,10 @@ pub(crate) const INSERT_TEXT_BYTES: usize = 16 * 1024;
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum CenterCall {
     ListDocuments,
-    ReadDocument { document_id: Option<String> },
+    ReadDocument { document_id: String },
     NewDocument,
     SwitchDocument { document_id: String },
-    InsertText { text: String },
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ReadArgs {
-    #[serde(default)]
-    document_id: Option<String>,
+    InsertText { document_id: String, text: String },
 }
 
 #[derive(Deserialize)]
@@ -48,7 +41,21 @@ struct DocumentArgs {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct InsertArgs {
+    document_id: String,
     text: String,
+}
+
+// Internal tab numbers restart with the app. A grant must never follow a
+// reused number or a tab repurposed for a different file.
+fn document_id(tab: &model::Tab) -> String {
+    use std::hash::BuildHasher;
+    static INSTANCE: std::sync::OnceLock<std::hash::RandomState> = std::sync::OnceLock::new();
+    let key = INSTANCE.get_or_init(std::hash::RandomState::new);
+    let id = key.hash_one((&tab.id, &tab.file_path));
+    format!(
+        "{} · {id:016x}",
+        tab.title().chars().take(50).collect::<String>()
+    )
 }
 
 fn document_id_result() -> Value {
@@ -89,8 +96,8 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         enzui_core::localization::text("text-read-a-document-ff9c31"),
         enzui_core::localization::text("text-returns-the-start-of-a-document-s-183a89"),
         object_schema(
-            json!({"document_id": {"type": "string", "maxLength": 128}}),
-            &[],
+            json!({"document_id": {"type": "string", "maxLength": 256}}),
+            &["document_id"],
         ),
         object_schema(
             json!({
@@ -102,8 +109,9 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
             &["document_id", "title", "text", "truncated"],
         ),
         FunctionRisk::SensitiveRead,
-        scopes.clone(),
-    );
+        vec![ConsentScope::Once],
+    )
+    .required_capabilities(vec!["consent.exact-target".into()]);
     let new_document = FunctionSpec::new(
         "new_document",
         enzui_core::localization::text("text-new-document-1b2684"),
@@ -118,20 +126,21 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         enzui_core::localization::text("text-switch-document-537b4c"),
         enzui_core::localization::text("text-makes-the-document-with-this-id-the-0f2948"),
         object_schema(
-            json!({"document_id": {"type": "string", "maxLength": 128}}),
+            json!({"document_id": {"type": "string", "maxLength": 256}}),
             &["document_id"],
         ),
         document_id_result(),
         FunctionRisk::Mutating,
-        scopes,
-    );
+        vec![ConsentScope::Once],
+    )
+    .required_capabilities(vec!["consent.exact-target".into()]);
     let insert = FunctionSpec::new(
         "insert_text",
         enzui_core::localization::text("text-insert-text-62a09d"),
         enzui_core::localization::text("text-inserts-text-at-the-caret-of-the-4827d2"),
         object_schema(
-            json!({"text": {"type": "string", "maxLength": INSERT_TEXT_BYTES}}),
-            &["text"],
+            json!({"document_id":{"type":"string","maxLength":256},"text": {"type": "string", "maxLength": INSERT_TEXT_BYTES}}),
+            &["document_id", "text"],
         ),
         object_schema(
             json!({
@@ -145,7 +154,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
     );
     AppFunctionRegistry::from_functions(vec![
         AppFunction::new(list, |_| CenterCall::ListDocuments).expect("list_documents spec"),
-        AppFunction::typed(read, |args: ReadArgs| CenterCall::ReadDocument {
+        AppFunction::typed(read, |args: DocumentArgs| CenterCall::ReadDocument {
             document_id: args.document_id,
         })
         .expect("read_document spec"),
@@ -155,6 +164,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         })
         .expect("switch_document spec"),
         AppFunction::typed(insert, |args: InsertArgs| CenterCall::InsertText {
+            document_id: args.document_id,
             text: args.text,
         })
         .expect("insert_text spec"),
@@ -229,12 +239,11 @@ impl TextApp {
         task
     }
 
-    fn center_document(&self, id: Option<&str>) -> Result<&model::Tab, CenterFailure> {
-        let id = id.unwrap_or(&self.model.active_tab_id);
+    fn center_document(&self, id: &str) -> Result<&model::Tab, CenterFailure> {
         self.model
             .tabs
             .iter()
-            .find(|tab| tab.id == id)
+            .find(|tab| document_id(tab) == id)
             .ok_or_else(|| {
                 CenterFailure::new(
                     "not_found",
@@ -252,7 +261,7 @@ impl TextApp {
                     .iter()
                     .map(|tab| {
                         json!({
-                            "document_id": tab.id,
+                            "document_id": document_id(tab),
                             "title": tab.title(),
                             "dirty": tab.dirty,
                             "active": tab.id == self.model.active_tab_id,
@@ -261,11 +270,11 @@ impl TextApp {
                     .collect();
                 (Task::none(), Ok(json!({ "documents": documents })))
             }
-            CenterCall::ReadDocument { document_id } => {
-                let outcome = self.center_document(document_id.as_deref()).map(|tab| {
+            CenterCall::ReadDocument { document_id: id } => {
+                let outcome = self.center_document(&id).map(|tab| {
                     let (text, truncated) = text_prefix(tab, READ_TEXT_BYTES);
                     json!({
-                        "document_id": tab.id,
+                        "document_id": document_id(tab),
                         "title": tab.title(),
                         "text": text,
                         "truncated": truncated,
@@ -281,7 +290,7 @@ impl TextApp {
                     .tabs
                     .iter()
                     .find(|tab| !before.contains(&tab.id))
-                    .map(|tab| tab.id.clone());
+                    .map(document_id);
                 let outcome = opened
                     .map(|document_id| json!({ "document_id": document_id }))
                     .ok_or_else(|| {
@@ -293,11 +302,12 @@ impl TextApp {
                 (task, outcome)
             }
             CenterCall::SwitchDocument { document_id } => {
-                if let Err(failure) = self.center_document(Some(&document_id)) {
-                    return (Task::none(), Err(failure));
-                }
-                let task = self.update(Message::SwitchTab(document_id.clone()));
-                let outcome = if self.model.active_tab_id == document_id {
+                let tab_id = match self.center_document(&document_id) {
+                    Ok(tab) => tab.id.clone(),
+                    Err(failure) => return (Task::none(), Err(failure)),
+                };
+                let task = self.update(Message::SwitchTab(tab_id.clone()));
+                let outcome = if self.model.active_tab_id == tab_id {
                     Ok(json!({ "document_id": document_id }))
                 } else {
                     Err(CenterFailure::new(
@@ -307,7 +317,19 @@ impl TextApp {
                 };
                 (task, outcome)
             }
-            CenterCall::InsertText { text } => {
+            CenterCall::InsertText {
+                document_id: target,
+                text,
+            } => {
+                if document_id(self.model.active_tab()) != target {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "document_changed",
+                            "The active document changed. Review the destination again.",
+                        )),
+                    );
+                }
                 if text.len() > INSERT_TEXT_BYTES {
                     return (
                         Task::none(),
@@ -327,7 +349,7 @@ impl TextApp {
                         )),
                     );
                 }
-                let document_id = tab.id.clone();
+                let document_id = target;
                 if text.is_empty() {
                     return (
                         Task::none(),
@@ -339,19 +361,26 @@ impl TextApp {
                     text_editor::Edit::Paste(Arc::new(text)),
                 )));
                 let tab = self.model.active_tab();
-                let outcome = if tab.id == document_id && tab.document().len() > before {
-                    Ok(json!({
-                        "document_id": document_id,
-                        "inserted_bytes": tab.document().len() - before,
-                    }))
-                } else {
-                    Err(CenterFailure::new(
-                        "unavailable",
-                        enzui_core::localization::text("text-49a3e4d3bd79"),
-                    ))
-                };
+                let outcome =
+                    if self::document_id(tab) == document_id && tab.document().len() > before {
+                        Ok(json!({
+                            "document_id": document_id,
+                            "inserted_bytes": tab.document().len() - before,
+                        }))
+                    } else {
+                        Err(CenterFailure::new(
+                            "unavailable",
+                            enzui_core::localization::text("text-49a3e4d3bd79"),
+                        ))
+                    };
                 (task, outcome)
             }
         }
     }
+}
+
+#[test]
+fn edits_and_reads_require_explicit_document_identity() {
+    assert!(serde_json::from_value::<InsertArgs>(json!({"text":"test"})).is_err());
+    assert!(serde_json::from_value::<DocumentArgs>(json!({})).is_err());
 }
