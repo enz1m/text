@@ -30,6 +30,7 @@ pub(crate) enum CenterCall {
     NewDocument,
     SwitchDocument { document_id: String },
     InsertText { document_id: String, text: String },
+    AppendText { document_id: String, text: String },
 }
 
 #[derive(Deserialize)]
@@ -152,6 +153,24 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         FunctionRisk::Mutating,
         vec![ConsentScope::Once],
     );
+    let append = FunctionSpec::new(
+        "append_text",
+        "Append text",
+        "Appends text to the end of the active document (identified by document_id from list_documents or new_document).",
+        object_schema(
+            json!({"document_id":{"type":"string","maxLength":256},"text": {"type": "string", "maxLength": INSERT_TEXT_BYTES}}),
+            &["document_id", "text"],
+        ),
+        object_schema(
+            json!({
+                "document_id": {"type": "string"},
+                "appended_bytes": {"type": "integer"}
+            }),
+            &["document_id", "appended_bytes"],
+        ),
+        FunctionRisk::Mutating,
+        vec![ConsentScope::Once],
+    );
     AppFunctionRegistry::from_functions(vec![
         AppFunction::new(list, |_| CenterCall::ListDocuments).expect("list_documents spec"),
         AppFunction::typed(read, |args: DocumentArgs| CenterCall::ReadDocument {
@@ -168,6 +187,11 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
             text: args.text,
         })
         .expect("insert_text spec"),
+        AppFunction::typed(append, |args: InsertArgs| CenterCall::AppendText {
+            document_id: args.document_id,
+            text: args.text,
+        })
+        .expect("append_text spec"),
     ])
     .expect("the text registry is valid")
 }
@@ -375,6 +399,67 @@ impl TextApp {
                     };
                 (task, outcome)
             }
+            CenterCall::AppendText {
+                document_id: target,
+                text,
+            } => {
+                if document_id(self.model.active_tab()) != target {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "document_changed",
+                            "The active document changed. Review the destination again.",
+                        )),
+                    );
+                }
+                if text.len() > INSERT_TEXT_BYTES {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "invalid_arguments",
+                            enzui_core::localization::text("text-6dd298fb20a8"),
+                        )),
+                    );
+                }
+                let tab = self.model.active_tab();
+                if !tab.supports(large_doc::Capability::Edit) {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "read_only",
+                            enzui_core::localization::text("text-1408fd0f3303"),
+                        )),
+                    );
+                }
+                let document_id = target;
+                if text.is_empty() {
+                    return (
+                        Task::none(),
+                        Ok(json!({ "document_id": document_id, "appended_bytes": 0 })),
+                    );
+                }
+                let before = tab.document().len();
+                let t1 = self.update(Message::EditorAction(text_editor::Action::Move(
+                    text_editor::Motion::DocumentEnd,
+                )));
+                let t2 = self.update(Message::EditorAction(text_editor::Action::Edit(
+                    text_editor::Edit::Paste(Arc::new(text)),
+                )));
+                let tab = self.model.active_tab();
+                let outcome =
+                    if self::document_id(tab) == document_id && tab.document().len() > before {
+                        Ok(json!({
+                            "document_id": document_id,
+                            "appended_bytes": tab.document().len() - before,
+                        }))
+                    } else {
+                        Err(CenterFailure::new(
+                            "unavailable",
+                            enzui_core::localization::text("text-49a3e4d3bd79"),
+                        ))
+                    };
+                (Task::batch([t1, t2]), outcome)
+            }
         }
     }
 }
@@ -383,4 +468,9 @@ impl TextApp {
 fn edits_and_reads_require_explicit_document_identity() {
     assert!(serde_json::from_value::<InsertArgs>(json!({"text":"test"})).is_err());
     assert!(serde_json::from_value::<DocumentArgs>(json!({})).is_err());
+    let reg = registry();
+    let append = reg.descriptor("append_text").expect("append_text registered");
+    assert_eq!(append.risk, FunctionRisk::Mutating);
+    assert_eq!(append.allowed_consent, vec![ConsentScope::Once]);
+    assert!(append.input_schema.get("oneOf").is_none());
 }
