@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.28 — 2026-12-20
+
+- Add Assistant support for appending text to open documents.
+
 ## 0.1.27 — 2026-12-20
 
 - Let Assistant work with the document you approve in an open editor.

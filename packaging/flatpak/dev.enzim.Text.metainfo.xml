@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.28" date="2026-12-20">
+      <description><p>Add Assistant support for appending text to open documents.</p></description>
+    </release>
     <release version="0.1.27" date="2026-12-20"><description><p>Let Assistant work with the document you approve in an open editor.</p></description></release>
     <release version="0.1.26" date="2026-12-20"><description><p>Open About in Settings to see the app version, licence, website and source code.</p></description></release>
     <release version="0.1.25" date="2026-12-20"><description><p>This update includes enzUI support for clearing search fields and more even borders around full-width content.</p></description></release>
