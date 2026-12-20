@@ -62,7 +62,11 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
 }
 
 fn localized_registry() -> AppFunctionRegistry<CenterCall> {
-    let once_or_session = vec![ConsentScope::Once, ConsentScope::Session];
+    let scopes = vec![
+        ConsentScope::Once,
+        ConsentScope::Session,
+        ConsentScope::Always,
+    ];
     let list = FunctionSpec::new(
         "list_documents",
         enzui_core::localization::text("text-list-documents-ba70e8"),
@@ -78,7 +82,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
             &["documents"],
         ),
         FunctionRisk::SensitiveRead,
-        once_or_session.clone(),
+        scopes.clone(),
     );
     let read = FunctionSpec::new(
         "read_document",
@@ -98,7 +102,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
             &["document_id", "title", "text", "truncated"],
         ),
         FunctionRisk::SensitiveRead,
-        once_or_session.clone(),
+        scopes.clone(),
     );
     let new_document = FunctionSpec::new(
         "new_document",
@@ -107,7 +111,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         object_schema(json!({}), &[]),
         document_id_result(),
         FunctionRisk::Mutating,
-        once_or_session.clone(),
+        scopes.clone(),
     );
     let switch = FunctionSpec::new(
         "switch_document",
@@ -119,7 +123,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         ),
         document_id_result(),
         FunctionRisk::Mutating,
-        once_or_session,
+        scopes,
     );
     let insert = FunctionSpec::new(
         "insert_text",
