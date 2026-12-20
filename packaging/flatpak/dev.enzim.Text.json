@@ -10,6 +10,8 @@
   "command": "enzim-text",
   "finish-args": [
     "--socket=wayland",
+    "--filesystem=xdg-run/enzui:ro",
+    "--filesystem=~/.local/state/enzui/apps/dev.enzim.Text.credential.json:ro",
     "--talk-name=org.a11y.Bus",
     "--talk-name=dev.enzim.AI1",
     "--socket=pulseaudio",
@@ -23,8 +25,10 @@
       "name": "text",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-text",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --features center --bin enzim-text",
         "install -Dm755 target/release/enzim-text /app/bin/enzim-text",
+        "mkdir -p /app/share/enzui/agent-apps",
+        "/app/bin/enzim-text --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Text.json",
         "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",
