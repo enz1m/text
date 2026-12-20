@@ -13,6 +13,7 @@
 )]
 
 mod a11y;
+mod about;
 mod app_instance;
 #[path = "app_parts/constants.rs"]
 mod constants;

@@ -429,6 +429,14 @@ impl TextApp {
             Message::OpenStats => self.reduce_goto_open_stats(),
             Message::CloseStats => self.reduce_goto_close_stats(),
             Message::OpenSettings => self.reduce_goto_open_settings(),
+            Message::AboutLink(link) => {
+                link.open();
+                Task::none()
+            }
+            Message::SelectAbout(about) => {
+                self.model.settings_about = about;
+                Task::none()
+            }
             Message::CloseSettings => self.reduce_goto_close_settings(),
             Message::SettingsExitSettled(key) => self.reduce_goto_settings_exit_settled(key),
             Message::OpenShortcuts => self.reduce_goto_open_shortcuts(),

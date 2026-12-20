@@ -320,6 +320,15 @@ impl TextApp {
                 ),
                 group,
             )
+            .page_lazy(enzui_widgets::about_dialog::about_page(), || {
+                crate::about::INFO.page(Message::AboutLink)
+            })
+            .selected(if self.model.settings_about {
+                "about"
+            } else {
+                "general"
+            })
+            .on_select(|id| Message::SelectAbout(id == "about"))
             .page_id_prefix(SETTINGS_ID_PREFIX);
         let on_done: Box<dyn Fn() -> Message> = Box::new(|| Message::CloseSettings);
         match builder.resolved_presentation() {

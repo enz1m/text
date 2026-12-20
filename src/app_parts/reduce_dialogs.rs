@@ -63,6 +63,7 @@ impl TextApp {
         self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::Stats)
     }
     pub(crate) fn reduce_goto_open_settings(&mut self) -> Task<Message> {
+        self.model.settings_about = false;
         self.model.settings_open = true;
         Task::none()
     }

@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AboutLink(enzui_widgets::about_dialog::AboutLink),
     ReadAloud(crate::read_aloud::Action),
     Desktop(crate::desktop::DesktopEvent),
     NoOp,
@@ -231,6 +232,7 @@ pub(crate) enum Message {
     OpenStats,
     CloseStats,
     OpenSettings,
+    SelectAbout(bool),
     CloseSettings,
     SettingsExitSettled(enzui_widgets::modal_host::ModalPresentationKey),
     OpenShortcuts,

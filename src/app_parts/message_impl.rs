@@ -158,6 +158,8 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::OpenStats => "OpenStats",
             Self::CloseStats => "CloseStats",
             Self::OpenSettings => "OpenSettings",
+            Self::AboutLink(_) => "AboutLink",
+            Self::SelectAbout(_) => "SelectAbout",
             Self::CloseSettings => "CloseSettings",
             Self::SettingsExitSettled(..) => "SettingsExitSettled",
             Self::OpenShortcuts => "OpenShortcuts",
