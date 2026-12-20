@@ -159,6 +159,11 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
 }
 
 pub(crate) fn metadata() -> AppMetadata {
+    crate::i18n::for_locales(vec![enzui_core::localization::Locale::default()])
+        .scope(localized_metadata)
+}
+
+fn localized_metadata() -> AppMetadata {
     AppMetadata {
         id: CENTER_APP_ID.into(),
         name: enzui_core::localization::text("text-text-71988c"),
