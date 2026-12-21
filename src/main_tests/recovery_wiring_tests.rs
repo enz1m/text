@@ -372,3 +372,26 @@ fn normal_edit_waits_for_recovery_debounce_instead_of_immediate_retry_tick() {
         );
     });
 }
+
+
+#[test]
+fn recovered_buffer_syncs_status_bar_caret_readout() {
+    crate::test_fixture::with_locale(|| {
+        let mut app = TextApp::for_test();
+        let caret = CaretMeta {
+            cursor_line: 1,
+            cursor_column: 15,
+            selection_line: None,
+            selection_column: None,
+            scroll_offset: 0.0,
+        };
+        let rec = RecoveryRecord::new("draft-2", "alpha foo beta\ngamma foo delta".to_owned())
+            .with_caret(caret);
+        let report = restore_recovered_buffers(&mut app.model, vec![rec]);
+        assert_eq!(report.restored, 1);
+        app.model.active_tab_id = app.model.tabs.last().expect("restored tab").id.clone();
+        app.sync_cursor_readout();
+        assert_eq!(app.model.cursor_line, 2);
+        assert_eq!(app.model.cursor_col, 16);
+    });
+}

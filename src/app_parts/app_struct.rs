@@ -23,6 +23,7 @@ pub(crate) struct TextApp {
     pub(crate) close_guard: CloseGuard<String>,
     pub(crate) close_save_attempt: Option<SaveAttemptToken>,
     pub(crate) picker: picker::Picker,
+    pub(crate) recovery_notice: Option<String>,
     pub(crate) print: print::PrintState,
     pub(crate) read_aloud: crate::read_aloud::State,
     pub(crate) document_failure_diagnostic: Option<String>,

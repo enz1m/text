@@ -227,6 +227,10 @@ impl TextApp {
             Message::PickerTick => self.reduce_file_picker_tick(),
             Message::PickerEvent(event) => self.picker.handle(event),
             Message::PickerParent(event) => self.picker.parent_event(event),
+            Message::DismissRecoveryNotice => {
+                self.recovery_notice = None;
+                Task::none()
+            }
             Message::DismissPickerFailure => self.reduce_file_dismiss_picker_failure(),
             Message::SessionRestoreCompleted { generation, result } => {
                 self.reduce_session_session_restore_completed(generation, result)

@@ -24,6 +24,7 @@ pub(super) fn inert_app() -> TextApp {
         close_guard: CloseGuard::new(),
         close_save_attempt: None,
         picker: picker::Picker::new(),
+        recovery_notice: None,
         document_failure_diagnostic: None,
         workspaces,
         session_store: session::SessionStore::inert(),

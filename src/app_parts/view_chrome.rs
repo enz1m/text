@@ -265,6 +265,14 @@ impl TextApp {
         if let Some(notice) = self.view_session_notification() {
             notices.push(notice);
         }
+        if let Some(notice) = &self.recovery_notice {
+            notices.push(
+                enz_toast(notice.clone(), Message::DismissRecoveryNotice)
+                    .tone(ToastTone::Info)
+                    .id_prefix("text-recovery-notice")
+                    .into_element(),
+            );
+        }
         if let Some(failure) = &self.picker.failure {
             notices.push(
                 enz_toast(failure.clone(), Message::DismissPickerFailure)

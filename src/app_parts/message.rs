@@ -102,6 +102,7 @@ pub(crate) enum Message {
     PickerParent(crate::picker::ParentEvent),
     PickerEvent(enzui_widgets::file_chooser::FallbackEvent),
     DismissPickerFailure,
+    DismissRecoveryNotice,
     SessionRestoreCompleted {
         generation: u64,
         result: Result<session::SessionRestore, BlockingTaskError>,

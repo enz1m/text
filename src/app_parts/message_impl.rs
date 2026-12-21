@@ -98,6 +98,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::PickerParent(_) => "PickerParent",
             Self::PickerEvent(_) => "PickerEvent",
             Self::DismissPickerFailure => "DismissPickerFailure",
+            Self::DismissRecoveryNotice => "DismissRecoveryNotice",
             Self::SessionRestoreCompleted { .. } => "SessionRestoreCompleted",
             Self::SessionWriteSettled { .. } => "SessionWriteSettled",
             Self::SessionDiscardSettled { .. } => "SessionDiscardSettled",
