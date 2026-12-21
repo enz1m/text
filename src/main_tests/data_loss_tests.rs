@@ -289,3 +289,37 @@ fn saving_mixed_line_endings_keeps_the_most_frequent_one() {
         }
     });
 }
+
+
+#[test]
+fn tab_close_confirm_save_writes_file_and_closes_tab_and_cancel_keeps_it() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("note.txt", b"before");
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        let tab_id = app.model.active_tab_id.clone();
+        app.model.active_tab_mut().set_snapshot("after");
+        app.model.active_tab_mut().dirty = true;
+
+        assert!(!app.model.request_close(&tab_id));
+        assert_eq!(app.model.pending_close.as_deref(), Some(tab_id.as_str()));
+
+        // Cancel leaves the tab open and untouched on disk.
+        let _ = app.update(Message::CloseConfirmEvent(SaveChangesEvent::Action(
+            SaveChangesAction::Cancel,
+        )));
+        assert!(app.model.pending_close.is_none());
+        assert!(app.model.tabs.iter().any(|t| t.id == tab_id));
+        assert_eq!(std::fs::read(&path).unwrap(), b"before");
+
+        // Save writes the file and closes the tab once streaming save completes.
+        assert!(!app.model.request_close(&tab_id));
+        let task = app.update(Message::CloseConfirmEvent(SaveChangesEvent::Action(
+            SaveChangesAction::SaveAll,
+        )));
+        let _ = finish(&mut app, task);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "after");
+        assert!(!app.model.tabs.iter().any(|t| t.id == tab_id));
+    });
+}

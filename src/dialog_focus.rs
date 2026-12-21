@@ -153,7 +153,6 @@ impl TextApp {
             DialogFocusKind::Shortcuts => self.model.shortcuts_open = false,
             DialogFocusKind::TabClose => {
                 self.model.pending_close = None;
-                self.close_confirm_state = enzui_core::confirm::ConfirmState::new(None);
             }
             DialogFocusKind::WorkspaceRemove => {
                 self.pending_workspace_remove = None;

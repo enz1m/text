@@ -32,26 +32,47 @@ impl TextApp {
     }
     pub(crate) fn reduce_toggles_close_confirm_event(
         &mut self,
-        event: ConfirmDialogEvent,
+        event: SaveChangesEvent,
     ) -> Task<Message> {
-        // `from_cause` maps every dialog exit to consent: only the confirm
-        // button closes. Focus events belong to the modal host.
         match event {
-            ConfirmDialogEvent::Resolved(cause) => {
-                let confirmed =
-                    enzui_core::confirm::ConfirmDecision::from_cause(cause).is_confirmed();
-                if let Some(id) = self.model.pending_close.take()
-                    && confirmed
-                {
+            SaveChangesEvent::Action(SaveChangesAction::SaveAll) => {
+                let Some(id) = self.model.pending_close.take() else {
+                    return self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::TabClose);
+                };
+                let task = self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::TabClose);
+                let has_path = self
+                    .model
+                    .tabs
+                    .iter()
+                    .find(|tab| tab.id == id)
+                    .is_some_and(|tab| tab.file_path.is_some());
+                if has_path {
+                    self.close_after_save = Some(id.clone());
+                    if matches!(self.save_tab(&id), SaveDispatch::Failed) {
+                        self.close_after_save = None;
+                    }
+                } else {
+                    self.model.active_tab_id.clone_from(&id);
+                    self.close_after_save = Some(id);
+                    if !self.start_save_as() {
+                        self.close_after_save = None;
+                    }
+                }
+                return task;
+            }
+            SaveChangesEvent::Action(SaveChangesAction::Discard) => {
+                if let Some(id) = self.model.pending_close.take() {
                     self.model.close_tab(&id);
                     self.abort_search_scan();
                     self.advance_session_projection_revision();
                 }
                 return self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::TabClose);
             }
-            ConfirmDialogEvent::CheckboxToggled(_)
-            | ConfirmDialogEvent::FocusNext
-            | ConfirmDialogEvent::FocusPrevious => {}
+            SaveChangesEvent::Action(SaveChangesAction::Cancel) => {
+                self.model.pending_close = None;
+                return self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::TabClose);
+            }
+            SaveChangesEvent::FocusNext | SaveChangesEvent::FocusPrevious => {}
         }
         Task::none()
     }

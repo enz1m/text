@@ -259,11 +259,9 @@ pub(crate) enum Message {
     SetLanguage(String),
     CycleLineEnding,
     SetLineEnding(line_ending::LineEnding),
-    // Any exit reported by the framework `enz_confirm_dialog` presenting the
-    // unsaved-changes alert: confirm button, cancel button, Escape or scrim.
-    // `ConfirmDecision::from_cause` maps the cause to yes/no in `update`, so
-    // there is one funnel for every way the dialog can end.
-    CloseConfirmEvent(ConfirmDialogEvent),
+    // Save, Discard (Close anyway), Cancel, or focus traversal from the
+    // unsaved-changes tab-close dialog.
+    CloseConfirmEvent(SaveChangesEvent),
     ToggleOverflowMenu,
     CloseOverflowMenu,
     ToggleTabList,

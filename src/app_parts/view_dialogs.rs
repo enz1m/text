@@ -623,17 +623,14 @@ impl TextApp {
             || enzui_core::localization::text("text-this-document-3d8782"),
             |t| crate::safe_text::bounded_inline(&t.title()),
         );
-        enz_confirm_dialog(
+        enz_save_changes_dialog(
             enzui_core::localization::text("text-unsaved-changes-a710c2"),
             enzui_core::localized!("text-name-has-unsaved-changes-close-without-saving-090358", "name" => name),
-            &self.close_confirm_state,
             Message::CloseConfirmEvent,
         )
-        .confirm_label(enzui_core::localization::text("text-close-anyway-bb84f7"))
+        .save_label(enzui_core::localization::text("text-save-1509f5"))
+        .discard_label(enzui_core::localization::text("text-close-anyway-bb84f7"))
         .cancel_label(enzui_core::localization::text("text-cancel-19766e"))
-        .destructive(true)
-        // Alert dismissal: Escape and the scrim do not discard.
-        .alert(true)
         .id_prefix("text-app-close-confirm")
         .into_surface()
     }

@@ -685,7 +685,7 @@ impl TextApp {
             settings_presentation: Default::default(),
             themes,
             nav,
-            close_confirm_state: ConfirmState::new(None),
+            close_after_save: None,
             workspace_remove_confirm_state: ConfirmState::new(None),
             pending_workspace_remove: None,
             workspace_context_menu: WorkspaceContextMenu::new(),

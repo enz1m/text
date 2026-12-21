@@ -13,6 +13,14 @@ impl TextApp {
         result: Result<Option<FileIdentity>, document_failure::DocumentFailure>,
     ) -> Task<Message> {
         let outcome = self.finish_save(&tab, generation, destination, rebind, result);
+        if self.close_after_save.as_deref() == Some(tab.as_str()) {
+            self.close_after_save = None;
+            if outcome == SaveOutcome::Saved {
+                self.model.close_tab(&tab);
+                self.abort_search_scan();
+                self.advance_session_projection_revision();
+            }
+        }
         if let Some(attempt) = guard_attempt {
             if outcome == SaveOutcome::Failed {
                 self.veto_close_for_durability(enzui_core::localization::text(

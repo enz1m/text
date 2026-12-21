@@ -16,7 +16,7 @@ pub(super) fn inert_app() -> TextApp {
         settings_presentation: Default::default(),
         themes: test_theme_integration(EnzTheme::dark()).0,
         nav: NavSplitState::new(),
-        close_confirm_state: ConfirmState::new(None),
+        close_after_save: None,
         workspace_remove_confirm_state: ConfirmState::new(None),
         pending_workspace_remove: None,
         workspace_context_menu: WorkspaceContextMenu::new(),

@@ -15,7 +15,7 @@ pub(crate) struct TextApp {
     pub(crate) settings_presentation: settings_surface::SettingsPresentation,
     pub(crate) themes: ThemeIntegration,
     pub(crate) nav: NavSplitState,
-    pub(crate) close_confirm_state: ConfirmState,
+    pub(crate) close_after_save: Option<String>,
     pub(crate) workspace_remove_confirm_state: ConfirmState,
     pub(crate) pending_workspace_remove: Option<PathBuf>,
     pub(crate) workspace_context_menu: WorkspaceContextMenu,
