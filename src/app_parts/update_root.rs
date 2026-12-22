@@ -441,6 +441,10 @@ impl TextApp {
                 self.model.settings_about = about;
                 Task::none()
             }
+            Message::SettingsMenu(menu) => {
+                self.model.settings_menu = menu.filter(|_| self.model.settings_menu != menu);
+                Task::none()
+            }
             Message::CloseSettings => self.reduce_goto_close_settings(),
             Message::SettingsExitSettled(key) => self.reduce_goto_settings_exit_settled(key),
             Message::OpenShortcuts => self.reduce_goto_open_shortcuts(),

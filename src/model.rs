@@ -566,6 +566,8 @@ pub(crate) struct Model {
     pub goto_query: String,
     pub stats_open: bool,
     pub settings_about: bool,
+    /// Id of the settings row whose menu is open.
+    pub settings_menu: Option<&'static str>,
     pub settings_open: bool,
     pub shortcuts_open: bool,
     pub language_menu_open: bool,
@@ -605,6 +607,7 @@ impl Default for Model {
             goto_query: String::new(),
             stats_open: false,
             settings_about: false,
+            settings_menu: None,
             settings_open: false,
             shortcuts_open: false,
             language_menu_open: false,

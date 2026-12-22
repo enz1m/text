@@ -234,6 +234,8 @@ pub(crate) enum Message {
     CloseStats,
     OpenSettings,
     SelectAbout(bool),
+    /// Toggles the menu of the settings row with this id, or closes the open one.
+    SettingsMenu(Option<&'static str>),
     CloseSettings,
     SettingsExitSettled(enzui_widgets::modal_host::ModalPresentationKey),
     OpenShortcuts,

@@ -1,6 +1,5 @@
 use crate::line_ending::LineEnding;
 use crate::*;
-use enzui_widgets::combo_box::enz_combo_box;
 use enzui_widgets::modal_host::{ModalPresentation, ModalPresentationKey, SurfacePlacement};
 use enzui_widgets::preferences_row::enz_preferences_row;
 use enzui_widgets::row_card::{enz_row_card, enz_row_page, enz_row_section};
@@ -11,6 +10,7 @@ use iced::widget::column;
 
 pub(crate) const SETTINGS_ID_PREFIX: &str = "text-app-settings";
 
+const FONT_SIZE_ID: &str = "text-app-font-size";
 pub(crate) const LINE_ENDING_GROUP_ID: &str = "text-app-line-endings";
 pub(crate) type SettingsPresentation = ModalPresentation<EnzSettingsPresentation>;
 
@@ -134,17 +134,27 @@ impl TextApp {
             |(w, h)| iced::Size::new(w, h),
         )
     }
-    fn settings_control_row<'a>(
-        &'a self,
+    /// A row that shows its current value and opens a menu of choices.
+    fn settings_menu_row(
+        &self,
+        id: &'static str,
         label: String,
         icon: &'static str,
-        control: Element<'a, Message>,
-    ) -> Element<'a, Message> {
+        enabled: bool,
+        current: String,
+        choices: Vec<(String, Message)>,
+    ) -> Element<'_, Message> {
         enz_preferences_row(label)
+            .id(iced::advanced::widget::Id::new(id))
             .icon(icon)
-            .control(control)
-            .accessory_width(176.0)
-            .label_min_width(80.0)
+            .enabled(enabled)
+            .value_menu(
+                current,
+                self.model.settings_menu == Some(id),
+                Message::SettingsMenu(Some(id)),
+                Message::SettingsMenu(None),
+                choices,
+            )
             .into_element()
     }
 
@@ -190,81 +200,47 @@ impl TextApp {
                 .into_element()
         };
 
-        let font_select = enz_combo_box(
-            "",
-            FONT_SCALES
-                .iter()
-                .map(|(label, _)| crate::i18n::domain_text(label))
-                .collect(),
+        let font_row = self.settings_menu_row(
+            FONT_SIZE_ID,
+            enzui_core::localization::text("text-font-size-6d784d"),
+            "a-large-small",
+            true,
             FONT_SCALES
                 .iter()
                 .find(|(_, scale)| *scale == st.font_size)
-                .map(|(label, _)| crate::i18n::domain_text(label)),
-            |_| Message::NoOp,
-        )
-        .aria_label(enzui_core::localization::text("text-font-size-6d784d"))
-        .size(enzui_widgets::text_field::TextFieldSize::Sm)
-        .width(Length::Fixed(176.0))
-        .on_select_index(|index| {
-            Message::SetFontSize(
-                FONT_SCALES
-                    .get(index)
-                    .map_or(FontSizeScale::Medium, |(_, scale)| *scale),
-            )
-        })
-        .id_prefix("text-app-font-size")
-        .into_element();
-        let font_row = self.settings_control_row(
-            enzui_core::localization::text("text-font-size-6d784d"),
-            "a-large-small",
-            font_select,
-        );
-        let endings = [LineEnding::Lf, LineEnding::Crlf];
-        let ending_select = enz_combo_box(
-            "",
-            endings
+                .map(|(label, _)| crate::i18n::domain_text(label))
+                .unwrap_or_default(),
+            FONT_SCALES
                 .iter()
-                .map(|ending| ending.display_label())
+                .map(|(label, scale)| {
+                    (
+                        crate::i18n::domain_text(label),
+                        Message::SetFontSize(*scale),
+                    )
+                })
                 .collect(),
-            Some(
-                self.model
-                    .active_tab()
-                    .line_ending
-                    .written_as()
-                    .display_label(),
-            ),
-            |_| Message::NoOp,
-        )
-        .aria_label(enzui_core::localization::text("text-line-endings-c948fb"))
-        .size(enzui_widgets::text_field::TextFieldSize::Sm)
-        .width(Length::Fixed(176.0))
-        .on_select_index(|index| {
-            Message::SetLineEnding(if index == 1 {
-                LineEnding::Crlf
-            } else {
-                LineEnding::Lf
-            })
-        })
-        .enabled(
+        );
+        let line_endings = self.settings_menu_row(
+            LINE_ENDING_GROUP_ID,
+            enzui_core::localization::text("text-line-endings-c948fb"),
+            "corner-down-left",
             self.model
                 .active_tab()
                 .supports(large_doc::Capability::LineEnding),
-        )
-        .id(iced::advanced::widget::Id::new(LINE_ENDING_GROUP_ID))
-        .into_element();
-        let line_endings = self.settings_control_row(
-            enzui_core::localization::text("text-line-endings-c948fb"),
-            "corner-down-left",
-            ending_select,
+            self.model
+                .active_tab()
+                .line_ending
+                .written_as()
+                .display_label(),
+            [LineEnding::Lf, LineEnding::Crlf]
+                .into_iter()
+                .map(|ending| (ending.display_label(), Message::SetLineEnding(ending)))
+                .collect(),
         );
-        let encoding = self.settings_control_row(
-            enzui_core::localization::text("text-encoding-4d25a4"),
-            "binary",
-            enz_text("UTF-8")
-                .size(TextSize::Body)
-                .color(pal.text_muted)
-                .into(),
-        );
+        let encoding = enz_preferences_row(enzui_core::localization::text("text-encoding-4d25a4"))
+            .icon("binary")
+            .control(enz_text("UTF-8").size(TextSize::Body).color(pal.text_muted))
+            .into_element();
         let view = vec![
             font_row,
             toggle_row_desc(

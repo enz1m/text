@@ -161,6 +161,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::OpenSettings => "OpenSettings",
             Self::AboutLink(_) => "AboutLink",
             Self::SelectAbout(_) => "SelectAbout",
+            Self::SettingsMenu(..) => "SettingsMenu",
             Self::CloseSettings => "CloseSettings",
             Self::SettingsExitSettled(..) => "SettingsExitSettled",
             Self::OpenShortcuts => "OpenShortcuts",
