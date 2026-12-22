@@ -143,7 +143,8 @@ impl TextApp {
             if show_new {
                 band = band.push(
                     enz_toolbar_icon("plus", Message::NewTab)
-                        .label(enzui_core::localization::text("text-new-tab-1e08fd"))
+                        .aria_label(enzui_core::localization::text("text-new-tab-1e08fd"))
+                        .tooltip("")
                         .id(iced::advanced::widget::Id::new("text-app-new-tab")),
                 );
             }
@@ -156,7 +157,8 @@ impl TextApp {
 
     fn view_document_list(&self) -> Element<'_, Message> {
         let trigger = enz_toolbar_icon("chevron-down", Message::ToggleTabList)
-            .label(crate::i18n::domain_text("Open documents"))
+            .aria_label(crate::i18n::domain_text("Open documents"))
+            .tooltip("")
             .id(tab_list_button_id())
             .expanded(self.model.tab_list_open)
             .relinquish_focus_while(self.model.tab_list_open)

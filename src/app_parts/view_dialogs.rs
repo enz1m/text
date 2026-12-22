@@ -317,9 +317,10 @@ impl TextApp {
         // a 32 px field.
         .size(ButtonSize::Md);
         let close = enz_toolbar_icon("action.close", Message::CloseGoto)
-            .label(enzui_core::localization::text(
+            .aria_label(enzui_core::localization::text(
                 "text-close-go-to-line-62dc25",
             ))
+            .tooltip("")
             .id(goto_close_id());
         let rtl = enzui_core::placement::ambient_direction()
             == enzui_core::placement::Direction::RightToLeft;
