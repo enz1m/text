@@ -11,6 +11,7 @@
 - Workspace folders show files that were added, renamed or removed when you come back to Text, open the folder or save a new file.
 - Lines below the last change stay visible after “Replace all”, after undoing it and after indenting a selection made upwards.
 - Without graphics acceleration, a tab no longer shows the text of another tab after “Replace all” in all open tabs.
+- “Replace all” in all open tabs also works when only another tab has matches.
 - Saving a file that has several names (hard links) explains why it was refused.
 
 ## 0.1.29 — 2026-12-22

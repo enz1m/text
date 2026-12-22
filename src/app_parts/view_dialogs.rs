@@ -218,6 +218,12 @@ impl TextApp {
             Some(doc) => doc.has_find_matches(),
             None => searchable && !s.matches.is_empty(),
         };
+        // Other tabs are only searched when the replacement runs.
+        let can_replace_all = large.is_none()
+            && (has_matches
+                || s.replace_scope == search::ReplaceScope::AllOpenTabs
+                    && self.model.tabs.len() > 1
+                    && !s.query.is_empty());
         let counter = match large {
             Some(doc) => doc.find_counter(&s.query),
             None if searchable => s.counter_label(),
@@ -265,6 +271,7 @@ impl TextApp {
         .close_id(find_close_id())
         .can_navigate(has_matches)
         .can_replace(has_matches && large.is_none())
+        .can_replace_all(can_replace_all)
         .option(enz_find_option(
             "case-sensitive",
             &enzui_core::localization::text("text-match-case-619880"),
