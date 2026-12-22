@@ -545,7 +545,7 @@ impl TextApp {
         .cancel_label(enzui_core::localization::text(
             "text-keep-window-open-796ae0",
         ))
-        .id_prefix("text-app-recovery-discard")
+        .id_prefix(crate::dialog_focus::RECOVERY_DISCARD_ID_PREFIX)
         .into_body()
     }
 
@@ -631,7 +631,7 @@ impl TextApp {
         .save_label(enzui_core::localization::text("text-save-1509f5"))
         .discard_label(enzui_core::localization::text("text-close-anyway-bb84f7"))
         .cancel_label(enzui_core::localization::text("text-cancel-19766e"))
-        .id_prefix("text-app-close-confirm")
+        .id_prefix(crate::dialog_focus::TAB_CLOSE_ID_PREFIX)
         .into_surface()
     }
 }
