@@ -290,7 +290,6 @@ fn saving_mixed_line_endings_keeps_the_most_frequent_one() {
     });
 }
 
-
 #[test]
 fn tab_close_confirm_save_writes_file_and_closes_tab_and_cancel_keeps_it() {
     crate::test_fixture::with_locale(|| {

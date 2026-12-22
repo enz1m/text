@@ -373,7 +373,6 @@ fn normal_edit_waits_for_recovery_debounce_instead_of_immediate_retry_tick() {
     });
 }
 
-
 #[test]
 fn recovered_buffer_syncs_status_bar_caret_readout() {
     crate::test_fixture::with_locale(|| {

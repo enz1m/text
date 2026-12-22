@@ -469,7 +469,9 @@ fn edits_and_reads_require_explicit_document_identity() {
     assert!(serde_json::from_value::<InsertArgs>(json!({"text":"test"})).is_err());
     assert!(serde_json::from_value::<DocumentArgs>(json!({})).is_err());
     let reg = registry();
-    let append = reg.descriptor("append_text").expect("append_text registered");
+    let append = reg
+        .descriptor("append_text")
+        .expect("append_text registered");
     assert_eq!(append.risk, FunctionRisk::Mutating);
     assert_eq!(append.allowed_consent, vec![ConsentScope::Once]);
     assert!(append.input_schema.get("oneOf").is_none());

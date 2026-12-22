@@ -797,9 +797,8 @@ mod save_as_close_after_save_tests {
         let mut app = TextApp::for_test();
         let tab_id = app.model.active_tab_id.clone();
         app.close_after_save = Some(tab_id);
-        let finish = app.finish_pick_save(PortalOutcome::Completed(FileResult {
-            uris: Vec::new(),
-        }));
+        let finish =
+            app.finish_pick_save(PortalOutcome::Completed(FileResult { uris: Vec::new() }));
         assert!(matches!(finish, SaveAsFinish::Failed));
         assert!(
             app.close_after_save.is_none(),
