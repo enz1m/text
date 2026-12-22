@@ -120,7 +120,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         object_schema(json!({}), &[]),
         document_id_result(),
         FunctionRisk::Mutating,
-        scopes.clone(),
+        scopes,
     );
     let switch = FunctionSpec::new(
         "switch_document",

@@ -316,17 +316,19 @@ use model::{Model, Tab};
 use settings::FontSizeScale;
 use shell::nav_from_settings;
 
+#[cfg(feature = "center")]
+fn export_agent_manifest() {
+    use std::io::Write;
+    let bytes = enzui_agent::center::installed::manifest(&center::registry(), center::metadata())
+        .expect("valid Text tool catalog");
+    std::io::stdout().write_all(&bytes).expect("write catalog");
+}
+
 fn main() -> iced::Result {
     #[cfg(feature = "center")]
     if let Some(flag) = std::env::args_os().nth(1) {
         if flag == "--export-agent-manifest" {
-            use std::io::Write;
-            let bytes = enzui_agent::center::installed::manifest(
-                &center::registry(),
-                center::metadata(),
-            )
-            .expect("valid Text tool catalog");
-            std::io::stdout().write_all(&bytes).expect("write catalog");
+            export_agent_manifest();
             return Ok(());
         }
         // Document tools require an open editor and must never create a hidden document.
