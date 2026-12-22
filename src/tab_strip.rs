@@ -92,7 +92,7 @@ impl TextApp {
                     .fill_width(true)
                     .workspace_accent(accent);
                     let bounded = container(cell)
-                        .height(enzui_widgets::window_controls::DEFAULT_CONTROL_SIZE)
+                        .height(enzui_widgets::window_controls::default_control_size())
                         .width(width)
                         .padding(iced::Padding::ZERO.right(2.0));
                     let described = enzui_widgets::tooltip::enz_tooltip(

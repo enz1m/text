@@ -352,7 +352,7 @@ impl TextApp {
     }
 
     pub(crate) fn view_stats_dialog(&self, tab: &Tab) -> Element<'_, Message> {
-        use enzui_widgets::modal_surface::{CLOSE_CONTROL_SIZE, close_inset};
+        use enzui_widgets::modal_surface::{close_control_size, close_inset};
 
         let pal = self.palette();
         let sp = self.spacing();
@@ -367,7 +367,7 @@ impl TextApp {
                 .color(pal.text)
                 .heading(HeadingLevel::Page),
             )
-            .height(Length::Shrink.min(CLOSE_CONTROL_SIZE))
+            .height(Length::Shrink.min(close_control_size()))
             .align_y(iced::Alignment::Center)
             .into()
         };
