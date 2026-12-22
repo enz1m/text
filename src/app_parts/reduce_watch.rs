@@ -77,7 +77,13 @@ impl TextApp {
         // The unfocused interval may have hidden an outside change for
         // seconds; show it as soon as the user looks again.
         if regained {
-            self.begin_watcher_batch()
+            let folders = self.workspaces.expanded_directories();
+            let mut reads: Vec<_> = folders
+                .into_iter()
+                .map(|folder| self.begin_workspace_read(folder))
+                .collect();
+            reads.push(self.begin_watcher_batch());
+            Task::batch(reads)
         } else {
             Task::none()
         }

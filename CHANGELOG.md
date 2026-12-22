@@ -8,6 +8,7 @@
 - A write-protected file is no longer replaced when you save.
 - The message about a failed save goes away when you save again.
 - When an open file is deleted or moved, Text says so, offers to save it again, and asks before closing the tab.
+- Workspace folders show files that were added, renamed or removed when you come back to Text, open the folder or save a new file.
 - Saving a file that has several names (hard links) explains why it was refused.
 
 ## 0.1.29 — 2026-12-22

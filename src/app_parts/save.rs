@@ -333,6 +333,15 @@ impl TextApp {
                 tab.detected_line_ending = tab.line_ending;
                 let rebinding = rebind.is_some();
                 if let Some(path) = rebind {
+                    let folder = self
+                        .workspaces
+                        .expanded_directories()
+                        .into_iter()
+                        .find(|folder| Some(folder.as_path()) == path.parent());
+                    if let Some(folder) = folder {
+                        let read = self.begin_workspace_read(folder);
+                        self.deferred_tasks.push(read);
+                    }
                     // Save As rebinds only on success: a tab that could not be
                     // written must still point at the file it came from.
                     let tab = &mut self.model.tabs[index];

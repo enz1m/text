@@ -93,6 +93,52 @@ pub(crate) enum DirectoryLoad {
     Error(DirectoryError),
 }
 
+impl DirectoryLoad {
+    fn begin_read(&mut self) {
+        if matches!(self, Self::Unread) {
+            *self = Self::Loading;
+        }
+    }
+
+    // Folders that are still there keep their expansion and children.
+    fn install(&mut self, payload: &mut Option<Self>) -> bool {
+        if matches!(self, Self::Unread) {
+            return false;
+        }
+        let Some(mut load) = payload.take() else {
+            return false;
+        };
+        if let (Self::Loaded(old, _), Self::Loaded(new, _)) = (&mut *self, &mut load) {
+            let mut open: std::collections::HashMap<_, _> = old
+                .drain(..)
+                .filter(|entry| entry.kind == EntryKind::Directory)
+                .map(|entry| (entry.path, (entry.expanded, entry.children)))
+                .collect();
+            for entry in new
+                .iter_mut()
+                .filter(|entry| entry.kind == EntryKind::Directory)
+            {
+                if let Some((expanded, children)) = open.remove(&entry.path) {
+                    entry.expanded = expanded;
+                    entry.children = children;
+                }
+            }
+        }
+        *self = load;
+        true
+    }
+
+    fn push_expanded(&self, paths: &mut Vec<PathBuf>) {
+        let Self::Loaded(entries, _) = self else {
+            return;
+        };
+        for entry in entries.iter().filter(|entry| entry.expanded) {
+            paths.push(entry.path.clone());
+            entry.children.push_expanded(paths);
+        }
+    }
+}
+
 // Why one directory could not be listed, in terms a user can act on.
 //
 // The errno mapping is the shared
@@ -377,8 +423,8 @@ impl WorkspaceState {
         self.invalidate_rows();
     }
 
-    // Flip a branch's `expanded` flag and, on its first expansion, mark its
-    // children `Loading` and return the path to read.
+    // Flip a branch's `expanded` flag and, when it opens, return the path to
+    // read. Children read before stay visible until the new listing arrives.
     //
     // `Some(path)` must be read on the app's bounded blocking owner and
     // completed through [`apply_directory_load`](Self::apply_directory_load);
@@ -396,8 +442,8 @@ impl WorkspaceState {
             .find(|workspace| workspace.root == path)
         {
             workspace.expanded = !workspace.expanded;
-            if workspace.expanded && matches!(workspace.children, DirectoryLoad::Unread) {
-                workspace.children = DirectoryLoad::Loading;
+            if workspace.expanded {
+                workspace.children.begin_read();
                 return Some(workspace.root.clone());
             }
             // Collapsing mid-read drops the eventual payload so a re-expand
@@ -415,6 +461,18 @@ impl WorkspaceState {
         None
     }
 
+    // The open folders whose listing may be out of date.
+    pub(crate) fn expanded_directories(&self) -> Vec<PathBuf> {
+        let mut paths = Vec::new();
+        for workspace in &self.workspaces {
+            if workspace.expanded {
+                paths.push(workspace.root.clone());
+                workspace.children.push_expanded(&mut paths);
+            }
+        }
+        paths
+    }
+
     pub(crate) fn apply_directory_load(&mut self, path: &Path, load: DirectoryLoad) -> bool {
         let installed = self.apply_directory_load_inner(path, load);
         if installed {
@@ -427,13 +485,7 @@ impl WorkspaceState {
         let mut carrier = Some(load);
         for workspace in &mut self.workspaces {
             if workspace.root == path {
-                if matches!(workspace.children, DirectoryLoad::Loading)
-                    && let Some(new_load) = carrier.take()
-                {
-                    workspace.children = new_load;
-                    return true;
-                }
-                return false;
+                return workspace.children.install(&mut carrier);
             }
             if apply_load_entry(&mut workspace.children, path, &mut carrier) {
                 return true;
@@ -525,8 +577,8 @@ fn begin_toggle_entry(load: &mut DirectoryLoad, path: &Path) -> Option<PathBuf> 
     for entry in entries {
         if entry.path == path && entry.kind == EntryKind::Directory {
             entry.expanded = !entry.expanded;
-            if entry.expanded && matches!(entry.children, DirectoryLoad::Unread) {
-                entry.children = DirectoryLoad::Loading;
+            if entry.expanded {
+                entry.children.begin_read();
                 return Some(entry.path.clone());
             }
             if !entry.expanded && matches!(entry.children, DirectoryLoad::Loading) {
@@ -551,13 +603,7 @@ fn apply_load_entry(
     };
     for entry in entries {
         if entry.path == path && entry.kind == EntryKind::Directory {
-            if matches!(entry.children, DirectoryLoad::Loading)
-                && let Some(new_load) = payload.take()
-            {
-                entry.children = new_load;
-                return true;
-            }
-            return false;
+            return entry.children.install(payload);
         }
         if apply_load_entry(&mut entry.children, path, payload) {
             return true;
@@ -688,4 +734,36 @@ pub(crate) fn workspace_key(root: &Path) -> String {
 
 fn path_key(path: &Path) -> String {
     format!("path:{}", path.display())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_listing_keeps_open_folders_and_drops_deleted_files() {
+        let dir = crate::test_support::TempDir::new();
+        let root = dir.0.clone();
+        let sub = root.join("sub");
+        std::fs::create_dir(&sub).unwrap();
+        let _ = dir.write("old", b"");
+        let _ = dir.write("sub/inner", b"");
+        let mut workspaces = WorkspaceState::default();
+        assert!(workspaces.add(root.clone()));
+        for folder in [&root, &sub] {
+            let pending = workspaces.begin_toggle(folder).unwrap();
+            assert!(workspaces.apply_directory_load(folder, read_directory(&pending)));
+        }
+
+        std::fs::remove_file(root.join("old")).unwrap();
+        let _ = dir.write("new", b"");
+        assert_eq!(workspaces.expanded_directories(), [root.clone(), sub]);
+        assert!(workspaces.apply_directory_load(&root, read_directory(&root)));
+        let labels: Vec<_> = workspaces
+            .rows()
+            .iter()
+            .map(|row| row.label.clone())
+            .collect();
+        assert_eq!(labels[1..], ["sub", "inner", "new"]);
+    }
 }
