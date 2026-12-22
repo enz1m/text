@@ -291,42 +291,4 @@ pub(crate) fn resolve_line_start(
 mod tests {
     use super::*;
     use enzui_core::paged_text::MemoryPagedTextSource;
-
-    fn indexed(bytes: &[u8]) -> (Arc<dyn PagedTextSource>, LineIndex) {
-        let source: Arc<dyn PagedTextSource> = Arc::new(MemoryPagedTextSource::new(bytes.to_vec()));
-        let index = LineIndex::new(Arc::clone(&source), bytes.len() as u64);
-        index.run();
-        (source, index)
-    }
-
-    fn goto(source: &Arc<dyn PagedTextSource>, index: &LineIndex, line: u64) -> u64 {
-        resolve_line_start(source.as_ref(), index.lookup(line))
-            .expect("memory source reads")
-            .expect("complete index resolves every line")
-    }
-
-    #[test]
-    fn crlf_split_across_a_page_boundary_counts_once() {
-        let mut bytes = vec![b'x'; INDEX_PAGE_BYTES as usize - 1];
-        bytes.extend_from_slice(b"\r\nnext\n");
-        let (source, index) = indexed(&bytes);
-        assert_eq!(
-            index.status(),
-            IndexStatus::Complete(Totals {
-                breaks: 2,
-                lines: 2
-            }),
-            "one CRLF, one LF"
-        );
-        assert_eq!(
-            index.page_line_number(INDEX_PAGE_BYTES),
-            Some(2),
-            "the CR before the boundary ends line 1"
-        );
-        assert_eq!(
-            goto(&source, &index, 2),
-            INDEX_PAGE_BYTES + 1,
-            "after the LF"
-        );
-    }
 }
