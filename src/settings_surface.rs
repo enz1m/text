@@ -2,11 +2,10 @@ use crate::line_ending::LineEnding;
 use crate::*;
 use enzui_widgets::combo_box::enz_combo_box;
 use enzui_widgets::modal_host::{ModalPresentation, ModalPresentationKey, SurfacePlacement};
-use enzui_widgets::preferences_group::enz_preferences_group;
 use enzui_widgets::preferences_row::enz_preferences_row;
+use enzui_widgets::row_card::{enz_row_card, enz_row_page, enz_row_section};
 use enzui_widgets::settings_dialog::{
-    DialogSize, EnzSettingsPresentation, SettingsPage, enz_settings_dialog,
-    enz_settings_presentation_for,
+    EnzSettingsPresentation, SettingsPage, enz_settings_dialog, enz_settings_presentation_for,
 };
 use iced::widget::column;
 
@@ -18,18 +17,7 @@ pub(crate) type SettingsPresentation = ModalPresentation<EnzSettingsPresentation
 impl TextApp {
     fn editor_theme_choices(&self) -> Element<'_, Message> {
         use crate::editor_theme::EditorTheme;
-        // Styled and inset like the preference rows around it (Semibold, on the
-        // rows' label edge), so it reads as one more row title.
-        let heading_inset =
-            enzui_widgets::preferences_row::PreferencesRowTokens::default().padding_x;
-        let mut grid = iced::widget::column![
-            container(
-                enz_text(crate::i18n::domain_text("Editor colours"))
-                    .size(TextSize::Body)
-                    .weight_rung(enzui_theme::WeightRung::Semibold)
-            )
-            .padding(iced::Padding::from([0.0, heading_inset]))
-        ];
+        let mut grid = column![];
         for choices in EditorTheme::ALL.chunks(4) {
             let mut line = iced::widget::row![].spacing(self.spacing().xs());
             for choice in choices {
@@ -67,7 +55,11 @@ impl TextApp {
             }
             grid = grid.push(line);
         }
-        grid.spacing(self.spacing().xs()).width(Length::Fill).into()
+        let grid = grid.spacing(self.spacing().xs()).width(Length::Fill);
+        let padding = enzui_widgets::preferences_row::PreferencesRowTokens::default().padding_x;
+        container(grid)
+            .padding([self.spacing().xs(), padding])
+            .into()
     }
 
     pub(crate) fn sync_settings_presentation(&mut self) {
@@ -145,9 +137,11 @@ impl TextApp {
     fn settings_control_row<'a>(
         &'a self,
         label: String,
+        icon: &'static str,
         control: Element<'a, Message>,
     ) -> Element<'a, Message> {
         enz_preferences_row(label)
+            .icon(icon)
             .control(control)
             .accessory_width(176.0)
             .label_min_width(80.0)
@@ -156,22 +150,26 @@ impl TextApp {
 
     pub(crate) fn view_settings_dialog(&self) -> Element<'_, Message> {
         let pal = self.palette();
-        let sp = self.spacing();
-        let ty = self.typography();
         let st = &self.model.settings;
-        let toggle_row =
-            |title: String, checked: bool, msg: fn(bool) -> Message| -> Element<Message> {
-                enz_preferences_row(title)
-                    .switch(checked, msg)
-                    .switch_hover(false)
-                    .into_element()
-            };
+        let toggle_row = |title: String,
+                          icon: &'static str,
+                          checked: bool,
+                          msg: fn(bool) -> Message|
+         -> Element<Message> {
+            enz_preferences_row(title)
+                .icon(icon)
+                .switch(checked, msg)
+                .switch_hover(false)
+                .into_element()
+        };
         let toggle_row_enabled = |title: String,
+                                  icon: &'static str,
                                   checked: bool,
                                   enabled: bool,
                                   msg: fn(bool) -> Message|
          -> Element<Message> {
             enz_preferences_row(title)
+                .icon(icon)
                 .enabled(enabled)
                 .switch(checked, msg)
                 .switch_hover(false)
@@ -179,11 +177,14 @@ impl TextApp {
         };
         let toggle_row_desc = |title: String,
                                desc: String,
+                               icon: &'static str,
                                checked: bool,
                                msg: fn(bool) -> Message|
          -> Element<Message> {
             enz_preferences_row(title)
+                .icon(icon)
                 .subtitle(desc)
+                .subtitle_wrap(true)
                 .switch(checked, msg)
                 .switch_hover(false)
                 .into_element()
@@ -214,6 +215,7 @@ impl TextApp {
         .into_element();
         let font_row = self.settings_control_row(
             enzui_core::localization::text("text-font-size-6d784d"),
+            "a-large-small",
             font_select,
         );
         let endings = [LineEnding::Lf, LineEnding::Crlf];
@@ -248,76 +250,71 @@ impl TextApp {
         )
         .id(iced::advanced::widget::Id::new(LINE_ENDING_GROUP_ID))
         .into_element();
-        let encoding_row = column![
-            self.settings_control_row(
-                enzui_core::localization::text("text-line-endings-c948fb"),
-                ending_select
+        let line_endings = self.settings_control_row(
+            enzui_core::localization::text("text-line-endings-c948fb"),
+            "corner-down-left",
+            ending_select,
+        );
+        let encoding = self.settings_control_row(
+            enzui_core::localization::text("text-encoding-4d25a4"),
+            "binary",
+            enz_text("UTF-8")
+                .size(TextSize::Body)
+                .color(pal.text_muted)
+                .into(),
+        );
+        let view = vec![
+            font_row,
+            toggle_row_desc(
+                enzui_core::localization::text("text-show-line-numbers-d03262"),
+                enzui_core::localization::text("text-display-a-left-gutter-with-1-based-fdd2bd"),
+                "list-ordered",
+                st.show_line_numbers,
+                |_| Message::ToggleLineNumbers,
             ),
-            self.settings_control_row(
-                enzui_core::localization::text("text-encoding-4d25a4"),
-                enz_text("UTF-8")
-                    .size(TextSize::Body)
-                    .color(pal.text_muted)
-                    .into()
+            toggle_row_enabled(
+                enzui_core::localization::text("text-word-wrap-9e210f"),
+                "text-wrap",
+                st.word_wrap,
+                self.model
+                    .active_tab()
+                    .supports(large_doc::Capability::WordWrap),
+                |_| Message::ToggleWordWrap,
             ),
-        ]
-        .spacing(sp.sm());
+            toggle_row_desc(
+                enzui_core::localization::text("text-show-live-counts-3ceeee"),
+                enzui_core::localization::text("text-character-word-and-line-counts-in-the-cbbeab"),
+                "hash",
+                st.show_counts,
+                |_| Message::ToggleCounts,
+            ),
+            toggle_row(
+                enzui_core::localization::text("text-restore-previous-session-f688f5"),
+                "history",
+                st.restore_session,
+                |_| Message::ToggleRestoreSession,
+            ),
+        ];
+        let group = enz_row_page([
+            enz_row_card(view.into_iter().enumerate()),
+            enz_row_section(enz_row_card([(0, self.editor_theme_choices())]))
+                .title(crate::i18n::domain_text("Editor colours"))
+                .into_element(),
+            enz_row_card([(0, line_endings), (1, encoding)]),
+        ]);
 
-        let group = enz_preferences_group(
-            column![
-                toggle_row_desc(
-                    enzui_core::localization::text("text-show-line-numbers-d03262"),
-                    enzui_core::localization::text(
-                        "text-display-a-left-gutter-with-1-based-fdd2bd"
-                    ),
-                    st.show_line_numbers,
-                    |_| Message::ToggleLineNumbers,
-                ),
-                toggle_row_enabled(
-                    enzui_core::localization::text("text-word-wrap-9e210f"),
-                    st.word_wrap,
-                    self.model
-                        .active_tab()
-                        .supports(large_doc::Capability::WordWrap),
-                    |_| Message::ToggleWordWrap,
-                ),
-                toggle_row_desc(
-                    enzui_core::localization::text("text-show-live-counts-3ceeee"),
-                    enzui_core::localization::text(
-                        "text-character-word-and-line-counts-in-the-cbbeab"
-                    ),
-                    st.show_counts,
-                    |_| Message::ToggleCounts,
-                ),
-                toggle_row(
-                    enzui_core::localization::text("text-restore-previous-session-f688f5"),
-                    st.restore_session,
-                    |_| { Message::ToggleRestoreSession }
-                ),
-                font_row,
-                self.editor_theme_choices(),
-                encoding_row,
-            ]
-            .spacing(sp.sm()),
-        )
-        .spacing_scale(sp)
-        .typography_scale(ty);
-
-        let _ = (pal, ty);
         let window = self.settings_window_size();
         // Shared-host surfaces must branch explicitly because `into_surface` ignores presentation.
         let builder = enz_settings_dialog::<Message>(true, window)
             .title(enzui_core::localization::text("text-settings-74a883"))
-            // The framework's dialog title, as every other app's settings use.
-            .title_typography(ty)
-            .size(DialogSize::Compact)
-            .fit_content(true)
+            .page_sidebar()
             .presentation(self.settings_builder_presentation())
             .page(
                 SettingsPage::new(
                     "general",
                     enzui_core::localization::text("text-general-c910d4"),
-                ),
+                )
+                .icon("settings"),
                 group,
             )
             .page_lazy(enzui_widgets::about_dialog::about_page(), || {

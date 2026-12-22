@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings has its pages in a sidebar, with the editor colors in a group of their own.
+
 ## 0.1.29 — 2026-12-22
 
 - Closing a tab with unsaved changes now offers Save, and pressing Enter in that dialog no longer throws your changes away.
