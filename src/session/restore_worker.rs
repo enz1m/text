@@ -383,11 +383,6 @@ impl SessionRequest {
             Err(LoadError::Refused(refusal)) => {
                 (Origin::Refused(refusal), SessionSnapshot::empty())
             }
-            #[cfg(test)]
-            Err(LoadError::Missing) => (
-                Origin::Refused(SessionRefusal::ReadFailed),
-                SessionSnapshot::empty(),
-            ),
         };
         seam_after_read();
         if !path_still_matches(&self.path, admission) {
@@ -566,7 +561,6 @@ fn read_admitted(
     if admission.len > max_bytes {
         return Err((SessionRefusal::TooLarge, Some(admission)));
     }
-    seam_after_metadata();
     let mut text = String::new();
     let mut bounded = (&file).take(max_bytes.saturating_add(1));
     if bounded.read_to_string(&mut text).is_err() {

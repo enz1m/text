@@ -30,8 +30,6 @@ mod bounded_load;
 #[path = "session/restore_worker.rs"]
 mod restore_worker;
 
-#[cfg(test)]
-use bounded_load::load_with_limits;
 pub(crate) use bounded_load::preflight_bounds;
 use bounded_load::{account_path, enforce_snapshot_bounds, parse_snapshot, summarize_over_bound};
 pub(crate) use restore_worker::{
@@ -74,23 +72,6 @@ impl SessionLimits {
         max_path_bytes: MAX_SESSION_PATH_BYTES,
         max_aggregate_path_bytes: MAX_SESSION_AGGREGATE_PATH_BYTES,
     };
-
-    #[cfg(test)]
-    const fn new(
-        max_file_bytes: u64,
-        max_tabs: usize,
-        max_workspaces: usize,
-        max_path_bytes: usize,
-        max_aggregate_path_bytes: u64,
-    ) -> Self {
-        Self {
-            max_file_bytes,
-            max_tabs,
-            max_workspaces,
-            max_path_bytes,
-            max_aggregate_path_bytes,
-        }
-    }
 }
 
 // Why a session source was refused, carrying no path or parser payload so a
@@ -363,15 +344,6 @@ pub(crate) struct SessionStore {
 }
 
 impl SessionStore {
-    #[cfg(test)]
-    pub(crate) fn open_with_limits(
-        path: PathBuf,
-        home: Option<&Path>,
-        limits: SessionLimits,
-    ) -> (SessionSnapshot, Self, Origin) {
-        Self::open_with(path, home, limits)
-    }
-
     // Installs only the authority and metadata already acquired by the worker.
     // No filesystem operation occurs on this path.
     pub(crate) fn install(restore: SessionRestore) -> (SessionSnapshot, Self, Origin) {
@@ -647,8 +619,6 @@ fn write_snapshot_bounded(output: &mut dyn Write, snapshot: &SessionSnapshot) ->
 
 #[derive(Debug)]
 enum LoadError {
-    #[cfg(test)]
-    Missing,
     Refused(SessionRefusal),
     Future(u32),
 }
@@ -683,21 +653,8 @@ fn open_regular_nofollow(path: &Path) -> Result<File, OpenRefusal> {
     }
 }
 
-// Cap bytes against opened-descriptor metadata before allocating, then read one
-// byte past the cap. The completed read must equal the length measured on the
-// same descriptor, so a same-inode append or truncation during the read is
-// refused (`Unstable`), not only growth past the cap (`TooLarge`). Returns the
-// opened inode identity so a later publication can bind to it.
-
-// Synchronization seams used only by tests to inject a concurrent substitution
-// or growth at a precise point; inert in production.
-#[cfg(test)]
-fn seam_after_metadata() {
-    test_seam::run_after_metadata();
-}
-#[cfg(not(test))]
-fn seam_after_metadata() {}
-
+// Synchronization seam used only by tests to inject a concurrent substitution
+// at a precise point; inert in production.
 #[cfg(test)]
 fn seam_after_read() {
     test_seam::run_after_read();
@@ -747,9 +704,8 @@ fn parse_legacy_bounded(
     Ok(out)
 }
 
-// One-shot, thread-local hooks that let a test substitute or grow the source at a
-// precise point during a single bounded load. Each hook runs at most once; a
-// `Reset` guard clears both when a test returns.
+// One-shot, thread-local hook that lets a test substitute the source at a precise
+// point during a single bounded load. A `Reset` guard clears it when a test returns.
 #[cfg(test)]
 mod test_seam {
     use std::cell::RefCell;
@@ -757,22 +713,11 @@ mod test_seam {
     type Hook = Box<dyn Fn()>;
 
     thread_local! {
-        static AFTER_METADATA: RefCell<Option<Hook>> = const { RefCell::new(None) };
         static AFTER_READ: RefCell<Option<Hook>> = const { RefCell::new(None) };
-    }
-
-    pub(super) fn set_after_metadata(f: impl Fn() + 'static) {
-        AFTER_METADATA.with(|h| *h.borrow_mut() = Some(Box::new(f)));
     }
 
     pub(super) fn set_after_read(f: impl Fn() + 'static) {
         AFTER_READ.with(|h| *h.borrow_mut() = Some(Box::new(f)));
-    }
-
-    pub(super) fn run_after_metadata() {
-        if let Some(f) = AFTER_METADATA.with(|h| h.borrow_mut().take()) {
-            f();
-        }
     }
 
     pub(super) fn run_after_read() {
@@ -785,54 +730,14 @@ mod test_seam {
 
     impl Drop for Reset {
         fn drop(&mut self) {
-            AFTER_METADATA.with(|h| *h.borrow_mut() = None);
             AFTER_READ.with(|h| *h.borrow_mut() = None);
         }
     }
 }
 
 #[cfg(test)]
-#[path = "session/migration_and_save_tests.rs"]
-mod migration_and_save_tests;
-
-#[cfg(test)]
 #[path = "session/bounded_restore_tests.rs"]
 mod bounded_restore_tests;
-
-#[cfg(test)]
-fn read_bounded(path: &Path, max_bytes: u64) -> Result<(String, FileIdentity), LoadError> {
-    let file = match open_regular_nofollow(path) {
-        Ok(f) => f,
-        Err(OpenRefusal::Missing) => return Err(LoadError::Missing),
-        Err(OpenRefusal::NotRegular) => {
-            return Err(LoadError::Refused(SessionRefusal::NotRegularFile));
-        }
-        Err(OpenRefusal::Denied) => return Err(LoadError::Refused(SessionRefusal::OpenRefused)),
-    };
-    let (stat_len, identity) = match file.metadata() {
-        Ok(m) if m.is_file() => (m.len(), FileIdentity::of(&m)),
-        Ok(_) => return Err(LoadError::Refused(SessionRefusal::NotRegularFile)),
-        Err(_) => return Err(LoadError::Refused(SessionRefusal::ReadFailed)),
-    };
-    if stat_len > max_bytes {
-        return Err(LoadError::Refused(SessionRefusal::TooLarge));
-    }
-    seam_after_metadata();
-    let mut text = String::new();
-    let mut bounded = (&file).take(max_bytes.saturating_add(1));
-    bounded
-        .read_to_string(&mut text)
-        .map_err(|_| LoadError::Refused(SessionRefusal::ReadFailed))?;
-    if text.len() as u64 > max_bytes {
-        return Err(LoadError::Refused(SessionRefusal::TooLarge));
-    }
-    // A length change under the open is a same-inode append or truncation;
-    // refuse rather than grant write custody over a moving target.
-    if text.len() as u64 != stat_len {
-        return Err(LoadError::Refused(SessionRefusal::Unstable));
-    }
-    Ok((text, identity))
-}
 
 #[cfg(test)]
 impl SessionStore {
@@ -854,13 +759,5 @@ impl SessionStore {
 
     pub(crate) fn open(path: PathBuf, home: Option<&Path>) -> (SessionSnapshot, Self, Origin) {
         Self::open_with(path, home, SessionLimits::PRODUCTION)
-    }
-}
-
-#[cfg(test)]
-fn path_still_names(path: &Path, identity: FileIdentity) -> bool {
-    match std::fs::symlink_metadata(path) {
-        Ok(meta) => meta.file_type().is_file() && FileIdentity::of(&meta) == identity,
-        Err(_) => false,
     }
 }

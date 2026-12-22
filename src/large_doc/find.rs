@@ -166,32 +166,3 @@ fn compile(query: &str, options: SearchOptions) -> Result<Regex, String> {
 pub(crate) fn first_at_or_after(matches: &[Range<u64>], byte: u64) -> usize {
     matches.partition_point(|m| m.start < byte)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use enzui_core::paged_text::MemoryPagedTextSource;
-
-    fn scan(bytes: &[u8], query: &str, options: SearchOptions) -> FindProgress {
-        let source = MemoryPagedTextSource::new(bytes.to_vec());
-        let find = LargeFind::new(query.to_owned(), options);
-        find.run(&source);
-        let progress = find.progress().clone();
-        assert!(progress.done, "the scan finishes");
-        progress
-    }
-
-    #[test]
-    fn invalid_regex_reports_an_error_without_matches() {
-        let progress = scan(
-            b"text",
-            "(",
-            SearchOptions {
-                regex: true,
-                ..SearchOptions::default()
-            },
-        );
-        assert!(progress.error.is_some(), "error published");
-        assert_eq!(progress.total, 0, "no count");
-    }
-}

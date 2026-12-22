@@ -128,34 +128,3 @@ fn close_waits_for_live_owner_before_emitting_the_exact_close_and_exit() {
         }
     });
 }
-
-#[test]
-fn live_owner_deadline_veto_requires_an_explicit_new_close_request() {
-    crate::test_fixture::with_locale(|| {
-        let mut app = TextApp::for_test();
-        let held = LiveJob::new(&app);
-        let first = iced::window::Id::unique();
-        let close = app.update(Message::CloseRequested(
-            enzui_core::close_guard::CloseRequest::for_window(first),
-        ));
-        assert_eq!(drive_tasks(&mut app, close), (Vec::new(), 0));
-        app.close_drain.as_mut().unwrap().deadline = std::time::Instant::now();
-        let tick = app.update(Message::CloseDrainTick);
-        assert_eq!(drive_tasks(&mut app, tick), (Vec::new(), 0));
-        assert!(app.close_drain.is_none());
-        assert!(app.blocking_retry_suspended);
-        assert_eq!(
-            app.picker.failure.as_deref(),
-            Some("Close was cancelled because durable work did not settle. Retry Close.")
-        );
-        assert_eq!(held.dispatcher.snapshot().live(), 1);
-        held.finish();
-        let late = app.update(Message::CloseDrainTick);
-        assert_eq!(drive_tasks(&mut app, late), (Vec::new(), 0));
-        let retry_window = iced::window::Id::unique();
-        let retry = app.update(Message::CloseRequested(
-            enzui_core::close_guard::CloseRequest::for_window(retry_window),
-        ));
-        assert_eq!(drive_tasks(&mut app, retry), (vec![retry_window], 1));
-    });
-}

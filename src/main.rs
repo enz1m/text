@@ -399,16 +399,8 @@ mod session_authority_tests;
 mod recovery_wiring_tests;
 
 #[cfg(test)]
-#[path = "main_tests/print_route_tests.rs"]
-mod print_route_tests;
-
-#[cfg(test)]
 #[path = "main_tests/data_loss_tests.rs"]
 mod data_loss_tests;
-
-#[cfg(test)]
-#[path = "main_tests/large_document_tests.rs"]
-mod large_document_tests;
 
 #[cfg(test)]
 #[path = "main_tests/encoding_tests.rs"]

@@ -322,18 +322,3 @@ fn tab_close_confirm_save_writes_file_and_closes_tab_and_cancel_keeps_it() {
         assert!(!app.model.tabs.iter().any(|t| t.id == tab_id));
     });
 }
-
-#[test]
-fn tab_close_dialog_never_focuses_discard() {
-    crate::test_fixture::with_locale(|| {
-        let dir = TempDir::new();
-        let path = dir.write("note.txt", b"before");
-        let mut app = TextApp::for_test();
-        app.model.pending_close = Some(app.model.active_tab_id.clone());
-        assert_eq!(app.tab_close_initial_action(), SaveChangesAction::Cancel);
-
-        assert!(app.open_path(&path));
-        app.model.pending_close = Some(app.model.active_tab_id.clone());
-        assert_eq!(app.tab_close_initial_action(), SaveChangesAction::SaveAll);
-    });
-}

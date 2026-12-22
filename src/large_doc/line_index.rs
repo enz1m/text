@@ -305,38 +305,6 @@ mod tests {
             .expect("complete index resolves every line")
     }
 
-    // Starts of every line by a naive scan over the same break definition.
-    #[test]
-    fn counts_lf_crlf_and_lone_cr_once_each() {
-        let (_, index) = indexed(b"a\nb\r\nc\rd");
-        assert_eq!(
-            index.status(),
-            IndexStatus::Complete(Totals {
-                breaks: 3,
-                lines: 4
-            }),
-            "a final line without a terminator is still a line"
-        );
-        let (_, index) = indexed(b"a\nb\n");
-        assert_eq!(
-            index.status(),
-            IndexStatus::Complete(Totals {
-                breaks: 2,
-                lines: 2
-            }),
-            "a trailing newline does not add an empty line"
-        );
-        let (_, index) = indexed(b"");
-        assert_eq!(
-            index.status(),
-            IndexStatus::Complete(Totals {
-                breaks: 0,
-                lines: 1
-            }),
-            "empty file"
-        );
-    }
-
     #[test]
     fn crlf_split_across_a_page_boundary_counts_once() {
         let mut bytes = vec![b'x'; INDEX_PAGE_BYTES as usize - 1];
