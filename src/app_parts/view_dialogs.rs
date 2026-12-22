@@ -67,11 +67,9 @@ impl TextApp {
             .sizing(self.themes.theme().sizing)
             .typography(self.themes.theme().typography)
             .spacing_scale(sp)
-            // Markdown's only preview switch must remain reachable on compact
-            // windows; the complete readout can yield to its footer actions.
-            .leading_priority(if tab.is_markdown() { 1 } else { 2 })
-            .trailing_priority(if tab.is_markdown() { 2 } else { 1 })
-            .trailing_atomic(true)
+            // In a narrow window the readout yields first, then the last actions.
+            .leading_priority(1)
+            .trailing_priority(2)
             // Embedded: no paint of its own, ink resolved against
             // `palette.background`. `Color::TRANSPARENT` would resolve ink against
             // black and pick light ink on a light theme.
