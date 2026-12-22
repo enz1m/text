@@ -203,6 +203,7 @@ impl TextApp {
             |_| Message::NoOp,
         )
         .aria_label(enzui_core::localization::text("text-font-size-6d784d"))
+        .size(enzui_widgets::text_field::TextFieldSize::Sm)
         .width(Length::Fixed(176.0))
         .on_select_index(|index| {
             Message::SetFontSize(
@@ -235,6 +236,7 @@ impl TextApp {
             |_| Message::NoOp,
         )
         .aria_label(enzui_core::localization::text("text-line-endings-c948fb"))
+        .size(enzui_widgets::text_field::TextFieldSize::Sm)
         .width(Length::Fixed(176.0))
         .on_select_index(|index| {
             Message::SetLineEnding(if index == 1 {
