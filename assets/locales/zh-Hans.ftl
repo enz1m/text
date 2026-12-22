@@ -450,3 +450,6 @@ text-recovery-large-limit-body = 超过 { $limit } 的文档不会为崩溃恢�
 text-recovery-record-limit-title = 部分未保存的更改无法恢复
 text-recovery-record-limit-body = 仅为最近编辑的 { $limit } 个文档备份崩溃恢复数据。请经常保存以保留编辑。
 text-line-ending-mixed-saves-as = 混合 → { $ending }
+text-file-deleted-title = 文件已不在磁盘上
+text-file-deleted-body = 保存以保留此文本。
+text-save-refused-other-names = 此文件还有其他名称（硬链接），它们会保留旧文本，因此未保存。请使用“另存为”保存副本。

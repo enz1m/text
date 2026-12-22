@@ -450,3 +450,6 @@ text-recovery-large-limit-body = Documents over { $limit } aren't backed up for 
 text-recovery-record-limit-title = Some unsaved changes can't be recovered
 text-recovery-record-limit-body = Only the { $limit } most recently edited documents are backed up for crash recovery. Save often to keep your edits.
 text-line-ending-mixed-saves-as = Mixed → { $ending }
+text-file-deleted-title = File is no longer on disk
+text-file-deleted-body = Save to keep this text.
+text-save-refused-other-names = This file has other names (hard links) that would keep the old text, so it was not saved. Use Save As to save a copy.

@@ -450,3 +450,6 @@ text-recovery-large-limit-body = { $limit } を超えるドキュメントは、
 text-recovery-record-limit-title = 一部の保存されていない変更は復元できません
 text-recovery-record-limit-body = クラッシュ回復のためにバックアップされるのは、最後に編集された { $limit } ドキュメントのみです。編集内容を保存するには、頻繁に保存してください。
 text-line-ending-mixed-saves-as = 混合 → { $ending }
+text-file-deleted-title = ファイルはディスク上にもうありません
+text-file-deleted-body = このテキストを残すには保存してください。
+text-save-refused-other-names = このファイルには別の名前（ハードリンク）があり、そちらに古いテキストが残るため、保存しませんでした。コピーを保存するには「名前を付けて保存」を使ってください。

@@ -363,6 +363,27 @@ impl TextApp {
                 .into_element(),
             );
         }
+        if tab
+            .deletion
+            .as_ref()
+            .is_some_and(|deletion| deletion.notice)
+        {
+            let mut notice = enz_toast(
+                enzui_core::localization::text("text-file-deleted-title"),
+                Message::FileWatchDismiss,
+            )
+            .tone(ToastTone::Warning)
+            .id_prefix("text-file-deleted");
+            if tab.supports(crate::large_doc::Capability::Save) {
+                notice = notice
+                    .description(enzui_core::localization::text("text-file-deleted-body"))
+                    .action(
+                        enzui_core::localization::text("text-save-1509f5"),
+                        Message::SaveFile,
+                    );
+            }
+            notices.push(notice.into_element());
+        }
         if tab.externally_changed {
             let body = if tab.dirty {
                 enzui_core::localization::text(

@@ -442,3 +442,6 @@ text-recovery-large-limit-body = I documenti oltre { $limit } non vengono protet
 text-recovery-record-limit-title = Alcune modifiche non salvate non possono essere ripristinate
 text-recovery-record-limit-body = Solo i { $limit } documenti modificati più di recente vengono protetti per il ripristino dopo un arresto anomalo. Salva spesso per non perdere le modifiche.
 text-line-ending-mixed-saves-as = Misti → { $ending }
+text-file-deleted-title = Il file non è più sul disco
+text-file-deleted-body = Salva per conservare questo testo.
+text-save-refused-other-names = Questo file ha altri nomi (hard link) che manterrebbero il testo precedente, quindi non è stato salvato. Usa Salva come per salvare una copia.

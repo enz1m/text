@@ -29,6 +29,7 @@ impl Tab {
             language_cache: std::cell::RefCell::new(None),
             watcher: None,
             externally_changed: false,
+            deletion: None,
             loading: false,
             decoded_lossily: false,
             allow_large_edit: false,
@@ -70,6 +71,7 @@ impl Tab {
             language_cache: std::cell::RefCell::new(None),
             watcher: None,
             externally_changed: false,
+            deletion: None,
             loading: false,
             decoded_lossily: false,
             allow_large_edit: false,
@@ -106,7 +108,29 @@ impl Tab {
         if let Some(path) = &self.file_path {
             self.watcher = Some(FileWatcher::from_arc(backend, path.clone()));
             self.externally_changed = false;
+            self.deletion = None;
         }
+    }
+
+    // Text that is no longer on disk counts as unsaved, so closing asks.
+    pub(crate) fn file_was_deleted(&mut self) {
+        self.externally_changed = false;
+        self.deletion = Some(FileDeletion {
+            saved: (!self.dirty).then_some((self.snapshot_version, self.last_edit_seq)),
+            notice: true,
+        });
+        if self.supports(crate::large_doc::Capability::Save) {
+            self.dirty = true;
+        }
+    }
+
+    pub(crate) fn file_was_changed(&mut self) {
+        if let Some(deletion) = self.deletion.take()
+            && deletion.saved == Some((self.snapshot_version, self.last_edit_seq))
+        {
+            self.dirty = false;
+        }
+        self.externally_changed = true;
     }
 
     pub(crate) fn title(&self) -> String {

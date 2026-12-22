@@ -450,3 +450,6 @@ text-recovery-large-limit-body = { $limit } এর বেশি নথি ক্
 text-recovery-record-limit-title = কিছু অসংরক্ষিত পরিবর্তন পুনরুদ্ধার করা যাবে না
 text-recovery-record-limit-body = শুধুমাত্র { $limit } অতি সম্প্রতি সম্পাদিত নথি ক্র্যাশ পুনরুদ্ধারের জন্য ব্যাক আপ করা হয়েছে৷ আপনার সম্পাদনা রাখতে প্রায়ই সংরক্ষণ করুন.
 text-line-ending-mixed-saves-as = মিশ্রিত → { $ending }
+text-file-deleted-title = ফাইলটি আর ডিস্কে নেই
+text-file-deleted-body = এই লেখা রাখতে সংরক্ষণ করুন।
+text-save-refused-other-names = এই ফাইলের অন্য নামও (হার্ড লিংক) আছে, যেগুলোতে পুরোনো লেখা থেকে যেত, তাই এটি সংরক্ষণ করা হয়নি। একটি কপি সংরক্ষণ করতে “হিসাবে সংরক্ষণ করুন” ব্যবহার করুন।

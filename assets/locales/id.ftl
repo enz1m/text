@@ -450,3 +450,6 @@ text-recovery-large-limit-body = Dokumen di atas { $limit } tidak dicadangkan un
 text-recovery-record-limit-title = Beberapa perubahan yang belum disimpan tidak dapat dipulihkan
 text-recovery-record-limit-body = Hanya dokumen { $limit } yang terakhir diedit yang dicadangkan untuk pemulihan kerusakan. Simpan sesering mungkin untuk menyimpan hasil edit Anda.
 text-line-ending-mixed-saves-as = Campuran → { $ending }
+text-file-deleted-title = File tidak ada lagi di disk
+text-file-deleted-body = Simpan untuk mempertahankan teks ini.
+text-save-refused-other-names = File ini memiliki nama lain (hard link) yang akan tetap berisi teks lama, jadi tidak disimpan. Gunakan Simpan Sebagai untuk menyimpan salinan.

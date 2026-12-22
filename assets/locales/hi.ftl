@@ -450,3 +450,6 @@ text-recovery-large-limit-body = क्रैश पुनर्प्राप�
 text-recovery-record-limit-title = कुछ सहेजे न गए परिवर्तन पुनर्प्राप्त नहीं किए जा सकते
 text-recovery-record-limit-body = क्रैश पुनर्प्राप्ति के लिए केवल { $limit } सबसे हाल ही में संपादित दस्तावेज़ों का बैकअप लिया जाता है। अपने संपादनों को बनाए रखने के लिए अक्सर सहेजें।
 text-line-ending-mixed-saves-as = मिश्रित → { $ending }
+text-file-deleted-title = फ़ाइल अब डिस्क पर नहीं है
+text-file-deleted-body = यह टेक्स्ट रखने के लिए सहेजें।
+text-save-refused-other-names = इस फ़ाइल के अन्य नाम (हार्ड लिंक) भी हैं जिनमें पुराना टेक्स्ट रह जाता, इसलिए इसे सहेजा नहीं गया। प्रति सहेजने के लिए “के रूप रक्षित करें” चुनें।

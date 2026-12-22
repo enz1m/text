@@ -225,11 +225,42 @@ fn a_save_before_the_watch_poll_keeps_external_revisions_until_acknowledged() {
         let _ = crate::task_driver::update_driven(&mut app, Message::FileWatchDismiss);
 
         std::fs::remove_file(&path).unwrap();
-        refused(&mut app, "draft two", None);
-        let _ = crate::task_driver::update_driven(&mut app, Message::FileWatchDismiss);
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert!(app.model.active_tab().dirty && app.picker.failure.is_some());
+        assert!(!path.exists());
         let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
         assert!(!app.model.active_tab().dirty);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "draft two");
+    });
+}
+
+#[test]
+fn a_deleted_file_leaves_unsaved_text_until_it_is_saved_or_returns() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("note", b"only copy");
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        let probe = |app: &mut TextApp| {
+            let tab = app.model.active_tab();
+            let probe = tab.watcher.as_ref().unwrap().prepare_probe().execute();
+            let id = tab.id.clone();
+            app.observe_probe(&id, probe);
+        };
+
+        std::fs::remove_file(&path).unwrap();
+        probe(&mut app);
+        assert!(app.model.active_tab().dirty && !app.model.active_tab().externally_changed);
+
+        std::fs::write(&path, "back").unwrap();
+        probe(&mut app);
+        assert!(!app.model.active_tab().dirty && app.model.active_tab().externally_changed);
+
+        std::fs::remove_file(&path).unwrap();
+        probe(&mut app);
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert!(!app.model.active_tab().dirty);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "only copy");
     });
 }
 

@@ -450,3 +450,6 @@ text-recovery-large-limit-body = Dokumente über { $limit } werden nicht für di
 text-recovery-record-limit-title = Einige ungespeicherte Änderungen können nicht wiederhergestellt werden
 text-recovery-record-limit-body = Nur die { $limit } zuletzt bearbeiteten Dokumente werden für die Absturzwiederherstellung gesichert. Speichern Sie oft, um Ihre Änderungen zu behalten.
 text-line-ending-mixed-saves-as = Gemischt → { $ending }
+text-file-deleted-title = Datei nicht mehr auf dem Datenträger
+text-file-deleted-body = Speichern Sie, um diesen Text zu behalten.
+text-save-refused-other-names = Diese Datei hat weitere Namen (Hardlinks), die den alten Text behalten würden. Sie wurde daher nicht gespeichert. Wählen Sie „Speichern unter“, um eine Kopie zu speichern.

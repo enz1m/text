@@ -435,6 +435,14 @@ fn map_line_edit_endpoint(byte: usize, edits: &[(std::ops::Range<usize>, usize)]
     byte.saturating_add_signed(delta)
 }
 
+// The tab's file is gone from disk, so the buffer may hold the only copy.
+#[derive(Clone, Debug)]
+pub(crate) struct FileDeletion {
+    // The version and last edit that matched the file when it went away.
+    pub(crate) saved: Option<(u64, u64)>,
+    pub(crate) notice: bool,
+}
+
 pub(crate) struct Tab {
     pub id: String,
     pub content: text_editor::Content,
@@ -484,6 +492,7 @@ pub(crate) struct Tab {
     pub watcher: Option<FileWatcher>,
     // An external change was detected on disk; cleared on refresh or dismiss.
     pub externally_changed: bool,
+    pub(crate) deletion: Option<FileDeletion>,
     pub loading: bool,
     // The file is not valid UTF-8 and shows what decodes; the tab is
     // read-only so a save cannot change bytes the user never edited.

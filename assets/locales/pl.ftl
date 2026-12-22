@@ -464,3 +464,6 @@ text-recovery-large-limit-body = Dokumenty większe niż { $limit } nie są zabe
 text-recovery-record-limit-title = Niektórych niezapisanych zmian nie można odzyskać
 text-recovery-record-limit-body = Na wypadek awarii zabezpieczane są tylko ostatnio edytowane dokumenty (maks. { $limit }). Zapisuj często, aby zachować zmiany.
 text-line-ending-mixed-saves-as = Mieszane → { $ending }
+text-file-deleted-title = Pliku nie ma już na dysku
+text-file-deleted-body = Zapisz, aby zachować ten tekst.
+text-save-refused-other-names = Ten plik ma inne nazwy (twarde dowiązania), w których zostałby stary tekst, dlatego nie został zapisany. Wybierz Zapisz jako, aby zapisać kopię.

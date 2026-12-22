@@ -442,3 +442,6 @@ text-recovery-large-limit-body = Los documentos de más de { $limit } no se prot
 text-recovery-record-limit-title = Algunos cambios sin guardar no se pueden recuperar
 text-recovery-record-limit-body = Solo los { $limit } documentos editados más recientemente se protegen para la recuperación tras un fallo. Guarda a menudo para conservar los cambios.
 text-line-ending-mixed-saves-as = Mixto → { $ending }
+text-file-deleted-title = El archivo ya no está en el disco
+text-file-deleted-body = Guarda para conservar este texto.
+text-save-refused-other-names = Este archivo tiene otros nombres (enlaces duros) que conservarían el texto anterior, así que no se guardó. Usa Guardar como para guardar una copia.

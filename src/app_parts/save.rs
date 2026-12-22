@@ -349,6 +349,7 @@ impl TextApp {
                     self.model.tabs[index].dirty = false;
                     self.model.tabs[index].externally_changed = false;
                 }
+                self.model.tabs[index].deletion = None;
                 if let Some(identity) = saved_identity
                     && let Some(watcher) = &mut self.model.tabs[index].watcher
                 {
@@ -362,16 +363,25 @@ impl TextApp {
                 }
             }
             Err(error) => {
-                if let Some(found) = error.external_revision() {
-                    // Raises the change notice; Refresh reloads `found`, Dismiss
+                if error.external_revision() == Some(None) {
+                    // The message offers Save, so the notice would repeat it.
+                    let tab = &mut self.model.tabs[index];
+                    tab.file_was_deleted();
+                    if let Some(deletion) = &mut tab.deletion {
+                        deletion.notice = false;
+                    }
+                    if let Some(watcher) = &mut tab.watcher {
+                        watcher.mark_deleted();
+                    }
+                    let summary = enzui_core::localized!("text-p0-was-deleted-since-then-save-to-706197", "p0" => crate::safe_text::bounded_path(&destination));
+                    self.publish_document_failure(&error, summary);
+                } else if let Some(Some(identity)) = error.external_revision() {
+                    // Raises the change notice; Refresh reloads that revision, Dismiss
                     // makes it the revision the next save may replace.
                     let tab = &mut self.model.tabs[index];
                     tab.externally_changed = true;
                     if let Some(watcher) = &mut tab.watcher {
-                        match found {
-                            Some(identity) => watcher.acknowledge(identity),
-                            None => watcher.mark_deleted(),
-                        }
+                        watcher.acknowledge(identity);
                     }
                     let summary = enzui_core::localized!("text-p0-changed-on-disk-refresh-or-dismiss-ecd72b", "p0" => crate::safe_text::bounded_path(&destination));
                     self.publish_document_failure(&error, summary);

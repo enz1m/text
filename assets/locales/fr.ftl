@@ -442,3 +442,6 @@ text-recovery-large-limit-body = Les documents de plus de { $limit } ne sont pas
 text-recovery-record-limit-title = Certaines modifications non enregistrées ne peuvent pas être récupérées
 text-recovery-record-limit-body = Seuls les { $limit } documents modifiés le plus récemment sont sauvegardés pour la récupération après plantage. Enregistrez souvent pour conserver vos modifications.
 text-line-ending-mixed-saves-as = Mixtes → { $ending }
+text-file-deleted-title = Le fichier n’est plus sur le disque
+text-file-deleted-body = Enregistrez pour conserver ce texte.
+text-save-refused-other-names = Ce fichier a d’autres noms (liens physiques) qui garderaient l’ancien texte ; il n’a donc pas été enregistré. Choisissez « Enregistrer sous » pour enregistrer une copie.

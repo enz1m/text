@@ -442,3 +442,6 @@ text-recovery-large-limit-body = A(z) { $limit } feletti dokumentumokról nem k�
 text-recovery-record-limit-title = Egyes nem mentett módosítások nem állíthatók helyre
 text-recovery-record-limit-body = Csak a(z) { $limit } legutóbb szerkesztett dokumentumról készül biztonsági mentés összeomlás esetére. Mentsen gyakran, hogy megmaradjanak a módosítások.
 text-line-ending-mixed-saves-as = Vegyes → { $ending }
+text-file-deleted-title = A fájl már nincs a lemezen
+text-file-deleted-body = A szöveg megtartásához mentse a fájlt.
+text-save-refused-other-names = A fájlnak más nevei is vannak (hard linkek), amelyek a régi szöveget tartanák meg, ezért nem lett mentve. Másolat mentéséhez válassza a Mentés másként lehetőséget.
