@@ -180,7 +180,7 @@ impl TextEncoding {
     }
 }
 
-// Guess the encoding of a file that is not valid UTF-8, or `None` when its
+// Guess the encoding of a file that isn't plain UTF-8 text, or `None` when its
 // bytes look like binary data rather than text.
 #[must_use]
 pub(crate) fn detect_legacy(bytes: &[u8]) -> Option<TextEncoding> {
@@ -192,7 +192,14 @@ pub(crate) fn detect_legacy(bytes: &[u8]) -> Option<TextEncoding> {
             return encoding.decode(bytes).map(|_| encoding);
         }
     }
-    plausible_single_byte_text(bytes).then_some(TextEncoding::Windows1252)
+    plausible_single_byte_text(bytes).then(|| {
+        // Valid UTF-8 with a stray control stays UTF-8.
+        if std::str::from_utf8(bytes).is_ok() {
+            TextEncoding::Utf8
+        } else {
+            TextEncoding::Windows1252
+        }
+    })
 }
 
 // Whether a file's first bytes could start text [`detect_legacy`] accepts, so

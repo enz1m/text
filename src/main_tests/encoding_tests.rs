@@ -141,3 +141,21 @@ fn automatic_legacy_decode_warns_and_preserves_original_bytes_on_save() {
         assert_eq!(std::fs::read(&path).expect("fixture bytes"), expected);
     });
 }
+
+#[test]
+fn utf8_with_form_feeds_stays_utf8() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("pages.txt", "café\n\u{c}über\n".as_bytes());
+        let mut app = open(&path);
+        assert_eq!(text_of(&app), "café\n\u{c}über\n");
+        app.load_active_buffer("café\n\u{c}über é\n");
+        app.picker.failure = Some("an earlier failure".to_owned());
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert_eq!(
+            std::fs::read(&path).expect("saved"),
+            "café\n\u{c}über é\n".as_bytes()
+        );
+        assert_eq!(app.picker.failure, None);
+    });
+}

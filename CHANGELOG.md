@@ -4,6 +4,9 @@
 
 - The desktop’s Search shows the documents you have open in Text.
 - Settings has its pages in a sidebar, with the editor colors in a group of their own.
+- UTF-8 files with form feeds, such as RFCs, or with terminal colours open as UTF-8 text. Some opened as Windows-1252 with broken letters, and saving new letters damaged the file.
+- A write-protected file is no longer replaced when you save.
+- The message about a failed save goes away when you save again.
 
 ## 0.1.29 — 2026-12-22
 
