@@ -31,6 +31,7 @@
         "/app/bin/enzim-text --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Text.json",
         "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Text.search-provider.ini /app/share/enzui/search-providers/dev.enzim.Text.ini",
         "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",
         "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Text/LICENSE"
       ],

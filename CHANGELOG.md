@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The desktop’s Search shows the documents you have open in Text.
 - Settings has its pages in a sidebar, with the editor colors in a group of their own.
 
 ## 0.1.29 — 2026-12-22
