@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.29 — 2026-12-22
+
+- Closing a tab with unsaved changes now offers Save, and pressing Enter in that dialog no longer throws your changes away.
+- The line and column shown after recovering a document are correct.
+- German labels fit their buttons.
+
 ## 0.1.28 — 2026-12-20
 
 - Add Assistant support for appending text to open documents.
