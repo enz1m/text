@@ -123,6 +123,8 @@ impl TextApp {
             return SaveDispatch::Failed;
         };
         self.save_retry_blocked.remove(id);
+        // This attempt answers for itself; an older failure would contradict it.
+        self.picker.failure = None;
         let Some(path) = self.model.tabs[index].file_path.clone() else {
             return SaveDispatch::Failed;
         };
