@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.30 — 2026-12-23
+
+- The text of a file that is deleted while open is kept.
+- Workspace folders stay up to date with the disk.
+- Replace all works when only another open tab has matches.
+- New documents can be saved in every folder you choose.
+- Files with form feeds open with the right characters.
+- Clear messages when a file can't be saved.
+- Search on the desktop also finds your documents.
+- Settings has a sidebar with its pages.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## Unreleased
 
 - The desktop’s Search shows the documents you have open in Text.
