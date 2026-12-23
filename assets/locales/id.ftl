@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (dalam { $title }); tidak ada tab yang diubah.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } terbuka hanya-baca sebagai dokumen besar; itu tidak disimpan dan tidak ada yang ditulis.
-text-name-text-editor-5b87f2 = { $name } — Editor Teks
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } berubah pada disk sejak itu — tinjau sebelum menyimpan
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } diubah pada disk. Segarkan atau abaikan perubahan sebelum disimpan.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Tab yang diingat disimpan.
 text-name-has-unsaved-changes-close-without-saving-090358 = “{ $name }” memiliki perubahan yang belum disimpan. Tutup tanpa menyimpan?
 text-and-omitted-more-0557de = … dan { $omitted } lainnya
-text-name-text-editor-0f86c0 = ● { $name } — Editor Teks
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Terlalu banyak file yang ditawarkan. Buka file yang tersisa di batch lain.
 text-only-local-files-can-be-opened-in-4f3054 = Hanya file lokal yang dapat dibuka di Teks.
 text-the-dropped-data-did-not-contain-local-6de2e2 = Data yang dijatuhkan tidak berisi file lokal.

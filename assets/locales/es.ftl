@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (en { $title }); no se modificó ninguna pestaña.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } está abierto en solo lectura como documento grande; no se guardó ni se escribió nada.
-text-name-text-editor-5b87f2 = { $name } — Texto
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } cambió en el disco desde entonces; revísalo antes de guardar
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } cambió en el disco. Actualiza o descarta el cambio antes de guardar.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Se conservan las pestañas recordadas.
 text-name-has-unsaved-changes-close-without-saving-090358 = «{ $name }» tiene cambios sin guardar. ¿Cerrar sin guardar?
 text-and-omitted-more-0557de = … y { $omitted } más
-text-name-text-editor-0f86c0 = ● { $name } — Texto
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Se ofrecieron demasiados archivos. Abre los archivos restantes en otro lote.
 text-only-local-files-can-be-opened-in-4f3054 = En Texto solo se pueden abrir archivos locales.
 text-the-dropped-data-did-not-contain-local-6de2e2 = Los datos soltados no contenían archivos locales.

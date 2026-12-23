@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } ({ $title } में); कोई टैब नहीं बदला गया.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } एक बड़े दस्तावेज़ के रूप में केवल पढ़ने के लिए खुला है; इसे सहेजा नहीं गया था और कुछ भी नहीं लिखा गया था।
-text-name-text-editor-5b87f2 = { $name } - पाठ संपादक
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = तब से डिस्क पर { $p0 } बदल गया - सहेजने से पहले समीक्षा करें
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = डिस्क पर { $p0 } बदल गया। सहेजने से पहले परिवर्तन को ताज़ा करें या ख़ारिज करें।
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. स्मरणीय टैब रखे जाते हैं।
 text-name-has-unsaved-changes-close-without-saving-090358 = "{ $name }" में सहेजे नहीं गए परिवर्तन हैं। बिना सहेजे बंद करें?
 text-and-omitted-more-0557de = …और { $omitted } और भी
-text-name-text-editor-0f86c0 = ● { $name } — पाठ संपादक
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = बहुत सारी फ़ाइलें पेश की गईं. शेष फ़ाइलें दूसरे बैच में खोलें.
 text-only-local-files-can-be-opened-in-4f3054 = टेक्स्ट में केवल स्थानीय फ़ाइलें ही खोली जा सकती हैं।
 text-the-dropped-data-did-not-contain-local-6de2e2 = गिराए गए डेटा में स्थानीय फ़ाइलें नहीं थीं।

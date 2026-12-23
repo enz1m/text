@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } ({ $title } এ); কোনো ট্যাব পরিবর্তন করা হয়নি।
 text-name-is-open-read-only-as-a-7fcb51 = { $name } একটি বড় নথি হিসাবে শুধুমাত্র পঠনযোগ্য খোলা; এটি সংরক্ষিত হয়নি এবং কিছুই লেখা হয়নি।
-text-name-text-editor-5b87f2 = { $name } — পাঠ্য সম্পাদক
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } তখন থেকে ডিস্কে পরিবর্তিত হয়েছে — সংরক্ষণ করার আগে পর্যালোচনা করুন
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } ডিস্কে পরিবর্তিত হয়েছে৷ সংরক্ষণ করার আগে পরিবর্তনটি রিফ্রেশ বা খারিজ করুন।
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }। মনে রাখা ট্যাব রাখা হয়.
 text-name-has-unsaved-changes-close-without-saving-090358 = "{ $name }"-এ অসংরক্ষিত পরিবর্তন রয়েছে। সংরক্ষণ ছাড়া বন্ধ?
 text-and-omitted-more-0557de = … এবং { $omitted } আরো
-text-name-text-editor-0f86c0 = ● { $name } — টেক্সট এডিটর
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = অনেক ফাইল অফার করা হয়েছে. অন্য ব্যাচে অবশিষ্ট ফাইল খুলুন.
 text-only-local-files-can-be-opened-in-4f3054 = শুধুমাত্র স্থানীয় ফাইল টেক্সট খোলা যাবে.
 text-the-dropped-data-did-not-contain-local-6de2e2 = বাদ দেওয়া ডেটাতে স্থানীয় ফাইল নেই।

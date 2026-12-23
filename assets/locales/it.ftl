@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (in { $title }). Nessuna scheda è stata modificata.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } è aperto in sola lettura come documento di grandi dimensioni. Non è stato salvato e non è stato scritto nulla.
-text-name-text-editor-5b87f2 = { $name } — Testo
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } è cambiato su disco da allora. Controllalo prima di salvare.
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } è cambiato su disco. Aggiorna o ignora la modifica prima di salvare.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Le schede già memorizzate vengono conservate.
 text-name-has-unsaved-changes-close-without-saving-090358 = «{ $name }» contiene modifiche non salvate. Chiudere senza salvare?
 text-and-omitted-more-0557de = … e altri { $omitted }
-text-name-text-editor-0f86c0 = ● { $name } — Testo
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Hai fornito troppi file. Apri i file rimanenti in un altro gruppo.
 text-only-local-files-can-be-opened-in-4f3054 = Testo può aprire solo file locali.
 text-the-dropped-data-did-not-contain-local-6de2e2 = I dati trascinati non contenevano file locali.

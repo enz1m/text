@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message }（在 { $title } 中）；未更改任何标签页。
 text-name-is-open-read-only-as-a-7fcb51 = { $name } 作为大文档以只读方式打开；未保存，也未写入任何内容。
-text-name-text-editor-5b87f2 = { $name } — 文本编辑器
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } 此后已在磁盘上更改——保存前请检查
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } 已在磁盘上更改。保存前请刷新或关闭更改提示。
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }。已记住的标签页会保留。
 text-name-has-unsaved-changes-close-without-saving-090358 = “{ $name }”有未保存的更改。要不保存并关闭吗？
 text-and-omitted-more-0557de = …还有 { $omitted } 项
-text-name-text-editor-0f86c0 = ● { $name } — 文本编辑器
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = 提供的文件过多。请分批打开其余文件。
 text-only-local-files-can-be-opened-in-4f3054 = 文本编辑器只能打开本地文件。
 text-the-dropped-data-did-not-contain-local-6de2e2 = 拖放的数据不包含本地文件。

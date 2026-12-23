@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (in { $title }). Er is geen tabblad gewijzigd.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } is als groot document in alleen-lezen modus geopend. Er is niets opgeslagen.
-text-name-text-editor-5b87f2 = { $name } — Tekst
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } is sindsdien op schijf gewijzigd. Controleer het voordat u opslaat.
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } is op schijf gewijzigd. Laad opnieuw of sluit de melding voordat u opslaat.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Eerder onthouden tabbladen blijven behouden.
 text-name-has-unsaved-changes-close-without-saving-090358 = ‘{ $name }’ bevat niet-opgeslagen wijzigingen. Sluiten zonder opslaan?
 text-and-omitted-more-0557de = … en nog { $omitted }
-text-name-text-editor-0f86c0 = ● { $name } — Tekst
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Er zijn te veel bestanden aangeboden. Open de overige bestanden in een volgende reeks.
 text-only-local-files-can-be-opened-in-4f3054 = Tekst kan alleen lokale bestanden openen.
 text-the-dropped-data-did-not-contain-local-6de2e2 = De neergezette gegevens bevatten geen lokale bestanden.

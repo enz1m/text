@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (in { $title }). Kein Tab wurde geändert.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } ist als großes Dokument schreibgeschützt geöffnet. Es wurde nicht gespeichert; es wurde nichts geschrieben.
-text-name-text-editor-5b87f2 = { $name } — Texteditor
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = { $p0 } wurde seitdem auf dem Datenträger geändert. Prüfen Sie vor dem Speichern.
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } wurde auf dem Datenträger geändert. Laden Sie neu oder bestätigen Sie die Änderung vor dem Speichern.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Gemerkte Tabs bleiben erhalten.
 text-name-has-unsaved-changes-close-without-saving-090358 = „{ $name }“ hat ungespeicherte Änderungen. Ohne Speichern schließen?
 text-and-omitted-more-0557de = … und { $omitted } weitere
-text-name-text-editor-0f86c0 = ● { $name } — Texteditor
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Zu viele Dateien wurden angeboten. Öffnen Sie die übrigen Dateien in einem weiteren Schritt.
 text-only-local-files-can-be-opened-in-4f3054 = In Text können nur lokale Dateien geöffnet werden.
 text-the-dropped-data-did-not-contain-local-6de2e2 = Die abgelegten Daten enthielten keine lokalen Dateien.

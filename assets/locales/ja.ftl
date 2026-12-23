@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } ({ $title } 内);タブは変更されませんでした。
 text-name-is-open-read-only-as-a-7fcb51 = { $name } は大きなドキュメントとして読み取り専用で開かれています。保存されず、何も書き込まれませんでした。
-text-name-text-editor-5b87f2 = { $name } — テキストエディタ
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = それ以降、ディスク上で { $p0 } が変更されました - 保存する前に確認してください
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } がディスク上で変更されました。保存する前に変更を更新するか、破棄します。
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }。記憶されたタブは保持されます。
 text-name-has-unsaved-changes-close-without-saving-090358 = 「{ $name }」には未保存の変更があります。保存せずに閉じますか?
 text-and-omitted-more-0557de = …そして { $omitted } 詳細
-text-name-text-editor-0f86c0 = ● { $name } — テキストエディタ
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = 提供されたファイルが多すぎます。残りのファイルを別のバッチで開きます。
 text-only-local-files-can-be-opened-in-4f3054 = Text で開くことができるのはローカル ファイルのみです。
 text-the-dropped-data-did-not-contain-local-6de2e2 = ドロップされたデータにはローカル ファイルが含まれていませんでした。

@@ -307,7 +307,7 @@ text-dropped-unreadable-recovery-record-s-were-quarantined-9ab1da = { $dropped -
     }
 text-message-in-title-no-tab-was-changed-625f9f = { $message } (в { $title }); ни одна вкладка не была изменена.
 text-name-is-open-read-only-as-a-7fcb51 = { $name } открыт только для чтения как большой документ; оно не сохранилось и ничего не было записано.
-text-name-text-editor-5b87f2 = { $name } — Текстовый редактор
+text-name-text-editor-5b87f2 = { $name } — Text
 text-p0-tb-64dbdd = { $p0 } TB
 text-p0-changed-on-disk-since-then-review-849459 = С тех пор { $p0 } изменился на диске — просмотрите перед сохранением
 text-p0-changed-on-disk-refresh-or-dismiss-ecd72b = { $p0 } изменен на диске. Обновите или отмените изменение перед сохранением.
@@ -334,7 +334,7 @@ text-p0-unit-be511b = { $p0 } { $unit }
 text-p0-p1-remembered-tabs-are-kept-8e4db2 = { $p0 } — { $p1 }. Запомненные вкладки сохраняются.
 text-name-has-unsaved-changes-close-without-saving-090358 = «{ $name }» имеет несохраненные изменения. Закрыть без сохранения?
 text-and-omitted-more-0557de = … и еще { $omitted }
-text-name-text-editor-0f86c0 = ● { $name } — текстовый редактор.
+text-name-text-editor-0f86c0 = ● { $name } — Text
 text-too-many-files-were-offered-open-the-d6f7a9 = Было предложено слишком много файлов. Откройте оставшиеся файлы в другом пакете.
 text-only-local-files-can-be-opened-in-4f3054 = В текстовом формате можно открывать только локальные файлы.
 text-the-dropped-data-did-not-contain-local-6de2e2 = Переброшенные данные не содержали локальных файлов.
