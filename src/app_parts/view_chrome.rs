@@ -221,15 +221,20 @@ impl TextApp {
 
         // `.fill(false)` shrink-wraps icon and label into one group that
         // `enz_list_row_surface`'s alignment centres, keeping their 8 px gap.
+        // Larger text gets a second line; the usual size keeps its row height.
+        let two_lines = enzui_theme::text_scale::effective().apply_px(1.0) > 1.15;
         let centred_add: Element<Message> = enz_icon_label(
             "folder-plus",
             enzui_core::localization::text("text-add-workspace-folder-572893"),
         )
         .fill(false)
+        .wrap(two_lines)
         .into_element();
+        let centred_add = container(centred_add).padding([if two_lines { 8 } else { 0 }, 0]);
         let add_workspace: Element<Message> =
             enz_list_row_surface(centred_add, Message::AddWorkspace)
                 .content_align_x(iced::Alignment::Center)
+                .content_height(two_lines)
                 .label(enzui_core::localization::text(
                     "text-add-workspace-folder-572893",
                 ))
