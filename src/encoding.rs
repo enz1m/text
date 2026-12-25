@@ -70,6 +70,14 @@ impl TextEncoding {
         }
     }
 
+    // The encoding called `label`, or UTF-8.
+    pub(crate) fn from_label(label: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|encoding| encoding.label() == label)
+            .unwrap_or_default()
+    }
+
     // Stable menu entry keys for "Reopen with" and "Save as".
     pub(crate) fn menu_keys(self) -> (&'static str, &'static str) {
         match self {

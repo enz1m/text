@@ -100,6 +100,30 @@ fn boot_restores_an_untitled_buffer_with_its_selection() {
 }
 
 #[test]
+fn a_recovered_document_keeps_its_encoding() {
+    crate::test_fixture::with_locale(|| {
+        let mut model = Model::default();
+        let tab = model.tabs.last_mut().expect("tab");
+        tab.encoding = crate::encoding::TextEncoding::Windows1252;
+        let lease = crate::recovery_lease_for(tab, true);
+        let rec = RecoveryRecord::new("draft-1", "caf\u{e9}".to_owned()).with_metadata(
+            lease.save_encoding,
+            lease.line_ending,
+            None,
+        );
+        let stored = serde_json::to_string(&rec).expect("serialize");
+        let rec = serde_json::from_str(&stored).expect("read back");
+
+        let report = restore_recovered_buffers(&mut model, vec![rec]);
+        assert_eq!(report.restored, 1);
+        assert_eq!(
+            model.tabs.last().expect("restored tab").encoding,
+            crate::encoding::TextEncoding::Windows1252
+        );
+    });
+}
+
+#[test]
 fn a_disk_changed_path_is_a_conflict() {
     crate::test_fixture::with_locale(|| {
         let dir = sandbox("conflict");

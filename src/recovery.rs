@@ -153,8 +153,13 @@ pub(crate) struct RecoveryRecord {
     // is then empty and the record is quarantined at load.
     #[serde(default)]
     pub oversized: bool,
+    // Encoding of the stored contents, always UTF-8.
     #[serde(default = "utf8")]
     pub encoding: String,
+    // Encoding the document is saved in. A separate field, since versions
+    // without it accept only UTF-8 in `encoding`.
+    #[serde(default = "utf8")]
+    pub save_encoding: String,
     #[serde(default = "lf")]
     pub line_ending: String,
     #[serde(default)]
@@ -199,6 +204,7 @@ impl RecoveryRecord {
             was_untitled: true,
             oversized,
             encoding: utf8(),
+            save_encoding: utf8(),
             line_ending: lf(),
             language_override: None,
             caret: CaretMeta::default(),
@@ -224,6 +230,7 @@ impl RecoveryRecord {
             was_untitled: true,
             oversized: false,
             encoding: utf8(),
+            save_encoding: utf8(),
             line_ending: lf(),
             language_override: None,
             caret: CaretMeta::default(),
@@ -263,11 +270,11 @@ impl RecoveryRecord {
     #[must_use]
     pub(crate) fn with_metadata(
         mut self,
-        encoding: impl Into<String>,
+        save_encoding: impl Into<String>,
         line_ending: impl Into<String>,
         language_override: Option<String>,
     ) -> Self {
-        self.encoding = encoding.into();
+        self.save_encoding = save_encoding.into();
         self.line_ending = line_ending.into();
         self.language_override = language_override;
         self
@@ -285,6 +292,7 @@ impl RecoveryRecord {
             && self.was_untitled == self.original_path.is_none()
             && (self.fingerprint.is_none() || self.original_path.is_some())
             && self.encoding == "UTF-8"
+            && self.save_encoding.len() <= MAX_METADATA_STRING_BYTES
             && matches!(self.line_ending.as_str(), "LF" | "CRLF" | "CR" | "Mixed")
             && self
                 .language_override
@@ -317,6 +325,7 @@ pub(crate) struct LeaseSnapshot {
     pub(crate) path: Option<PathBuf>,
     pub(crate) fingerprint: Option<DiskFingerprint>,
     pub(crate) caret: CaretMeta,
+    pub(crate) save_encoding: &'static str,
     pub(crate) line_ending: &'static str,
     pub(crate) language_override: Option<String>,
     pub(crate) snapshot: enzui_core::chunked_text::TextSnapshot,
@@ -1270,7 +1279,11 @@ impl RecoveryStore {
                 )
                 .with_path(lease.path, lease.fingerprint)
                 .with_caret(lease.caret)
-                .with_metadata("UTF-8", lease.line_ending, lease.language_override)
+                .with_metadata(
+                    lease.save_encoding,
+                    lease.line_ending,
+                    lease.language_override,
+                )
                 .with_recency(entry.updated_at_ms, entry.edit_seq);
                 if state.committed_records.get(&lease.id).is_none_or(|prev| {
                     prev.content != record.content || !metadata_matches(prev, &record)
@@ -1306,7 +1319,11 @@ impl RecoveryStore {
                 let record = RecoveryRecord::from_sidecar(lease.id.clone(), blob_name, len as u64)
                     .with_path(lease.path, lease.fingerprint)
                     .with_caret(lease.caret)
-                    .with_metadata("UTF-8", lease.line_ending, lease.language_override)
+                    .with_metadata(
+                        lease.save_encoding,
+                        lease.line_ending,
+                        lease.language_override,
+                    )
                     .with_recency(entry.updated_at_ms, entry.edit_seq);
                 if state
                     .committed_records
@@ -1355,7 +1372,11 @@ impl RecoveryStore {
                         RecoveryRecord::from_sidecar(lease.id, blob_name, len as u64)
                             .with_path(lease.path, lease.fingerprint)
                             .with_caret(lease.caret)
-                            .with_metadata("UTF-8", lease.line_ending, lease.language_override)
+                            .with_metadata(
+                                lease.save_encoding,
+                                lease.line_ending,
+                                lease.language_override,
+                            )
                             .with_recency(entry.updated_at_ms, entry.edit_seq),
                     );
                 }
@@ -1470,6 +1491,7 @@ fn metadata_matches(previous: &RecoveryRecord, current: &RecoveryRecord) -> bool
         && previous.fingerprint == current.fingerprint
         && previous.caret == current.caret
         && previous.encoding == current.encoding
+        && previous.save_encoding == current.save_encoding
         && previous.line_ending == current.line_ending
         && previous.language_override == current.language_override
         && previous.content_file == current.content_file

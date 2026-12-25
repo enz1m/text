@@ -121,6 +121,7 @@ fn make_lease(id: &str, version: u64, text: String) -> LeaseSnapshot {
         path: None,
         fingerprint: None,
         caret: CaretMeta::default(),
+        save_encoding: "UTF-8",
         line_ending: "LF",
         language_override: None,
         snapshot: enzui_core::chunked_text::TextStore::from_string(text)
