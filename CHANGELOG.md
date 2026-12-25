@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.31 — 2026-12-26
+
+- Save documents on USB sticks and network drives.
+- A recovered document keeps its text encoding.
+- When a file changed on the disk, the notice stays until you decide what to do, also after a recovery.
+
 ## 0.1.30 — 2026-12-23
 
 - The text of a file that is deleted while open is kept.
