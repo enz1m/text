@@ -142,7 +142,16 @@
   <url type="bugtracker">https://github.com/enz1m/text/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/text/a5b7476b2e344d676a4e7fa143a00f81024afafd/docs/screenshots/basic-dark.png</image>
+      <caption>Text showing a Markdown document</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/2845f91c1346593908763c7365ceecf5e33c76ca/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Text in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/2845f91c1346593908763c7365ceecf5e33c76ca/docs/screenshots/window-dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A Python file with syntax colours</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/2845f91c1346593908763c7365ceecf5e33c76ca/docs/screenshots/code.png</image>
     </screenshot>
   </screenshots>
 </component>
