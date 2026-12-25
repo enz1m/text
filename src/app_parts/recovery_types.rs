@@ -87,6 +87,7 @@ pub(crate) fn recovery_lease_for(tab: &Tab, is_active: bool) -> RecoveryLease {
     let fingerprint = tab
         .watcher
         .as_ref()
+        .filter(|_| !tab.externally_changed)
         .and_then(enzui_core::file_watch::FileWatcher::baseline)
         .map(recovery::DiskFingerprint::from_identity);
     RecoveryLease {
