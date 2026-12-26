@@ -177,6 +177,7 @@ impl Model {
                 tab.line_ending = detected_line_ending.dominant;
                 tab.dirty = false;
                 tab.externally_changed = false;
+                tab.deletion = None;
                 Ok(None)
             }
             crate::large_doc::LoadedContents::EditableViewport {
@@ -192,6 +193,7 @@ impl Model {
                 tab.line_ending = detected_line_ending.dominant;
                 tab.dirty = false;
                 tab.externally_changed = false;
+                tab.deletion = None;
                 Ok(None)
             }
             crate::large_doc::LoadedContents::LargeReadOnly {
@@ -217,6 +219,7 @@ impl Model {
                 tab.file_path = Some(path.to_path_buf());
                 tab.dirty = false;
                 tab.externally_changed = false;
+                tab.deletion = None;
                 tab.language_override = None;
                 tab.detected_line_ending = crate::line_ending::LineEnding::Lf;
                 tab.line_ending = crate::line_ending::LineEnding::Lf;

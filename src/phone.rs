@@ -173,8 +173,8 @@ impl TextApp {
         }
         if self.model.pending_close.is_some() {
             return self.update(Message::CloseConfirmEvent(
-                enzui_widgets::confirm_dialog::ConfirmDialogEvent::Resolved(
-                    enzui_core::modal::DismissCause::Escape,
+                enzui_widgets::save_changes_dialog::SaveChangesEvent::Action(
+                    enzui_widgets::save_changes_dialog::SaveChangesAction::Cancel,
                 ),
             ));
         }

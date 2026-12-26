@@ -92,7 +92,7 @@ impl TextApp {
                     .fill_width(true)
                     .workspace_accent(accent);
                     let bounded = container(cell)
-                        .height(enzui_widgets::window_controls::DEFAULT_CONTROL_SIZE)
+                        .height(enzui_widgets::window_controls::default_control_size())
                         .width(width)
                         .padding(iced::Padding::ZERO.right(2.0));
                     let described = enzui_widgets::tooltip::enz_tooltip(
@@ -143,7 +143,8 @@ impl TextApp {
             if show_new {
                 band = band.push(
                     enz_toolbar_icon("plus", Message::NewTab)
-                        .label(enzui_core::localization::text("text-new-tab-1e08fd"))
+                        .aria_label(enzui_core::localization::text("text-new-tab-1e08fd"))
+                        .tooltip("")
                         .id(iced::advanced::widget::Id::new("text-app-new-tab")),
                 );
             }
@@ -156,7 +157,8 @@ impl TextApp {
 
     fn view_document_list(&self) -> Element<'_, Message> {
         let trigger = enz_toolbar_icon("chevron-down", Message::ToggleTabList)
-            .label(crate::i18n::domain_text("Open documents"))
+            .aria_label(crate::i18n::domain_text("Open documents"))
+            .tooltip("")
             .id(tab_list_button_id())
             .expanded(self.model.tab_list_open)
             .relinquish_focus_while(self.model.tab_list_open)

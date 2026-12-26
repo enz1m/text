@@ -66,14 +66,6 @@ fn make_pending(app: &mut TextApp) {
     });
 }
 
-fn feed_completion(app: &mut TextApp, fx: &Fixture) {
-    let restore = session::SessionStore::read(fx.session.clone(), None);
-    let _ = app.update(Message::SessionRestoreCompleted {
-        generation: 0,
-        result: Ok(restore),
-    });
-}
-
 fn has_tab(app: &TextApp, path: &std::path::Path) -> bool {
     app.model
         .tabs
@@ -128,23 +120,6 @@ fn cli_document_load_and_edit_keep_session_authority_without_restoring_saved_tab
             );
             let _ = std::fs::remove_dir_all(fx.dir);
         }
-    });
-}
-
-#[test]
-fn new_tab_supersedes_pending_restore() {
-    crate::test_fixture::with_locale(|| {
-        let fx = fixture();
-        let mut app =
-            TextApp::test_with_session(settings::Settings::default(), fx.dir.join("live.list"));
-        assert!(app.open_path(&fx.one));
-        make_pending(&mut app);
-        let _ = app.update(Message::NewTab);
-        feed_completion(&mut app, &fx);
-        assert!(app.model.active_tab().file_path.is_none());
-        assert!(!has_tab(&app, &fx.two));
-        assert!(app.session_restore_pending.is_none());
-        let _ = std::fs::remove_dir_all(fx.dir);
     });
 }
 

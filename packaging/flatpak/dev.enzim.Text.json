@@ -10,6 +10,8 @@
   "command": "enzim-text",
   "finish-args": [
     "--socket=wayland",
+    "--filesystem=xdg-run/enzui:ro",
+    "--filesystem=~/.local/state/enzui/apps/dev.enzim.Text.credential.json:ro",
     "--talk-name=org.a11y.Bus",
     "--talk-name=dev.enzim.AI1",
     "--socket=pulseaudio",
@@ -23,10 +25,13 @@
       "name": "text",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-text",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --features center --bin enzim-text",
         "install -Dm755 target/release/enzim-text /app/bin/enzim-text",
+        "mkdir -p /app/share/enzui/agent-apps",
+        "/app/bin/enzim-text --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Text.json",
         "install -Dm644 assets/dev.enzim.Text.desktop /app/share/applications/dev.enzim.Text.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Text.metainfo.xml /app/share/metainfo/dev.enzim.Text.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Text.search-provider.ini /app/share/enzui/search-providers/dev.enzim.Text.ini",
         "install -Dm644 assets/dev.enzim.Text.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Text.svg",
         "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Text/LICENSE"
       ],
@@ -39,8 +44,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/text/releases/download/v0.1.23/text-cargo-vendor-0.1.23.tar.xz",
-          "sha256": "f77e49798553915887188b2c103fb8c0ccd627168feb66fdc8f2eb99b7ccdf83",
+          "url": "https://github.com/enz1m/text/releases/download/v0.1.30/text-cargo-vendor-0.1.30.tar.xz",
+          "sha256": "70443102e82ea4f7c66feb3c4b7bb3a17ab105fe962f43e2ef16949b2129c2c0",
           "strip-components": 1
         },
         {

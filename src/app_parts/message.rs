@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AboutLink(enzui_widgets::about_dialog::AboutLink),
     ReadAloud(crate::read_aloud::Action),
     Desktop(crate::desktop::DesktopEvent),
     NoOp,
@@ -109,6 +110,7 @@ pub(crate) enum Message {
     PickerParent(crate::picker::ParentEvent),
     PickerEvent(enzui_widgets::file_chooser::FallbackEvent),
     DismissPickerFailure,
+    DismissRecoveryNotice,
     SessionRestoreCompleted {
         generation: u64,
         result: Result<session::SessionRestore, BlockingTaskError>,
@@ -239,6 +241,9 @@ pub(crate) enum Message {
     OpenStats,
     CloseStats,
     OpenSettings,
+    SelectAbout(bool),
+    /// Toggles the menu of the settings row with this id, or closes the open one.
+    SettingsMenu(Option<&'static str>),
     CloseSettings,
     SettingsExitSettled(enzui_widgets::modal_host::ModalPresentationKey),
     OpenShortcuts,
@@ -264,11 +269,9 @@ pub(crate) enum Message {
     SetLanguage(String),
     CycleLineEnding,
     SetLineEnding(line_ending::LineEnding),
-    // Any exit reported by the framework `enz_confirm_dialog` presenting the
-    // unsaved-changes alert: confirm button, cancel button, Escape or scrim.
-    // `ConfirmDecision::from_cause` maps the cause to yes/no in `update`, so
-    // there is one funnel for every way the dialog can end.
-    CloseConfirmEvent(ConfirmDialogEvent),
+    // Save, Discard (Close anyway), Cancel, or focus traversal from the
+    // unsaved-changes tab-close dialog.
+    CloseConfirmEvent(SaveChangesEvent),
     ToggleOverflowMenu,
     CloseOverflowMenu,
     ToggleTabList,

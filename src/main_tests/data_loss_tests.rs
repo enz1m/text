@@ -225,11 +225,42 @@ fn a_save_before_the_watch_poll_keeps_external_revisions_until_acknowledged() {
         let _ = crate::task_driver::update_driven(&mut app, Message::FileWatchDismiss);
 
         std::fs::remove_file(&path).unwrap();
-        refused(&mut app, "draft two", None);
-        let _ = crate::task_driver::update_driven(&mut app, Message::FileWatchDismiss);
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert!(app.model.active_tab().dirty && app.picker.failure.is_some());
+        assert!(!path.exists());
         let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
         assert!(!app.model.active_tab().dirty);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "draft two");
+    });
+}
+
+#[test]
+fn a_deleted_file_leaves_unsaved_text_until_it_is_saved_or_returns() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("note", b"only copy");
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        let probe = |app: &mut TextApp| {
+            let tab = app.model.active_tab();
+            let probe = tab.watcher.as_ref().unwrap().prepare_probe().execute();
+            let id = tab.id.clone();
+            app.observe_probe(&id, probe);
+        };
+
+        std::fs::remove_file(&path).unwrap();
+        probe(&mut app);
+        assert!(app.model.active_tab().dirty && !app.model.active_tab().externally_changed);
+
+        std::fs::write(&path, "back").unwrap();
+        probe(&mut app);
+        assert!(!app.model.active_tab().dirty && app.model.active_tab().externally_changed);
+
+        std::fs::remove_file(&path).unwrap();
+        probe(&mut app);
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert!(!app.model.active_tab().dirty);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "only copy");
     });
 }
 
@@ -287,5 +318,38 @@ fn saving_mixed_line_endings_keeps_the_most_frequent_one() {
             let label = app.model.active_tab().line_ending_label();
             assert!(!label.contains("Mixed"), "{label}");
         }
+    });
+}
+
+#[test]
+fn tab_close_confirm_save_writes_file_and_closes_tab_and_cancel_keeps_it() {
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("note.txt", b"before");
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        let tab_id = app.model.active_tab_id.clone();
+        app.model.active_tab_mut().set_snapshot("after");
+        app.model.active_tab_mut().dirty = true;
+
+        assert!(!app.model.request_close(&tab_id));
+        assert_eq!(app.model.pending_close.as_deref(), Some(tab_id.as_str()));
+
+        // Cancel leaves the tab open and untouched on disk.
+        let _ = app.update(Message::CloseConfirmEvent(SaveChangesEvent::Action(
+            SaveChangesAction::Cancel,
+        )));
+        assert!(app.model.pending_close.is_none());
+        assert!(app.model.tabs.iter().any(|t| t.id == tab_id));
+        assert_eq!(std::fs::read(&path).unwrap(), b"before");
+
+        // Save writes the file and closes the tab once streaming save completes.
+        assert!(!app.model.request_close(&tab_id));
+        let task = app.update(Message::CloseConfirmEvent(SaveChangesEvent::Action(
+            SaveChangesAction::SaveAll,
+        )));
+        let _ = finish(&mut app, task);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "after");
+        assert!(!app.model.tabs.iter().any(|t| t.id == tab_id));
     });
 }

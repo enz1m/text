@@ -751,27 +751,27 @@ impl TextApp {
 
         self.picker.note_outcome(&outcome);
 
-        match outcome {
+        let finish = match outcome {
             PortalOutcome::Completed(result) => {
                 // Recheck read-only: a reload may have reclassified the tab while
                 // the dialog was open.
                 let active = self.model.active_tab_id.clone();
                 if self.refuse_write_if_read_only(&active) {
-                    return SaveAsFinish::Failed;
-                }
-                let Some(path) = result.first_local_path() else {
+                    SaveAsFinish::Failed
+                } else if let Some(path) = result.first_local_path() {
+                    // Same line-ending conversion and crash-safe publication as Save,
+                    // streamed from the snapshot without a second copy.
+                    let index = self.active_tab_index_for_save();
+                    self.save_retry_blocked.remove(&active);
+                    match self.dispatch_streaming_save(index, &path, Some(path.clone())) {
+                        SaveDispatch::Failed => SaveAsFinish::Failed,
+                        SaveDispatch::InFlight => SaveAsFinish::InFlight,
+                    }
+                } else {
                     self.picker.failure = Some(enzui_core::localization::text(
                         "text-that-location-is-not-a-local-file-320821",
                     ));
-                    return SaveAsFinish::Failed;
-                };
-                // Same line-ending conversion and crash-safe publication as Save,
-                // streamed from the snapshot without a second copy.
-                let index = self.active_tab_index_for_save();
-                self.save_retry_blocked.remove(&active);
-                match self.dispatch_streaming_save(index, &path, Some(path.clone())) {
-                    SaveDispatch::Failed => SaveAsFinish::Failed,
-                    SaveDispatch::InFlight => SaveAsFinish::InFlight,
+                    SaveAsFinish::Failed
                 }
             }
             PortalOutcome::Cancelled(_) => SaveAsFinish::Cancelled,
@@ -779,6 +779,30 @@ impl TextApp {
                 // `failure_text` covers every non-success variant.
                 SaveAsFinish::Failed
             }
+        };
+        if !matches!(finish, SaveAsFinish::InFlight) {
+            self.close_after_save = None;
         }
+        finish
+    }
+}
+
+#[cfg(test)]
+mod save_as_close_after_save_tests {
+    use super::*;
+    use enzui_widgets::file_chooser::{FileResult, PortalOutcome};
+
+    #[test]
+    fn failed_completed_save_as_clears_close_after_save() {
+        let mut app = TextApp::for_test();
+        let tab_id = app.model.active_tab_id.clone();
+        app.close_after_save = Some(tab_id);
+        let finish =
+            app.finish_pick_save(PortalOutcome::Completed(FileResult { uris: Vec::new() }));
+        assert!(matches!(finish, SaveAsFinish::Failed));
+        assert!(
+            app.close_after_save.is_none(),
+            "failed Save As must clear close_after_save so a later Save does not close the tab"
+        );
     }
 }

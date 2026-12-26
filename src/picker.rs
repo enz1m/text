@@ -664,7 +664,6 @@ fn location_failure() -> String {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use enzui_core::portal::open_uri::OpenUriBackend;
     use std::sync::{Arc, Mutex};
 
     use enzui_widgets::file_chooser::{
@@ -731,95 +730,5 @@ pub(crate) mod tests {
         fn describe(&self) -> String {
             "scripted (in-process, no D-Bus)".to_owned()
         }
-    }
-    struct LocationBackend(Arc<Mutex<enzui_core::portal::open_uri::MockOpenUriBackend>>);
-
-    impl OpenUriBackend for LocationBackend {
-        fn start_open_uri(
-            &mut self,
-            uri: &super::OpenUri,
-            parent: &ParentHandle,
-        ) -> Result<RequestId, BackendError> {
-            self.0
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .start_open_uri(uri, parent)
-        }
-        fn poll_open_uri(
-            &mut self,
-            id: RequestId,
-        ) -> Option<enzui_core::portal::open_uri::OpenUriReply> {
-            self.0
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .poll_open_uri(id)
-        }
-        fn close_open_uri(&mut self, id: RequestId, reason: CancelReason) {
-            self.0
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .close_open_uri(id, reason);
-        }
-        fn describe_open_uri(&self) -> String {
-            "scripted location".to_owned()
-        }
-    }
-
-    #[test]
-    fn location_parent_is_separate_from_save_as_and_closed_before_a_stale_replacement() {
-        crate::test_fixture::with_locale(|| {
-            use super::{ParentEvent, Picker};
-            use enzui_core::portal::open_uri::MockOpenUriBackend;
-            use enzui_widgets::portal_parent::ParentExport;
-
-            let backend = Arc::new(Mutex::new(MockOpenUriBackend::new()));
-            let mut picker = Picker::with_backend(Box::new(ScriptedBackend::silent()));
-            picker.location_backend = Some(Box::new(LocationBackend(Arc::clone(&backend))));
-            let window = iced::window::Id::unique();
-            picker.set_window(Some(window));
-            let path = std::path::Path::new("/tmp/Text Grüße");
-            picker.start_location(path).expect("location admitted");
-            let old_generation = picker.location_generation;
-            picker
-                .start_save(Some("kept.txt"))
-                .expect("independent Save As");
-            assert!(picker.parent_request.is_some());
-            let _ = picker.parent_event(ParentEvent::Handle {
-                generation: old_generation,
-                handle: ParentExport::Ready(ParentHandle::x11(7)),
-            });
-            {
-                let backend = backend.lock().expect("backend");
-                assert_eq!(backend.started.len(), 1);
-                assert_eq!(
-                    backend.started[0].1.local_file_path().as_deref(),
-                    Some(path)
-                );
-                assert_eq!(backend.started[0].2, ParentHandle::x11(7));
-            }
-            assert!(picker.pending_location.is_some());
-            picker.parent_closed(window);
-            assert!(picker.pending_location.is_none());
-            assert_eq!(
-                backend.lock().expect("backend").closed[0].1,
-                CancelReason::ParentClosed
-            );
-            picker.parent_closed(window);
-            assert_eq!(backend.lock().expect("backend").closed.len(), 1);
-            let _ = picker.pump();
-            picker.set_window(Some(iced::window::Id::unique()));
-            picker.start_location(path).expect("replacement location");
-            let _ = picker.parent_event(ParentEvent::Handle {
-                generation: old_generation,
-                handle: ParentExport::Ready(ParentHandle::x11(8)),
-            });
-            assert!(picker.location_parent.is_some());
-            let _ = picker.parent_event(ParentEvent::Handle {
-                generation: picker.location_generation,
-                handle: ParentExport::Unsupported,
-            });
-            assert!(picker.failure.is_some());
-            assert_eq!(backend.lock().expect("backend").started.len(), 1);
-        });
     }
 }

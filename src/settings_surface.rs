@@ -1,35 +1,23 @@
 use crate::line_ending::LineEnding;
 use crate::*;
-use enzui_widgets::combo_box::enz_combo_box;
 use enzui_widgets::modal_host::{ModalPresentation, ModalPresentationKey, SurfacePlacement};
-use enzui_widgets::preferences_group::enz_preferences_group;
 use enzui_widgets::preferences_row::enz_preferences_row;
+use enzui_widgets::row_card::{enz_row_card, enz_row_page, enz_row_section};
 use enzui_widgets::settings_dialog::{
-    DialogSize, EnzSettingsPresentation, SettingsPage, enz_settings_dialog,
-    enz_settings_presentation_for,
+    EnzSettingsPresentation, SettingsPage, enz_settings_dialog, enz_settings_presentation_for,
 };
 use iced::widget::column;
 
 pub(crate) const SETTINGS_ID_PREFIX: &str = "text-app-settings";
 
+const FONT_SIZE_ID: &str = "text-app-font-size";
 pub(crate) const LINE_ENDING_GROUP_ID: &str = "text-app-line-endings";
 pub(crate) type SettingsPresentation = ModalPresentation<EnzSettingsPresentation>;
 
 impl TextApp {
     fn editor_theme_choices(&self) -> Element<'_, Message> {
         use crate::editor_theme::EditorTheme;
-        // Styled and inset like the preference rows around it (Semibold, on the
-        // rows' label edge), so it reads as one more row title.
-        let heading_inset =
-            enzui_widgets::preferences_row::PreferencesRowTokens::default().padding_x;
-        let mut grid = iced::widget::column![
-            container(
-                enz_text(crate::i18n::domain_text("Editor colours"))
-                    .size(TextSize::Body)
-                    .weight_rung(enzui_theme::WeightRung::Semibold)
-            )
-            .padding(iced::Padding::from([0.0, heading_inset]))
-        ];
+        let mut grid = column![];
         for choices in EditorTheme::ALL.chunks(4) {
             let mut line = iced::widget::row![].spacing(self.spacing().xs());
             for choice in choices {
@@ -67,7 +55,11 @@ impl TextApp {
             }
             grid = grid.push(line);
         }
-        grid.spacing(self.spacing().xs()).width(Length::Fill).into()
+        let grid = grid.spacing(self.spacing().xs()).width(Length::Fill);
+        let padding = enzui_widgets::preferences_row::PreferencesRowTokens::default().padding_x;
+        container(grid)
+            .padding([self.spacing().xs(), padding])
+            .into()
     }
 
     pub(crate) fn sync_settings_presentation(&mut self) {
@@ -142,36 +134,52 @@ impl TextApp {
             |(w, h)| iced::Size::new(w, h),
         )
     }
-    fn settings_control_row<'a>(
-        &'a self,
+    /// A row that shows its current value and opens a menu of choices.
+    fn settings_menu_row(
+        &self,
+        id: &'static str,
         label: String,
-        control: Element<'a, Message>,
-    ) -> Element<'a, Message> {
+        icon: &'static str,
+        enabled: bool,
+        current: String,
+        choices: Vec<(String, Message)>,
+    ) -> Element<'_, Message> {
         enz_preferences_row(label)
-            .control(control)
-            .accessory_width(176.0)
-            .label_min_width(80.0)
+            .id(iced::advanced::widget::Id::new(id))
+            .icon(icon)
+            .enabled(enabled)
+            .value_menu(
+                current,
+                self.model.settings_menu == Some(id),
+                Message::SettingsMenu(Some(id)),
+                Message::SettingsMenu(None),
+                choices,
+            )
             .into_element()
     }
 
     pub(crate) fn view_settings_dialog(&self) -> Element<'_, Message> {
         let pal = self.palette();
-        let sp = self.spacing();
-        let ty = self.typography();
         let st = &self.model.settings;
-        let toggle_row =
-            |title: String, checked: bool, msg: fn(bool) -> Message| -> Element<Message> {
-                enz_preferences_row(title)
-                    .switch(checked, msg)
-                    .switch_hover(false)
-                    .into_element()
-            };
+        let toggle_row = |title: String,
+                          icon: &'static str,
+                          checked: bool,
+                          msg: fn(bool) -> Message|
+         -> Element<Message> {
+            enz_preferences_row(title)
+                .icon(icon)
+                .switch(checked, msg)
+                .switch_hover(false)
+                .into_element()
+        };
         let toggle_row_enabled = |title: String,
+                                  icon: &'static str,
                                   checked: bool,
                                   enabled: bool,
                                   msg: fn(bool) -> Message|
          -> Element<Message> {
             enz_preferences_row(title)
+                .icon(icon)
                 .enabled(enabled)
                 .switch(checked, msg)
                 .switch_hover(false)
@@ -179,150 +187,131 @@ impl TextApp {
         };
         let toggle_row_desc = |title: String,
                                desc: String,
+                               icon: &'static str,
                                checked: bool,
                                msg: fn(bool) -> Message|
          -> Element<Message> {
             enz_preferences_row(title)
+                .icon(icon)
                 .subtitle(desc)
+                .subtitle_wrap(true)
                 .switch(checked, msg)
                 .switch_hover(false)
                 .into_element()
         };
 
-        let font_select = enz_combo_box(
-            "",
-            FONT_SCALES
-                .iter()
-                .map(|(label, _)| crate::i18n::domain_text(label))
-                .collect(),
+        let font_row = self.settings_menu_row(
+            FONT_SIZE_ID,
+            enzui_core::localization::text("text-font-size-6d784d"),
+            "a-large-small",
+            true,
             FONT_SCALES
                 .iter()
                 .find(|(_, scale)| *scale == st.font_size)
-                .map(|(label, _)| crate::i18n::domain_text(label)),
-            |_| Message::NoOp,
-        )
-        .aria_label(enzui_core::localization::text("text-font-size-6d784d"))
-        .width(Length::Fixed(176.0))
-        .on_select_index(|index| {
-            Message::SetFontSize(
-                FONT_SCALES
-                    .get(index)
-                    .map_or(FontSizeScale::Medium, |(_, scale)| *scale),
-            )
-        })
-        .id_prefix("text-app-font-size")
-        .into_element();
-        let font_row = self.settings_control_row(
-            enzui_core::localization::text("text-font-size-6d784d"),
-            font_select,
-        );
-        let endings = [LineEnding::Lf, LineEnding::Crlf];
-        let ending_select = enz_combo_box(
-            "",
-            endings
+                .map(|(label, _)| crate::i18n::domain_text(label))
+                .unwrap_or_default(),
+            FONT_SCALES
                 .iter()
-                .map(|ending| ending.display_label())
+                .map(|(label, scale)| {
+                    (
+                        crate::i18n::domain_text(label),
+                        Message::SetFontSize(*scale),
+                    )
+                })
                 .collect(),
-            Some(
-                self.model
-                    .active_tab()
-                    .line_ending
-                    .written_as()
-                    .display_label(),
-            ),
-            |_| Message::NoOp,
-        )
-        .aria_label(enzui_core::localization::text("text-line-endings-c948fb"))
-        .width(Length::Fixed(176.0))
-        .on_select_index(|index| {
-            Message::SetLineEnding(if index == 1 {
-                LineEnding::Crlf
-            } else {
-                LineEnding::Lf
-            })
-        })
-        .enabled(
+        );
+        let line_endings = self.settings_menu_row(
+            LINE_ENDING_GROUP_ID,
+            enzui_core::localization::text("text-line-endings-c948fb"),
+            "corner-down-left",
             self.model
                 .active_tab()
                 .supports(large_doc::Capability::LineEnding),
-        )
-        .id(iced::advanced::widget::Id::new(LINE_ENDING_GROUP_ID))
-        .into_element();
-        let encoding_row = column![
-            self.settings_control_row(
-                enzui_core::localization::text("text-line-endings-c948fb"),
-                ending_select
+            self.model
+                .active_tab()
+                .line_ending
+                .written_as()
+                .display_label(),
+            [LineEnding::Lf, LineEnding::Crlf]
+                .into_iter()
+                .map(|ending| (ending.display_label(), Message::SetLineEnding(ending)))
+                .collect(),
+        );
+        let encoding = enz_preferences_row(enzui_core::localization::text("text-encoding-4d25a4"))
+            .icon("binary")
+            .control(enz_text("UTF-8").size(TextSize::Body).color(pal.text_muted))
+            .into_element();
+        let view = vec![
+            font_row,
+            toggle_row_desc(
+                enzui_core::localization::text("text-show-line-numbers-d03262"),
+                enzui_core::localization::text("text-display-a-left-gutter-with-1-based-fdd2bd"),
+                "list-ordered",
+                st.show_line_numbers,
+                |_| Message::ToggleLineNumbers,
             ),
-            self.settings_control_row(
-                enzui_core::localization::text("text-encoding-4d25a4"),
-                enz_text("UTF-8")
-                    .size(TextSize::Body)
-                    .color(pal.text_muted)
-                    .into()
+            toggle_row_enabled(
+                enzui_core::localization::text("text-word-wrap-9e210f"),
+                "text-wrap",
+                st.word_wrap,
+                self.model
+                    .active_tab()
+                    .supports(large_doc::Capability::WordWrap),
+                |_| Message::ToggleWordWrap,
             ),
-        ]
-        .spacing(sp.sm());
+            toggle_row_desc(
+                enzui_core::localization::text("text-show-live-counts-3ceeee"),
+                enzui_core::localization::text("text-character-word-and-line-counts-in-the-cbbeab"),
+                "hash",
+                st.show_counts,
+                |_| Message::ToggleCounts,
+            ),
+            toggle_row(
+                enzui_core::localization::text("text-restore-previous-session-f688f5"),
+                "history",
+                st.restore_session,
+                |_| Message::ToggleRestoreSession,
+            ),
+        ];
+        let group = enz_row_page([
+            enz_row_card(view.into_iter().enumerate()),
+            enz_row_section(enz_row_card([(0, self.editor_theme_choices())]))
+                .title(crate::i18n::domain_text("Editor colours"))
+                .into_element(),
+            enz_row_card([(0, line_endings), (1, encoding)]),
+        ]);
 
-        let group = enz_preferences_group(
-            column![
-                toggle_row_desc(
-                    enzui_core::localization::text("text-show-line-numbers-d03262"),
-                    enzui_core::localization::text(
-                        "text-display-a-left-gutter-with-1-based-fdd2bd"
-                    ),
-                    st.show_line_numbers,
-                    |_| Message::ToggleLineNumbers,
-                ),
-                toggle_row_enabled(
-                    enzui_core::localization::text("text-word-wrap-9e210f"),
-                    st.word_wrap,
-                    self.model
-                        .active_tab()
-                        .supports(large_doc::Capability::WordWrap),
-                    |_| Message::ToggleWordWrap,
-                ),
-                toggle_row_desc(
-                    enzui_core::localization::text("text-show-live-counts-3ceeee"),
-                    enzui_core::localization::text(
-                        "text-character-word-and-line-counts-in-the-cbbeab"
-                    ),
-                    st.show_counts,
-                    |_| Message::ToggleCounts,
-                ),
-                toggle_row(
-                    enzui_core::localization::text("text-restore-previous-session-f688f5"),
-                    st.restore_session,
-                    |_| { Message::ToggleRestoreSession }
-                ),
-                font_row,
-                self.editor_theme_choices(),
-                encoding_row,
-            ]
-            .spacing(sp.sm()),
-        )
-        .spacing_scale(sp)
-        .typography_scale(ty);
-
-        let _ = (pal, ty);
         let window = self.settings_window_size();
         // Shared-host surfaces must branch explicitly because `into_surface` ignores presentation.
         let builder = enz_settings_dialog::<Message>(true, window)
             .title(enzui_core::localization::text("text-settings-74a883"))
-            // The framework's dialog title, as every other app's settings use.
-            .title_typography(ty)
-            .size(DialogSize::Compact)
-            // A phone's sheet has the fixed sheet height with a scrolling page (a fitted page would
-            // run off the screen with no way to scroll it)
-            .fit_content(!enzui_widgets::phone::is_phone())
+            .page_sidebar()
             .presentation(self.settings_builder_presentation())
             .page(
                 SettingsPage::new(
                     "general",
                     enzui_core::localization::text("text-general-c910d4"),
-                ),
+                )
+                .icon("settings"),
                 group,
             )
+            .page_lazy(enzui_widgets::about_dialog::about_page(), || {
+                crate::about::INFO.page(Message::AboutLink)
+            })
+            .selected(if self.model.settings_about {
+                "about"
+            } else {
+                "general"
+            })
+            .on_select(|id| Message::SelectAbout(id == "about"))
             .page_id_prefix(SETTINGS_ID_PREFIX);
+        // A phone's sheet has the fixed sheet height with a scrolling page (a fitted page would
+        // run off the screen with no way to scroll it)
+        let builder = if enzui_widgets::phone::is_phone() {
+            builder.fit_content(false)
+        } else {
+            builder
+        };
         let on_done: Box<dyn Fn() -> Message> = Box::new(|| Message::CloseSettings);
         match builder.resolved_presentation() {
             EnzSettingsPresentation::Sheet => builder.into_sheet_surface(Some(on_done)),

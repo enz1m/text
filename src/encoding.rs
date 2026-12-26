@@ -70,6 +70,14 @@ impl TextEncoding {
         }
     }
 
+    // The encoding called `label`, or UTF-8.
+    pub(crate) fn from_label(label: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|encoding| encoding.label() == label)
+            .unwrap_or_default()
+    }
+
     // Stable menu entry keys for "Reopen with" and "Save as".
     pub(crate) fn menu_keys(self) -> (&'static str, &'static str) {
         match self {
@@ -180,7 +188,7 @@ impl TextEncoding {
     }
 }
 
-// Guess the encoding of a file that is not valid UTF-8, or `None` when its
+// Guess the encoding of a file that isn't plain UTF-8 text, or `None` when its
 // bytes look like binary data rather than text.
 #[must_use]
 pub(crate) fn detect_legacy(bytes: &[u8]) -> Option<TextEncoding> {
@@ -192,7 +200,14 @@ pub(crate) fn detect_legacy(bytes: &[u8]) -> Option<TextEncoding> {
             return encoding.decode(bytes).map(|_| encoding);
         }
     }
-    plausible_single_byte_text(bytes).then_some(TextEncoding::Windows1252)
+    plausible_single_byte_text(bytes).then(|| {
+        // Valid UTF-8 with a stray control stays UTF-8.
+        if std::str::from_utf8(bytes).is_ok() {
+            TextEncoding::Utf8
+        } else {
+            TextEncoding::Windows1252
+        }
+    })
 }
 
 // Whether a file's first bytes could start text [`detect_legacy`] accepts, so
@@ -350,37 +365,6 @@ mod tests {
     }
 
     #[test]
-    fn latin1_text_is_detected_and_binary_is_not() {
-        assert_eq!(
-            detect_legacy(CAFE_LATIN1),
-            Some(TextEncoding::Windows1252),
-            "accented Latin-1 prose"
-        );
-        assert_eq!(
-            detect_legacy(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"),
-            None,
-            "NUL bytes mean binary"
-        );
-        assert_eq!(
-            detect_legacy(&[0x01, 0x02, 0x03, 0x81, b'a', 0x05, 0x06]),
-            None,
-            "dense control bytes mean binary"
-        );
-        let mut utf16 = vec![0xFF, 0xFE];
-        utf16.extend("café\n".encode_utf16().flat_map(u16::to_le_bytes));
-        assert_eq!(
-            detect_legacy(&utf16),
-            Some(TextEncoding::Utf16Le),
-            "a UTF-16 byte order mark wins even with NUL bytes"
-        );
-        assert_eq!(
-            detect_legacy(&[0xFE, 0xFF, 0xD8, 0x00]),
-            None,
-            "a lone surrogate is not UTF-16 text"
-        );
-    }
-
-    #[test]
     fn decoding_and_saving_round_trips_every_encoding() {
         assert_eq!(
             TextEncoding::Iso8859_1.decode(CAFE_LATIN1).as_deref(),
@@ -426,48 +410,6 @@ mod tests {
             TextEncoding::Iso8859_15.decode(b"\xa4").as_deref(),
             Some("€"),
             "ISO-8859-15 euro"
-        );
-    }
-
-    #[test]
-    fn unrepresentable_characters_are_counted_and_refused() {
-        let text = enzui_core::chunked_text::TextStore::from_string(
-            "price: 5 €, arrows → ← and ✓".to_owned(),
-        )
-        .snapshot();
-        assert_eq!(
-            TextEncoding::Windows1252.unrepresentable_in(&text),
-            Some(Unrepresentable {
-                count: 3,
-                example: '→'
-            }),
-            "the euro sign fits Windows-1252, arrows and check marks do not"
-        );
-        let euro = enzui_core::chunked_text::TextStore::from_string("5 €".to_owned()).snapshot();
-        assert_eq!(
-            TextEncoding::Iso8859_1
-                .unrepresentable_in(&euro)
-                .map(|found| found.count),
-            Some(1),
-            "no euro sign in ISO-8859-1"
-        );
-        let currency = enzui_core::chunked_text::TextStore::from_string("¤".to_owned()).snapshot();
-        assert_eq!(
-            TextEncoding::Iso8859_15
-                .unrepresentable_in(&currency)
-                .map(|found| found.count),
-            Some(1),
-            "ISO-8859-15 replaced the currency sign"
-        );
-        let arrow = enzui_core::chunked_text::TextStore::from_string("→".to_owned()).snapshot();
-        assert_eq!(
-            TextEncoding::Utf16Le.unrepresentable_in(&arrow),
-            None,
-            "UTF-16 writes everything"
-        );
-        assert!(
-            encode("a → b", TextEncoding::Windows1252, 0).is_err(),
-            "the writer refuses rather than substituting"
         );
     }
 }

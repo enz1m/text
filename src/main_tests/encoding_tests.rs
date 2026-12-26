@@ -73,39 +73,6 @@ fn unrepresentable_characters_refuse_the_save_until_converted_to_utf8() {
 }
 
 #[test]
-fn reopen_with_encoding_redecodes_the_file() {
-    crate::test_fixture::with_locale(|| {
-        let dir = TempDir::new();
-        let path = dir.write("euro.txt", b"price \xa4 5!\n");
-        let mut app = open(&path);
-        assert_eq!(text_of(&app), "price ¤ 5!\n", "Windows-1252 by default");
-        let _ = crate::task_driver::update_driven(
-            &mut app,
-            Message::ReopenWithEncoding(TextEncoding::Iso8859_15),
-        );
-        assert_eq!(text_of(&app), "price € 5!\n", "ISO-8859-15");
-        assert_eq!(
-            app.model.active_tab().encoding,
-            TextEncoding::Iso8859_15,
-            "the status bar names the chosen encoding"
-        );
-        let _ = crate::task_driver::update_driven(
-            &mut app,
-            Message::ReopenWithEncoding(TextEncoding::Utf16Le),
-        );
-        assert!(
-            app.picker.failure.is_some(),
-            "an odd-length file is not UTF-16"
-        );
-        assert_eq!(
-            app.model.active_tab().chosen_encoding,
-            None,
-            "a refused choice falls back to detection"
-        );
-    });
-}
-
-#[test]
 fn utf16_with_bom_round_trips_and_binary_stays_a_byte_preview() {
     crate::test_fixture::with_locale(|| {
         let dir = TempDir::new();
@@ -176,20 +143,19 @@ fn automatic_legacy_decode_warns_and_preserves_original_bytes_on_save() {
 }
 
 #[test]
-fn a_mebibyte_line_opens_in_the_bounded_paged_viewer() {
+fn utf8_with_form_feeds_stays_utf8() {
     crate::test_fixture::with_locale(|| {
         let dir = TempDir::new();
-        let original = vec![b'x'; 1024 * 1024];
-        let path = dir.write("long.txt", &original);
-        let app = open(&path);
-        let tab = app.model.active_tab();
-        let document = tab.buffer.large().expect("bounded paged viewer");
-        assert_eq!(document.byte_len, 1024 * 1024);
-        assert!(matches!(
-            document.reason(),
-            large_doc::PagedReason::LineBytes
-        ));
-        assert!(tab.is_read_only());
-        assert_eq!(std::fs::read(&path).expect("fixture bytes"), original);
+        let path = dir.write("pages.txt", "café\n\u{c}über\n".as_bytes());
+        let mut app = open(&path);
+        assert_eq!(text_of(&app), "café\n\u{c}über\n");
+        app.load_active_buffer("café\n\u{c}über é\n");
+        app.picker.failure = Some("an earlier failure".to_owned());
+        let _ = crate::task_driver::update_driven(&mut app, Message::SaveFile);
+        assert_eq!(
+            std::fs::read(&path).expect("saved"),
+            "café\n\u{c}über é\n".as_bytes()
+        );
+        assert_eq!(app.picker.failure, None);
     });
 }

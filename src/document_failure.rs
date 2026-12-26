@@ -10,6 +10,7 @@ use std::path::Path;
 use enzui_core::file_watch::FileIdentity;
 use enzui_core::io_class::IoFailureCategory;
 use enzui_core::paged_text::{PagedTextSourceError, PagedTextSourceErrorKind};
+use enzui_core::user_file::SaveOperation;
 
 #[derive(Clone, Debug)]
 pub(crate) struct DocumentFailure {
@@ -22,6 +23,12 @@ pub(crate) struct DocumentFailure {
     // A complete sentence that replaces the category summary on every route,
     // for a refusal Text decided rather than an I/O failure.
     refusal: Option<String>,
+}
+
+// Replacing a hard-linked file would leave its other names on the old content.
+fn has_other_names(path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).is_ok_and(|metadata| metadata.is_file() && metadata.nlink() > 1)
 }
 
 impl DocumentFailure {
@@ -60,7 +67,10 @@ impl DocumentFailure {
             )),
             published_not_durable,
             external_revision: None,
-            refusal: None,
+            refusal: (!published_not_durable
+                && error.operation() == SaveOperation::InspectDestination
+                && has_other_names(path))
+            .then(|| enzui_core::localization::text("text-save-refused-other-names")),
         }
     }
 

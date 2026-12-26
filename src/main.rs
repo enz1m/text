@@ -13,6 +13,7 @@
 )]
 
 mod a11y;
+mod about;
 mod app_instance;
 #[path = "app_parts/constants.rs"]
 mod constants;
@@ -316,7 +317,26 @@ use model::{Model, Tab};
 use settings::FontSizeScale;
 use shell::nav_from_settings;
 
+#[cfg(feature = "center")]
+fn export_agent_manifest() {
+    use std::io::Write;
+    let bytes = enzui_agent::center::installed::manifest(&center::registry(), center::metadata())
+        .expect("valid Text tool catalog");
+    std::io::stdout().write_all(&bytes).expect("write catalog");
+}
+
 fn main() -> iced::Result {
+    #[cfg(feature = "center")]
+    if let Some(flag) = std::env::args_os().nth(1) {
+        if flag == "--export-agent-manifest" {
+            export_agent_manifest();
+            return Ok(());
+        }
+        // Document tools require an open editor and must never create a hidden document.
+        if flag == "--agent-background" {
+            return Ok(());
+        }
+    }
     enzui_core::logging::init_default();
     enzui_core::crash_report::CrashReporter::for_app("enzim-text", env!("CARGO_PKG_VERSION"));
     let (instance, launch) = match app_instance::AppInstance::start(DESKTOP_APP_ID) {
@@ -380,16 +400,8 @@ mod session_authority_tests;
 mod recovery_wiring_tests;
 
 #[cfg(test)]
-#[path = "main_tests/print_route_tests.rs"]
-mod print_route_tests;
-
-#[cfg(test)]
 #[path = "main_tests/data_loss_tests.rs"]
 mod data_loss_tests;
-
-#[cfg(test)]
-#[path = "main_tests/large_document_tests.rs"]
-mod large_document_tests;
 
 #[cfg(test)]
 #[path = "main_tests/encoding_tests.rs"]

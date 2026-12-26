@@ -4,24 +4,14 @@ use enzui_core::localization::{CatalogBuilder, Localizer};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
+include!(concat!(env!("OUT_DIR"), "/embedded_locales.rs"));
+
 static SOURCES: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../assets/locales/sources.json")).unwrap_or_default()
 });
 pub(crate) fn for_locales(locales: Vec<enzui_core::localization::Locale>) -> Localizer {
     let mut builder = CatalogBuilder::default();
-    for (locale, resource) in [
-        ("en-US", include_str!("../assets/locales/en-US.ftl")),
-        ("en-GB", include_str!("../assets/locales/en-GB.ftl")),
-        ("de", include_str!("../assets/locales/de.ftl")),
-        ("es", include_str!("../assets/locales/es.ftl")),
-        ("fr", include_str!("../assets/locales/fr.ftl")),
-        ("hu", include_str!("../assets/locales/hu.ftl")),
-        ("it", include_str!("../assets/locales/it.ftl")),
-        ("nl", include_str!("../assets/locales/nl.ftl")),
-        ("pl", include_str!("../assets/locales/pl.ftl")),
-        ("pt-BR", include_str!("../assets/locales/pt-BR.ftl")),
-        ("sv", include_str!("../assets/locales/sv.ftl")),
-    ] {
+    for (locale, resource) in EMBEDDED_LOCALES {
         if let Err(error) = builder.add_resource(locale, resource) {
             log::error!("application catalog {locale}: {error}");
         }

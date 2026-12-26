@@ -86,8 +86,4 @@ impl Tab {
     ) {
         self.install_viewport_document_with_policy(TextStore::from_string(text), policy);
     }
-
-    pub(crate) fn install_viewport_buffer(&mut self, text: String) {
-        self.install_viewport_buffer_with_policy(text, EditableTextViewportPolicy::default());
-    }
 }

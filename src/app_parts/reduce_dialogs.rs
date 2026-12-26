@@ -63,6 +63,8 @@ impl TextApp {
         self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::Stats)
     }
     pub(crate) fn reduce_goto_open_settings(&mut self) -> Task<Message> {
+        self.model.settings_about = false;
+        self.model.settings_menu = None;
         self.model.settings_open = true;
         Task::none()
     }
@@ -86,6 +88,7 @@ impl TextApp {
         self.close_stack_dialog(crate::dialog_focus::DialogFocusKind::Shortcuts)
     }
     pub(crate) fn reduce_goto_set_font_size(&mut self, scale: FontSizeScale) -> Task<Message> {
+        self.model.settings_menu = None;
         self.model.settings.font_size = scale;
         self.save_settings()
     }
@@ -123,6 +126,7 @@ impl TextApp {
         &mut self,
         ending: line_ending::LineEnding,
     ) -> Task<Message> {
+        self.model.settings_menu = None;
         if self.refuse_capability(large_doc::Capability::LineEnding) {
             return Task::none();
         }

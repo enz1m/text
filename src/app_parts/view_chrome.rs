@@ -221,15 +221,20 @@ impl TextApp {
 
         // `.fill(false)` shrink-wraps icon and label into one group that
         // `enz_list_row_surface`'s alignment centres, keeping their 8 px gap.
+        // Larger text gets a second line; the usual size keeps its row height.
+        let two_lines = enzui_theme::text_scale::effective().apply_px(1.0) > 1.15;
         let centred_add: Element<Message> = enz_icon_label(
             "folder-plus",
             enzui_core::localization::text("text-add-workspace-folder-572893"),
         )
         .fill(false)
+        .wrap(two_lines)
         .into_element();
+        let centred_add = container(centred_add).padding([if two_lines { 8 } else { 0 }, 0]);
         let add_workspace: Element<Message> =
             enz_list_row_surface(centred_add, Message::AddWorkspace)
                 .content_align_x(iced::Alignment::Center)
+                .content_height(two_lines)
                 .label(enzui_core::localization::text(
                     "text-add-workspace-folder-572893",
                 ))
@@ -264,6 +269,14 @@ impl TextApp {
         }
         if let Some(notice) = self.view_session_notification() {
             notices.push(notice);
+        }
+        if let Some(notice) = &self.recovery_notice {
+            notices.push(
+                enz_toast(notice.clone(), Message::DismissRecoveryNotice)
+                    .tone(ToastTone::Info)
+                    .id_prefix("text-recovery-notice")
+                    .into_element(),
+            );
         }
         if let Some(failure) = &self.picker.failure {
             notices.push(
@@ -354,6 +367,27 @@ impl TextApp {
                 .id_prefix("text-recovery-record-limit")
                 .into_element(),
             );
+        }
+        if tab
+            .deletion
+            .as_ref()
+            .is_some_and(|deletion| deletion.notice)
+        {
+            let mut notice = enz_toast(
+                enzui_core::localization::text("text-file-deleted-title"),
+                Message::FileWatchDismiss,
+            )
+            .tone(ToastTone::Warning)
+            .id_prefix("text-file-deleted");
+            if tab.supports(crate::large_doc::Capability::Save) {
+                notice = notice
+                    .description(enzui_core::localization::text("text-file-deleted-body"))
+                    .action(
+                        enzui_core::localization::text("text-save-1509f5"),
+                        Message::SaveFile,
+                    );
+            }
+            notices.push(notice.into_element());
         }
         if tab.externally_changed {
             let body = if tab.dirty {

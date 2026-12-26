@@ -46,12 +46,12 @@ impl TextApp {
         }
         Task::none()
     }
-    pub(crate) fn watch_visible_state(&self) -> (Vec<bool>, Option<String>) {
+    pub(crate) fn watch_visible_state(&self) -> (Vec<(bool, bool)>, Option<String>) {
         (
             self.model
                 .tabs
                 .iter()
-                .map(|tab| tab.externally_changed)
+                .map(|tab| (tab.externally_changed, tab.deletion.is_some()))
                 .collect(),
             self.picker.failure.clone(),
         )
@@ -60,9 +60,15 @@ impl TextApp {
     pub(crate) fn observe_probe(&mut self, tab_id: &str, probe: Probe) {
         if let Some(tab) = self.model.tabs.iter_mut().find(|tab| tab.id == tab_id)
             && let Some(watcher) = &mut tab.watcher
-            && watcher.observe(probe).requires_attention()
         {
-            tab.externally_changed = true;
+            use enzui_core::file_watch::FileWatchOutcome;
+            match watcher.observe(probe) {
+                FileWatchOutcome::Deleted { .. } => tab.file_was_deleted(),
+                FileWatchOutcome::Modified { .. }
+                | FileWatchOutcome::Replaced { .. }
+                | FileWatchOutcome::Appeared { .. } => tab.file_was_changed(),
+                _ => {}
+            }
         }
     }
     pub(crate) fn reduce_watch_window_focus(&mut self, focused: bool) -> Task<Message> {
@@ -71,7 +77,13 @@ impl TextApp {
         // The unfocused interval may have hidden an outside change for
         // seconds; show it as soon as the user looks again.
         if regained {
-            self.begin_watcher_batch()
+            let folders = self.workspaces.expanded_directories();
+            let mut reads: Vec<_> = folders
+                .into_iter()
+                .map(|folder| self.begin_workspace_read(folder))
+                .collect();
+            reads.push(self.begin_watcher_batch());
+            Task::batch(reads)
         } else {
             Task::none()
         }
@@ -97,6 +109,9 @@ impl TextApp {
         let id = self.model.active_tab_id.clone();
         if let Some(tab) = self.model.tabs.iter_mut().find(|t| t.id == id) {
             tab.externally_changed = false;
+            if let Some(deletion) = &mut tab.deletion {
+                deletion.notice = false;
+            }
             if let Some(watcher) = &mut tab.watcher
                 && let Some(baseline) = watcher.baseline()
             {

@@ -52,7 +52,7 @@ Keywords[sv]=text;redigerare;oformaterad text;källkod;kod;anteckningar;
 MimeType=text/plain;text/markdown;text/rust;application/toml;application/json;application/yaml;text/x-shellscript;text/x-python;text/x-csrc;text/x-chdr;text/x-c++src;text/javascript;text/html;text/css;application/xml;text/x-log;
 
 [Desktop Action new-document]
-Name=New Document
+Name=New document
 Name[de]=Neues Dokument
 Name[es]=Nuevo documento
 Name[fr]=Nouveau document

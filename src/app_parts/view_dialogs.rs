@@ -67,11 +67,9 @@ impl TextApp {
             .sizing(self.themes.theme().sizing)
             .typography(self.themes.theme().typography)
             .spacing_scale(sp)
-            // Markdown's only preview switch must remain reachable on compact
-            // windows; the complete readout can yield to its footer actions.
-            .leading_priority(if tab.is_markdown() { 1 } else { 2 })
-            .trailing_priority(if tab.is_markdown() { 2 } else { 1 })
-            .trailing_atomic(true)
+            // In a narrow window the readout yields first, then the last actions.
+            .leading_priority(1)
+            .trailing_priority(2)
             // Embedded: no paint of its own, ink resolved against
             // `palette.background`. `Color::TRANSPARENT` would resolve ink against
             // black and pick light ink on a light theme.
@@ -220,6 +218,12 @@ impl TextApp {
             Some(doc) => doc.has_find_matches(),
             None => searchable && !s.matches.is_empty(),
         };
+        // Other tabs are only searched when the replacement runs.
+        let can_replace_all = large.is_none()
+            && (has_matches
+                || s.replace_scope == search::ReplaceScope::AllOpenTabs
+                    && self.model.tabs.len() > 1
+                    && !s.query.is_empty());
         let counter = match large {
             Some(doc) => doc.find_counter(&s.query),
             None if searchable => s.counter_label(),
@@ -267,6 +271,7 @@ impl TextApp {
         .close_id(find_close_id())
         .can_navigate(has_matches)
         .can_replace(has_matches && large.is_none())
+        .can_replace_all(can_replace_all)
         .option(enz_find_option(
             "case-sensitive",
             &enzui_core::localization::text("text-match-case-619880"),
@@ -319,9 +324,10 @@ impl TextApp {
         // a 32 px field.
         .size(ButtonSize::Md);
         let close = enz_toolbar_icon("action.close", Message::CloseGoto)
-            .label(enzui_core::localization::text(
+            .aria_label(enzui_core::localization::text(
                 "text-close-go-to-line-62dc25",
             ))
+            .tooltip("")
             .id(goto_close_id());
         let rtl = enzui_core::placement::ambient_direction()
             == enzui_core::placement::Direction::RightToLeft;
@@ -346,7 +352,7 @@ impl TextApp {
     }
 
     pub(crate) fn view_stats_dialog(&self, tab: &Tab) -> Element<'_, Message> {
-        use enzui_widgets::modal_surface::{CLOSE_CONTROL_SIZE, close_inset};
+        use enzui_widgets::modal_surface::{close_control_size, close_inset};
 
         let pal = self.palette();
         let sp = self.spacing();
@@ -361,7 +367,7 @@ impl TextApp {
                 .color(pal.text)
                 .heading(HeadingLevel::Page),
             )
-            .height(Length::Shrink.min(CLOSE_CONTROL_SIZE))
+            .height(Length::Shrink.min(close_control_size()))
             .align_y(iced::Alignment::Center)
             .into()
         };
@@ -545,7 +551,7 @@ impl TextApp {
         .cancel_label(enzui_core::localization::text(
             "text-keep-window-open-796ae0",
         ))
-        .id_prefix("text-app-recovery-discard")
+        .id_prefix(crate::dialog_focus::RECOVERY_DISCARD_ID_PREFIX)
         .into_body()
     }
 
@@ -623,18 +629,15 @@ impl TextApp {
             || enzui_core::localization::text("text-this-document-3d8782"),
             |t| crate::safe_text::bounded_inline(&t.title()),
         );
-        enz_confirm_dialog(
+        enz_save_changes_dialog(
             enzui_core::localization::text("text-unsaved-changes-a710c2"),
             enzui_core::localized!("text-name-has-unsaved-changes-close-without-saving-090358", "name" => name),
-            &self.close_confirm_state,
             Message::CloseConfirmEvent,
         )
-        .confirm_label(enzui_core::localization::text("text-close-anyway-bb84f7"))
+        .save_label(enzui_core::localization::text("text-save-1509f5"))
+        .discard_label(enzui_core::localization::text("text-close-anyway-bb84f7"))
         .cancel_label(enzui_core::localization::text("text-cancel-19766e"))
-        .destructive(true)
-        // Alert dismissal: Escape and the scrim do not discard.
-        .alert(true)
-        .id_prefix("text-app-close-confirm")
+        .id_prefix(crate::dialog_focus::TAB_CLOSE_ID_PREFIX)
         .into_surface()
     }
 }

@@ -42,6 +42,7 @@ pub(crate) struct RecoveryLease {
     pub(crate) path: Option<std::path::PathBuf>,
     pub(crate) fingerprint: Option<recovery::DiskFingerprint>,
     pub(crate) caret: recovery::CaretMeta,
+    pub(crate) save_encoding: &'static str,
     pub(crate) line_ending: &'static str,
     pub(crate) language_override: Option<String>,
     pub(crate) snapshot: enzui_core::chunked_text::TextSnapshot,
@@ -57,6 +58,7 @@ impl RecoveryLease {
             path: self.path,
             fingerprint: self.fingerprint,
             caret: self.caret,
+            save_encoding: self.save_encoding,
             line_ending: self.line_ending,
             language_override: self.language_override,
             snapshot: self.snapshot,
@@ -85,6 +87,7 @@ pub(crate) fn recovery_lease_for(tab: &Tab, is_active: bool) -> RecoveryLease {
     let fingerprint = tab
         .watcher
         .as_ref()
+        .filter(|_| !tab.externally_changed)
         .and_then(enzui_core::file_watch::FileWatcher::baseline)
         .map(recovery::DiskFingerprint::from_identity);
     RecoveryLease {
@@ -93,6 +96,7 @@ pub(crate) fn recovery_lease_for(tab: &Tab, is_active: bool) -> RecoveryLease {
         path: tab.file_path.clone(),
         fingerprint,
         caret,
+        save_encoding: tab.encoding.label(),
         line_ending,
         language_override: tab.language_override.clone(),
         snapshot: tab.snapshot_handle(),

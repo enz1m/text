@@ -1,5 +1,8 @@
 use enzui_core::modal::DismissCause;
 use enzui_widgets::modal_host::{ModalFocusLifecycle, ModalHostEvent};
+use enzui_widgets::save_changes_dialog::{
+    SaveChangesAction, focus_default_action_operation, save_changes_action_id,
+};
 use iced::Task;
 
 use crate::{Message, TextApp, editor_id, settings_invoker_id, stats_button_id};
@@ -17,6 +20,8 @@ pub(crate) enum DialogFocusKind {
 pub(crate) const DIALOG_SCOPE_KEY: &str = "text-app-dialog";
 
 pub(crate) const WINDOW_CLOSE_ID_PREFIX: &str = "text-app-window-close";
+pub(crate) const TAB_CLOSE_ID_PREFIX: &str = "text-app-close-confirm";
+pub(crate) const RECOVERY_DISCARD_ID_PREFIX: &str = "text-app-recovery-discard";
 
 impl TextApp {
     pub(crate) fn active_dialog_focus_kind(&self) -> Option<DialogFocusKind> {
@@ -57,15 +62,15 @@ impl TextApp {
         if let Some(kind) = desired {
             let (lifecycle, operation) =
                 ModalFocusLifecycle::open::<Message>(DIALOG_SCOPE_KEY, None);
-            // Discard is first in focus order, so this dialog overrides the host fallback.
-            let operation = if kind == DialogFocusKind::WindowClose {
-                enzui_widgets::save_changes_dialog::focus_default_action_operation::<Message>(
-                    WINDOW_CLOSE_ID_PREFIX,
-                    lifecycle.scope().clone(),
-                )
-            } else {
-                operation
+            // Discard is first in focus order, so these dialogs override the host fallback.
+            let prefix = match kind {
+                DialogFocusKind::WindowClose => Some(WINDOW_CLOSE_ID_PREFIX),
+                DialogFocusKind::RecoveryDiscardFailure => Some(RECOVERY_DISCARD_ID_PREFIX),
+                _ => None,
             };
+            let operation = prefix.map_or(operation, |prefix| {
+                focus_default_action_operation::<Message>(prefix, lifecycle.scope().clone())
+            });
             self.dialog_focus = Some((kind, lifecycle));
             tasks.push(iced::advanced::widget::operate(operation));
         }
@@ -141,10 +146,34 @@ impl TextApp {
         for kind in rendered {
             if !self.dialogs.is_open(kind) {
                 let invoker = self.stack_invoker(*kind);
-                tasks.push(self.dialogs.open(*kind, invoker));
+                let first_control = self.dialogs.open(*kind, invoker);
+                // Discard is the first control of the tab-close dialog.
+                tasks.push(if *kind == DialogFocusKind::TabClose {
+                    iced::widget::operation::focus(save_changes_action_id(
+                        TAB_CLOSE_ID_PREFIX,
+                        self.tab_close_initial_action(),
+                    ))
+                } else {
+                    first_control
+                });
             }
         }
         tasks
+    }
+
+    // Saving a tab without a file asks for a location, so Enter cancels there.
+    pub(crate) fn tab_close_initial_action(&self) -> SaveChangesAction {
+        let has_path = self.model.pending_close.as_ref().is_some_and(|id| {
+            self.model
+                .tabs
+                .iter()
+                .any(|tab| tab.id == *id && tab.file_path.is_some())
+        });
+        if has_path {
+            SaveChangesAction::SaveAll
+        } else {
+            SaveChangesAction::Cancel
+        }
     }
 
     fn cancel_stack_dialog(&mut self, kind: DialogFocusKind) {
@@ -153,7 +182,6 @@ impl TextApp {
             DialogFocusKind::Shortcuts => self.model.shortcuts_open = false,
             DialogFocusKind::TabClose => {
                 self.model.pending_close = None;
-                self.close_confirm_state = enzui_core::confirm::ConfirmState::new(None);
             }
             DialogFocusKind::WorkspaceRemove => {
                 self.pending_workspace_remove = None;

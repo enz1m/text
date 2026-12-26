@@ -2,22 +2,23 @@
 
 Edit plain text and source files in a native tabbed editor. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Text on enzim.dev](https://enzim.dev/apps/text)
+
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Text — Rust · light"></a><br><sub>Rust · light</sub></td>
-    <td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="200" alt="Text — Rust · dark"></a><br><sub>Rust · dark</sub></td>
-    <td align="center"><a href="docs/screenshots/lavender.png"><img src="docs/screenshots/lavender.png" width="200" alt="Text — Find"></a><br><sub>Find</sub></td>
-    <td align="center"><a href="docs/screenshots/sage.png"><img src="docs/screenshots/sage.png" width="200" alt="Text — Preferences"></a><br><sub>Preferences</sub></td>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="390" alt="Text showing a Markdown document, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="390" alt="Text showing a Markdown document, dark"></a><br><sub>Dark</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/ember.png"><img src="docs/screenshots/ember.png" width="200" alt="Text — Markdown"></a><br><sub>Markdown</sub></td>
-    <td align="center"><a href="docs/screenshots/lagoon.png"><img src="docs/screenshots/lagoon.png" width="200" alt="Text — Replace"></a><br><sub>Replace</sub></td>
-    <td align="center"><a href="docs/screenshots/precision.png"><img src="docs/screenshots/precision.png" width="200" alt="Text — Actions"></a><br><sub>Actions</sub></td>
-    <td align="center"><a href="docs/screenshots/comfort.png"><img src="docs/screenshots/comfort.png" width="200" alt="Text — Sidebar hidden"></a><br><sub>Sidebar hidden</sub></td>
+    <td colspan="2" align="center"><a href="docs/screenshots/code.png"><img src="docs/screenshots/code.png" width="390" alt="Text: a Python file with syntax colours"></a><br><sub>A Python file with syntax colours</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/desktop-moss.webp"><img src="docs/screenshots/desktop-moss.webp" width="390" alt="Text beside Terminal, moss colours"></a><br><sub>Text beside Terminal, moss colours</sub></td>
+    <td align="center"><a href="docs/screenshots/desktop-ink.webp"><img src="docs/screenshots/desktop-ink.webp" width="390" alt="Text beside Terminal, ink colours"></a><br><sub>Text beside Terminal, ink colours</sub></td>
   </tr>
 </table>
 
-Click a screenshot to enlarge. Images use isolated example data and shared enzUI themes.
+Click a screenshot to enlarge. The screenshots show example data.
 
 ## Features
 

@@ -255,6 +255,10 @@ impl TextApp {
             Message::PickerTick => self.reduce_file_picker_tick(),
             Message::PickerEvent(event) => self.picker.handle(event),
             Message::PickerParent(event) => self.picker.parent_event(event),
+            Message::DismissRecoveryNotice => {
+                self.recovery_notice = None;
+                Task::none()
+            }
             Message::DismissPickerFailure => self.reduce_file_dismiss_picker_failure(),
             Message::SessionRestoreCompleted { generation, result } => {
                 self.reduce_session_session_restore_completed(generation, result)
@@ -457,6 +461,18 @@ impl TextApp {
             Message::OpenStats => self.reduce_goto_open_stats(),
             Message::CloseStats => self.reduce_goto_close_stats(),
             Message::OpenSettings => self.reduce_goto_open_settings(),
+            Message::AboutLink(link) => {
+                link.open();
+                Task::none()
+            }
+            Message::SelectAbout(about) => {
+                self.model.settings_about = about;
+                Task::none()
+            }
+            Message::SettingsMenu(menu) => {
+                self.model.settings_menu = menu.filter(|_| self.model.settings_menu != menu);
+                Task::none()
+            }
             Message::CloseSettings => self.reduce_goto_close_settings(),
             Message::SettingsExitSettled(key) => self.reduce_goto_settings_exit_settled(key),
             Message::OpenShortcuts => self.reduce_goto_open_shortcuts(),

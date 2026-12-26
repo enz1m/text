@@ -9,10 +9,6 @@ use super::{
     FORMAT_VERSION, LoadError, PublishOverBoundSummary, RestoreGuard, SessionLimits,
     SessionRefusal, SessionSnapshot, VersionProbe, bounded_de, parse_legacy_bounded,
 };
-#[cfg(test)]
-use super::{FileIdentity, seam_after_read};
-#[cfg(test)]
-use super::{path_still_names, read_bounded};
 
 fn account_bytes(
     bytes: usize,
@@ -138,22 +134,4 @@ pub(super) fn parse_snapshot(
         bounded_de::parse_json_bounded(text, probe.version, limits).map_err(LoadError::Refused)?;
     enforce_snapshot_bounds(&snapshot, limits).map_err(LoadError::Refused)?;
     Ok(snapshot)
-}
-
-#[cfg(test)]
-pub(super) fn load_with_limits(
-    path: &Path,
-    home: Option<&Path>,
-    limits: SessionLimits,
-) -> Result<(SessionSnapshot, FileIdentity), LoadError> {
-    let (text, identity) = read_bounded(path, limits.max_file_bytes)?;
-    let snapshot = parse_snapshot(&text, home, limits)?;
-    // Bind the returned snapshot to the inode that was read: a path replaced (or
-    // turned into a symlink or non-regular file) between the read and settlement
-    // is refused rather than trusted.
-    seam_after_read();
-    if !path_still_names(path, identity) {
-        return Err(LoadError::Refused(SessionRefusal::Replaced));
-    }
-    Ok((snapshot, identity))
 }

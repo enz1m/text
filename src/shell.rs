@@ -19,7 +19,8 @@ pub(crate) fn nav_from_settings(settings: &settings::Settings) -> NavSplitState 
 
 pub(crate) fn shell_tokens() -> ShellTokens {
     ShellTokens {
-        sidebar_width: crate::SIDEBAR_WIDTH_PX,
+        sidebar_width: enzui_theme::text_scale::ui_px(crate::SIDEBAR_WIDTH_PX)
+            .clamp(crate::SIDEBAR_WIDTH_PX, 300.0),
         sidebar_width_adaptive: false,
         content_minimum: crate::EDITOR_PANE_MIN_WIDTH,
         shell_tone: SurfaceTone::Background,

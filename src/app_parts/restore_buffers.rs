@@ -63,6 +63,7 @@ pub(crate) fn restore_recovered_buffers(
         tab.last_edit_seq = rec.edit_seq;
         tab.file_path.clone_from(&rec.original_path);
         tab.line_ending = ending;
+        tab.encoding = crate::encoding::TextEncoding::from_label(&rec.save_encoding);
         tab.language_override.clone_from(&rec.language_override);
         if tab.file_path.is_some() {
             tab.install_watcher(std::sync::Arc::new(FsBackend));

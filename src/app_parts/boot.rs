@@ -638,10 +638,21 @@ impl TextApp {
         // external-change conflicts. A future-version session banner keeps the
         // disclosure slot.
         let recovery_report = restore_recovered_buffers(&mut model, recovery_records);
+        let mut recovery_notice = None;
         if picker.failure.is_none()
             && let Some(text) = recovery_boot_disclosure(&recovery_report, &recovery_origin)
         {
-            picker.failure = Some(text);
+            let clean_recovery = recovery_report.conflicts.is_empty()
+                && recovery_report.deleted.is_empty()
+                && matches!(
+                    recovery_origin,
+                    recovery::Origin::Missing | recovery::Origin::Loaded { dropped: 0 }
+                );
+            if clean_recovery {
+                recovery_notice = Some(text);
+            } else {
+                picker.failure = Some(text);
+            }
         }
 
         model.sync_doc_tabs();
@@ -674,7 +685,7 @@ impl TextApp {
             settings_presentation: Default::default(),
             themes,
             nav,
-            close_confirm_state: ConfirmState::new(None),
+            close_after_save: None,
             workspace_remove_confirm_state: ConfirmState::new(None),
             pending_workspace_remove: None,
             workspace_context_menu: WorkspaceContextMenu::new(),
@@ -682,6 +693,7 @@ impl TextApp {
             close_guard: CloseGuard::new(),
             close_save_attempt: None,
             picker,
+            recovery_notice,
             document_failure_diagnostic: None,
             read_aloud: Default::default(),
             workspaces,
@@ -780,6 +792,7 @@ impl TextApp {
         let startup = app.start_pending_opens(pending_startup);
         #[cfg(not(test))]
         app.sync_virtual_text_binding();
+        app.sync_cursor_readout();
         (app, Task::batch([task, startup, session_restore_task]))
     }
 }

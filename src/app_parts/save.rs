@@ -123,6 +123,8 @@ impl TextApp {
             return SaveDispatch::Failed;
         };
         self.save_retry_blocked.remove(id);
+        // This attempt answers for itself; an older failure would contradict it.
+        self.picker.failure = None;
         let Some(path) = self.model.tabs[index].file_path.clone() else {
             return SaveDispatch::Failed;
         };
@@ -331,6 +333,15 @@ impl TextApp {
                 tab.detected_line_ending = tab.line_ending;
                 let rebinding = rebind.is_some();
                 if let Some(path) = rebind {
+                    let folder = self
+                        .workspaces
+                        .expanded_directories()
+                        .into_iter()
+                        .find(|folder| Some(folder.as_path()) == path.parent());
+                    if let Some(folder) = folder {
+                        let read = self.begin_workspace_read(folder);
+                        self.deferred_tasks.push(read);
+                    }
                     // Save As rebinds only on success: a tab that could not be
                     // written must still point at the file it came from.
                     let tab = &mut self.model.tabs[index];
@@ -347,6 +358,7 @@ impl TextApp {
                     self.model.tabs[index].dirty = false;
                     self.model.tabs[index].externally_changed = false;
                 }
+                self.model.tabs[index].deletion = None;
                 if let Some(identity) = saved_identity
                     && let Some(watcher) = &mut self.model.tabs[index].watcher
                 {
@@ -360,16 +372,25 @@ impl TextApp {
                 }
             }
             Err(error) => {
-                if let Some(found) = error.external_revision() {
-                    // Raises the change notice; Refresh reloads `found`, Dismiss
+                if error.external_revision() == Some(None) {
+                    // The message offers Save, so the notice would repeat it.
+                    let tab = &mut self.model.tabs[index];
+                    tab.file_was_deleted();
+                    if let Some(deletion) = &mut tab.deletion {
+                        deletion.notice = false;
+                    }
+                    if let Some(watcher) = &mut tab.watcher {
+                        watcher.mark_deleted();
+                    }
+                    let summary = enzui_core::localized!("text-p0-was-deleted-since-then-save-to-706197", "p0" => crate::safe_text::bounded_path(&destination));
+                    self.publish_document_failure(&error, summary);
+                } else if let Some(Some(identity)) = error.external_revision() {
+                    // Raises the change notice; Refresh reloads that revision, Dismiss
                     // makes it the revision the next save may replace.
                     let tab = &mut self.model.tabs[index];
                     tab.externally_changed = true;
                     if let Some(watcher) = &mut tab.watcher {
-                        match found {
-                            Some(identity) => watcher.acknowledge(identity),
-                            None => watcher.mark_deleted(),
-                        }
+                        watcher.acknowledge(identity);
                     }
                     let summary = enzui_core::localized!("text-p0-changed-on-disk-refresh-or-dismiss-ecd72b", "p0" => crate::safe_text::bounded_path(&destination));
                     self.publish_document_failure(&error, summary);

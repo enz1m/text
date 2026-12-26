@@ -50,6 +50,18 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.30" date="2026-12-23">
+      <description><p>The text of a file that is deleted while open is kept. Workspace folders stay up to date with the disk. Replace all works when only another open tab has matches. New documents can be saved in every folder you choose. Files with form feeds open with the right characters. Clear messages when a file can't be saved. Search on the desktop also finds your documents. Settings has a sidebar with its pages. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
+    </release>
+    <release version="0.1.29" date="2026-12-22">
+      <description><p>Closing a tab with unsaved changes now offers Save, and pressing Enter in that dialog no longer throws your changes away. The line and column shown after recovering a document are correct. German labels fit their buttons.</p></description>
+    </release>
+    <release version="0.1.28" date="2026-12-20">
+      <description><p>Add Assistant support for appending text to open documents.</p></description>
+    </release>
+    <release version="0.1.27" date="2026-12-20"><description><p>Let Assistant work with the document you approve in an open editor.</p></description></release>
+    <release version="0.1.26" date="2026-12-20"><description><p>Open About in Settings to see the app version, licence, website and source code.</p></description></release>
+    <release version="0.1.25" date="2026-12-20"><description><p>This update includes enzUI support for clearing search fields and more even borders around full-width content.</p></description></release>
     <release version="0.1.24" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
     <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-text, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Text.</p></description></release>
@@ -130,7 +142,16 @@
   <url type="bugtracker">https://github.com/enz1m/text/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/text/a5b7476b2e344d676a4e7fa143a00f81024afafd/docs/screenshots/basic-dark.png</image>
+      <caption>Text showing a Markdown document</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/36008f83485c679f930b2c7e978744a0bb3a1c21/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Text in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/36008f83485c679f930b2c7e978744a0bb3a1c21/docs/screenshots/window-dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A Python file with syntax colours</caption>
+      <image>https://raw.githubusercontent.com/enz1m/text/36008f83485c679f930b2c7e978744a0bb3a1c21/docs/screenshots/code.png</image>
     </screenshot>
   </screenshots>
 </component>
