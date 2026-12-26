@@ -35,7 +35,7 @@ impl TextApp {
     /// Phone: a documents page (open documents, New, Open), and each document as its own editor
     /// page with Back
     pub(crate) fn view_phone(&self) -> Element<'_, Message> {
-        use enzui_widgets::phone::{enz_header_button, enz_large_title, enz_page_header, enz_phone_frame};
+        use enzui_widgets::phone::{enz_header_button, enz_page_header, enz_phone_frame};
         use iced::widget::{button, column, container, row, scrollable, text};
         let p = self.palette();
         let title_of = |tab: &crate::model::Tab| {
@@ -52,8 +52,7 @@ impl TextApp {
             // the desktop titlebar's own actions (Save and Find inline, the rest in its menu)
             // behind a Back button and the document's name
             let header = enz_title_bar()
-                .height(56.0)
-                .padding_x(4.0)
+                .file_name_title(true)
                 .leading(enz_header_button("arrow-left", Message::PhoneBack))
                 .title(if dirty { format!("{name} \u{2022}") } else { name })
                 .actions(self.titlebar_actions(), Message::ToggleOverflowMenu)
@@ -118,15 +117,27 @@ impl TextApp {
                     .padding(iced::Padding { top: 0.0, right: 8.0, bottom: 0.0, left: 0.0 }),
             );
         }
-        let header = enz_large_title(
-            "Text",
-            vec![
-                enz_header_button("folder-tree", Message::PhoneWorkspaces),
-                enz_header_button("folder-open", Message::OpenFile),
-                enz_header_button("plus", Message::PhoneNewTab),
-                enz_header_button("settings", Message::OpenSettings),
-            ],
-        );
+        // New and Open beside the title, the rest in the menu
+        let action = |id: &'static str, icon: &'static str, label: String, message: Message, priority: u32| {
+            crate::TitlebarActionItem::icon(id, icon, label, message).priority(priority)
+        };
+        let t = |id: &str| enzui_core::localization::text(id).to_string();
+        let settings = crate::ToolbarAction::Settings;
+        let header = enz_title_bar()
+            .title("Text")
+            .actions(
+                vec![
+                    action("text-phone-open", "folder-open", crate::ToolbarAction::Open.overflow_label(), Message::OpenFile, 1),
+                    action("text-phone-new", "plus", t("text-new-document-1b2684"), Message::PhoneNewTab, 2),
+                    action("text-phone-workspaces", "folder-tree", t("text-workspaces-137726"), Message::PhoneWorkspaces, 0),
+                    action("text-phone-settings", settings.icon(), settings.overflow_label(), settings.message(), 0),
+                ],
+                Message::ToggleOverflowMenu,
+            )
+            .action_dismiss(Message::CloseOverflowMenu)
+            .action_overflow_trigger_id(settings_invoker_id())
+            .overflow_open(self.model.overflow_menu_open)
+            .into_element();
         enz_phone_frame(Some(header), scrollable(list).height(iced::Length::Fill).into(), None)
     }
 
