@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.32" date="2026-12-26">
+      <description><p>In full screen, the app reaches every edge of the screen.</p></description>
+    </release>
     <release version="0.1.31" date="2026-12-26">
       <description><p>Save documents on USB sticks and network drives. A recovered document keeps its text encoding. When a file changed on the disk, the notice stays until you decide what to do, also after a recovery.</p></description>
     </release>
