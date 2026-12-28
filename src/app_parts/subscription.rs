@@ -48,12 +48,7 @@ impl TextApp {
         if self.print.is_busy() {
             subs.push(iced::time::every(PRINT_POLL_INTERVAL).map(|_| Message::PrintTick));
         }
-        // A non-error print outcome dismisses itself after the toast dwell.
-        if let Some(key) = self
-            .print
-            .status_key()
-            .filter(|_| self.print.status().is_some_and(print::PrintStatus::expires))
-        {
+        if let Some(key) = self.print.status_key() {
             subs.push(
                 iced::time::every(PRINT_STATUS_DWELL)
                     .with(key)

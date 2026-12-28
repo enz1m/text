@@ -14,8 +14,6 @@ pub(crate) const SELECTION_STATS_DEBOUNCE: std::time::Duration =
 pub(crate) const RECOVERY_DEBOUNCE: std::time::Duration = std::time::Duration::from_secs(3);
 
 pub(crate) const PRINT_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(250);
-// How long a non-error print outcome toast stays: the framework `ToastHost`
-// default dwell (slow motion token x 20). Errors stay until dismissed.
 pub(crate) const PRINT_STATUS_DWELL: std::time::Duration = std::time::Duration::from_millis(5200);
 pub(crate) const LOCATION_POLL_INTERVAL: std::time::Duration =
     std::time::Duration::from_millis(100);

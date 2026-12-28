@@ -148,18 +148,6 @@ pub(crate) enum PrintStatus {
     Failed,
 }
 
-impl PrintStatus {
-    // Success, warning and cancellation toasts dismiss themselves; failures
-    // stay until the user dismisses them.
-    #[must_use]
-    pub(crate) const fn expires(&self) -> bool {
-        matches!(
-            self,
-            Self::Submitted | Self::SubmittedTruncated { .. } | Self::Cancelled
-        )
-    }
-}
-
 #[must_use]
 pub(crate) fn outcome_status(outcome: &PortalOutcome<PrintReceipt>) -> PrintStatus {
     match outcome {
