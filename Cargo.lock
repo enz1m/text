@@ -911,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-text"
-version = "0.1.32"
+version = "0.1.33"
 dependencies = [
  "enzui-activity",
  "enzui-agent",

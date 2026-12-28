@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.33 — 2026-12-28
+
+- Print errors disappear after a few seconds.
+
 ## 0.1.32 — 2026-12-26
 
 - In full screen, the app reaches every edge of the screen.
