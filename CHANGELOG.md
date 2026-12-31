@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.35 — 2026-12-31
+
+- The Assistant shows which document it wants to change.
+
 ## 0.1.34 — 2026-12-30
 
 - The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
