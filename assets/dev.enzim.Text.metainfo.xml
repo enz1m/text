@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.36" date="2026-12-31">
+      <description><p>The Assistant says that it only opens a document when nothing in it changes.</p></description>
+    </release>
     <release version="0.1.35" date="2026-12-31">
       <description><p>The Assistant shows which document it wants to change.</p></description>
     </release>

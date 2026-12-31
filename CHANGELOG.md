@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.36 — 2026-12-31
+
+- The Assistant says that it only opens a document when nothing in it changes.
+
 ## 0.1.35 — 2026-12-31
 
 - The Assistant shows which document it wants to change.
