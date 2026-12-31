@@ -102,6 +102,16 @@ impl Tab {
         )
     }
 
+    // The selected text, as one user-requested copy.
+    pub(crate) fn selected_text(&self) -> Option<String> {
+        if self.virtual_editor.is_some() {
+            self.virtual_selected_text()
+        } else {
+            self.content.selection()
+        }
+        .filter(|text| !text.is_empty())
+    }
+
     // Statistics for the current selection, only if they are already known.
     //
     // The view must not call `Content::selection()`, which copies every

@@ -11,8 +11,8 @@ use std::sync::Arc;
 
 use enzui_agent::center::{
     AppFunction, AppFunctionRegistry, AppMetadata, CenterFailure, CenterHost, CenterOutcome,
-    CenterProvision, CenterTurn, ConnectorEvent, ConsentScope, FunctionRisk, FunctionSpec,
-    object_schema,
+    CenterProvision, CenterTurn, ConnectorEvent, ConsentScope, FunctionRisk, FunctionSpec, Subject,
+    SubjectLabel, object_schema,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -31,6 +31,7 @@ pub(crate) enum CenterCall {
     SwitchDocument { document_id: String },
     InsertText { document_id: String, text: String },
     AppendText { document_id: String, text: String },
+    Describe(Box<CenterCall>),
 }
 
 #[derive(Deserialize)]
@@ -171,7 +172,7 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         FunctionRisk::Mutating,
         vec![ConsentScope::Once],
     );
-    AppFunctionRegistry::from_functions(vec![
+    let mut registry = AppFunctionRegistry::from_functions(vec![
         AppFunction::new(list, |_| CenterCall::ListDocuments).expect("list_documents spec"),
         AppFunction::typed(read, |args: DocumentArgs| CenterCall::ReadDocument {
             document_id: args.document_id,
@@ -193,7 +194,14 @@ fn localized_registry() -> AppFunctionRegistry<CenterCall> {
         })
         .expect("append_text spec"),
     ])
-    .expect("the text registry is valid")
+    .expect("the text registry is valid");
+    registry
+        .describe_subjects(
+            &["switch_document", "insert_text", "append_text"],
+            CenterCall::Describe,
+        )
+        .expect("approval subjects");
+    registry
 }
 
 pub(crate) fn metadata() -> AppMetadata {
@@ -256,11 +264,51 @@ impl TextApp {
         if !host.is_live(&call) {
             return Task::none();
         }
-        let (task, outcome) = self.apply_center_call(request);
+        let (task, outcome) = match call.confirm(|| self.subject(&request)) {
+            Ok(()) => self.apply_center_call(request),
+            Err(failure) => (Task::none(), Err(failure)),
+        };
         if let Some(host) = self.center.as_mut() {
             host.answer(call, outcome);
         }
         task
+    }
+
+    fn subject(&self, request: &CenterCall) -> Result<Subject, CenterFailure> {
+        let (id, inserts) = match request {
+            CenterCall::SwitchDocument { document_id } => (document_id, None),
+            CenterCall::InsertText { document_id, .. } => (document_id, Some(true)),
+            CenterCall::AppendText { document_id, .. } => (document_id, Some(false)),
+            _ => return Err(CenterFailure::new("not_found", "no such item")),
+        };
+        let tab = self.center_document(id)?;
+        if inserts.is_some()
+            && (tab.id != self.model.active_tab_id || !tab.supports(large_doc::Capability::Edit))
+        {
+            return Err(CenterFailure::new(
+                "unavailable",
+                "The document cannot be changed now.",
+            ));
+        }
+        let content = inserts.map(|_| tab.snapshot_version());
+        let selection = (inserts == Some(true))
+            .then(|| (tab.selection_stats_key(), tab.virtual_selection_range()));
+        let mut subject = Subject::new(format!("{:?}", (id, content, selection)))
+            .quote(SubjectLabel::Document, tab.title());
+        if let Some(folder) = tab.file_path.as_ref().and_then(|path| path.parent()) {
+            subject = subject.quote(SubjectLabel::Folder, folder.to_string_lossy());
+        }
+        if inserts == Some(true)
+            && let Some(selected) = tab.selected_text()
+        {
+            subject = subject.quote(SubjectLabel::Replaces, selected);
+        }
+        // The text to add is in the arguments only.
+        Ok(if inserts.is_some() {
+            subject.partial()
+        } else {
+            subject
+        })
     }
 
     fn center_document(&self, id: &str) -> Result<&model::Tab, CenterFailure> {
@@ -278,6 +326,10 @@ impl TextApp {
 
     fn apply_center_call(&mut self, request: CenterCall) -> (Task<Message>, CenterOutcome) {
         match request {
+            CenterCall::Describe(call) => (
+                Task::none(),
+                self.subject(&call).map(|subject| subject.answer()),
+            ),
             CenterCall::ListDocuments => {
                 let documents: Vec<Value> = self
                     .model
@@ -380,23 +432,25 @@ impl TextApp {
                         Ok(json!({ "document_id": document_id, "inserted_bytes": 0 })),
                     );
                 }
-                let before = tab.document().len();
+                let (before, version) = (tab.document().len(), tab.snapshot_version());
+                let replaced = tab.selected_text().map_or(0, |text| text.len());
                 let task = self.update(Message::EditorAction(text_editor::Action::Edit(
                     text_editor::Edit::Paste(Arc::new(text)),
                 )));
                 let tab = self.model.active_tab();
-                let outcome =
-                    if self::document_id(tab) == document_id && tab.document().len() > before {
-                        Ok(json!({
-                            "document_id": document_id,
-                            "inserted_bytes": tab.document().len() - before,
-                        }))
-                    } else {
-                        Err(CenterFailure::new(
-                            "unavailable",
-                            enzui_core::localization::text("text-49a3e4d3bd79"),
-                        ))
-                    };
+                let outcome = if self::document_id(tab) == document_id
+                    && tab.snapshot_version() != version
+                {
+                    Ok(json!({
+                        "document_id": document_id,
+                        "inserted_bytes": (tab.document().len() + replaced).saturating_sub(before),
+                    }))
+                } else {
+                    Err(CenterFailure::new(
+                        "unavailable",
+                        enzui_core::localization::text("text-49a3e4d3bd79"),
+                    ))
+                };
                 (task, outcome)
             }
             CenterCall::AppendText {
@@ -439,9 +493,18 @@ impl TextApp {
                     );
                 }
                 let before = tab.document().len();
-                let t1 = self.update(Message::EditorAction(text_editor::Action::Move(
-                    text_editor::Motion::DocumentEnd,
-                )));
+                let end = || {
+                    Message::EditorAction(text_editor::Action::Move(
+                        text_editor::Motion::DocumentEnd,
+                    ))
+                };
+                // The first move only leaves a selection, at the end of it.
+                let leave = if tab.has_selection() {
+                    self.update(end())
+                } else {
+                    Task::none()
+                };
+                let t1 = self.update(end());
                 let t2 = self.update(Message::EditorAction(text_editor::Action::Edit(
                     text_editor::Edit::Paste(Arc::new(text)),
                 )));
@@ -458,7 +521,7 @@ impl TextApp {
                             enzui_core::localization::text("text-49a3e4d3bd79"),
                         ))
                     };
-                (Task::batch([t1, t2]), outcome)
+                (Task::batch([leave, t1, t2]), outcome)
             }
         }
     }
@@ -475,4 +538,55 @@ fn edits_and_reads_require_explicit_document_identity() {
     assert_eq!(append.risk, FunctionRisk::Mutating);
     assert_eq!(append.allowed_consent, vec![ConsentScope::Once]);
     assert!(append.input_schema.get("oneOf").is_none());
+}
+
+#[test]
+fn a_text_change_names_its_document_and_keeps_the_text_visible() {
+    crate::test_fixture::with_locale(|| {
+        let mut app = TextApp::for_test();
+        app.model.active_tab_mut().file_path = Some("/home/test/Notes/plan.txt".into());
+        let append = CenterCall::AppendText {
+            document_id: document_id(app.model.active_tab()),
+            text: "more".into(),
+        };
+        let asked = app.subject(&append).unwrap().answer();
+        assert_eq!(asked["rows"][0]["value"], "plan.txt");
+        assert_eq!(asked["rows"][1]["value"], "/home/test/Notes");
+        assert_eq!(asked["complete"], false);
+
+        let _ = app.update(Message::EditorAction(text_editor::Action::Edit(
+            text_editor::Edit::Paste(Arc::new("one two".to_owned())),
+        )));
+        let insert = CenterCall::InsertText {
+            document_id: document_id(app.model.active_tab()),
+            text: "more".into(),
+        };
+        let before = app.subject(&insert).unwrap();
+        for _ in 0..3 {
+            let _ = app.update(Message::EditorAction(text_editor::Action::Select(
+                text_editor::Motion::Left,
+            )));
+        }
+        let selected = app.subject(&insert).unwrap();
+        assert_ne!(before.version(), selected.version());
+        assert_eq!(selected.answer()["rows"][2]["label"], "replaces");
+        assert_eq!(selected.answer()["rows"][2]["value"], "two");
+        for _ in 0..4 {
+            let _ = app.update(Message::EditorAction(text_editor::Action::Move(
+                text_editor::Motion::Left,
+            )));
+        }
+        let _ = app.update(Message::EditorAction(text_editor::Action::Select(
+            text_editor::Motion::Home,
+        )));
+        let append_call = CenterCall::AppendText {
+            document_id: document_id(app.model.active_tab()),
+            text: "more".into(),
+        };
+        app.apply_center_call(append_call).1.unwrap();
+        assert_eq!(text_prefix(app.model.active_tab(), 100).0, "one twomore");
+
+        app.model.active_tab_mut().file_path = Some("/home/test/Other/plan.txt".into());
+        assert_eq!(app.subject(&append).unwrap_err().code, "not_found");
+    });
 }
