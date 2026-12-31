@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = 混合 → { $ending }
 text-file-deleted-title = ファイルはディスク上にもうありません
 text-file-deleted-body = このテキストを残すには保存してください。
 text-save-refused-other-names = このファイルには別の名前（ハードリンク）があり、そちらに古いテキストが残るため、保存しませんでした。コピーを保存するには「名前を付けて保存」を使ってください。
+text-agent-switches-document = 「テキスト」がこのドキュメントに切り替えます。

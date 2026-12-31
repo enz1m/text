@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = Campuran → { $ending }
 text-file-deleted-title = File tidak ada lagi di disk
 text-file-deleted-body = Simpan untuk mempertahankan teks ini.
 text-save-refused-other-names = File ini memiliki nama lain (hard link) yang akan tetap berisi teks lama, jadi tidak disimpan. Gunakan Simpan Sebagai untuk menyimpan salinan.
+text-agent-switches-document = Teks akan beralih ke dokumen ini.

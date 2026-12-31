@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Mixto → { $ending }
 text-file-deleted-title = El archivo ya no está en el disco
 text-file-deleted-body = Guarda para conservar este texto.
 text-save-refused-other-names = Este archivo tiene otros nombres (enlaces duros) que conservarían el texto anterior, así que no se guardó. Usa Guardar como para guardar una copia.
+text-agent-switches-document = Texto cambiará a este documento.

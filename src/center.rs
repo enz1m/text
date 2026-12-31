@@ -307,7 +307,10 @@ impl TextApp {
         Ok(if inserts.is_some() {
             subject.partial()
         } else {
-            subject
+            subject.row(
+                SubjectLabel::Opens,
+                enzui_core::localization::text("text-agent-switches-document"),
+            )
         })
     }
 

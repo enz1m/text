@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = মিশ্রিত → { $ending }
 text-file-deleted-title = ফাইলটি আর ডিস্কে নেই
 text-file-deleted-body = এই লেখা রাখতে সংরক্ষণ করুন।
 text-save-refused-other-names = এই ফাইলের অন্য নামও (হার্ড লিংক) আছে, যেগুলোতে পুরোনো লেখা থেকে যেত, তাই এটি সংরক্ষণ করা হয়নি। একটি কপি সংরক্ষণ করতে “হিসাবে সংরক্ষণ করুন” ব্যবহার করুন।
+text-agent-switches-document = টেক্সট অ্যাপ এই ডকুমেন্টে যাবে।

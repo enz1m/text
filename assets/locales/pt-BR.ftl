@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Misto → { $ending }
 text-file-deleted-title = O arquivo não está mais no disco
 text-file-deleted-body = Salve para manter este texto.
 text-save-refused-other-names = Este arquivo tem outros nomes (links físicos) que manteriam o texto antigo, por isso não foi salvo. Use Salvar como para salvar uma cópia.
+text-agent-switches-document = O aplicativo Texto mudará para este documento.

@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Gemengd → { $ending }
 text-file-deleted-title = Bestand staat niet meer op schijf
 text-file-deleted-body = Sla op om deze tekst te bewaren.
 text-save-refused-other-names = Dit bestand heeft nog andere namen (harde koppelingen) die de oude tekst zouden houden. Het is daarom niet opgeslagen. Kies Opslaan als om een kopie op te slaan.
+text-agent-switches-document = Tekst schakelt over naar dit document.

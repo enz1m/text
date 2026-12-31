@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Mixtes → { $ending }
 text-file-deleted-title = Le fichier n’est plus sur le disque
 text-file-deleted-body = Enregistrez pour conserver ce texte.
 text-save-refused-other-names = Ce fichier a d’autres noms (liens physiques) qui garderaient l’ancien texte ; il n’a donc pas été enregistré. Choisissez « Enregistrer sous » pour enregistrer une copie.
+text-agent-switches-document = Texte passera à ce document.

@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = Mixed → { $ending }
 text-file-deleted-title = File is no longer on disk
 text-file-deleted-body = Save to keep this text.
 text-save-refused-other-names = This file has other names (hard links) that would keep the old text, so it was not saved. Use Save As to save a copy.
+text-agent-switches-document = Text will switch to this document.

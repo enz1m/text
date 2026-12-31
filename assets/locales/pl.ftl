@@ -467,3 +467,4 @@ text-line-ending-mixed-saves-as = Mieszane → { $ending }
 text-file-deleted-title = Pliku nie ma już na dysku
 text-file-deleted-body = Zapisz, aby zachować ten tekst.
 text-save-refused-other-names = Ten plik ma inne nazwy (twarde dowiązania), w których zostałby stary tekst, dlatego nie został zapisany. Wybierz Zapisz jako, aby zapisać kopię.
+text-agent-switches-document = Aplikacja Tekst przełączy się na ten dokument.

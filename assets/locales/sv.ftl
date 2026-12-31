@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Blandade → { $ending }
 text-file-deleted-title = Filen finns inte längre på disken
 text-file-deleted-body = Spara för att behålla texten.
 text-save-refused-other-names = Filen har fler namn (hårda länkar) som skulle behålla den gamla texten, så den sparades inte. Välj Spara som för att spara en kopia.
+text-agent-switches-document = Text växlar till dokumentet.

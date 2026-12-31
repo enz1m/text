@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = 混合 → { $ending }
 text-file-deleted-title = 文件已不在磁盘上
 text-file-deleted-body = 保存以保留此文本。
 text-save-refused-other-names = 此文件还有其他名称（硬链接），它们会保留旧文本，因此未保存。请使用“另存为”保存副本。
+text-agent-switches-document = “文本”将切换到此文档。

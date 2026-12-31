@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = मिश्रित → { $ending }
 text-file-deleted-title = फ़ाइल अब डिस्क पर नहीं है
 text-file-deleted-body = यह टेक्स्ट रखने के लिए सहेजें।
 text-save-refused-other-names = इस फ़ाइल के अन्य नाम (हार्ड लिंक) भी हैं जिनमें पुराना टेक्स्ट रह जाता, इसलिए इसे सहेजा नहीं गया। प्रति सहेजने के लिए “के रूप रक्षित करें” चुनें।
+text-agent-switches-document = टेक्स्ट ऐप इस दस्तावेज़ पर जाएगा।

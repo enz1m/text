@@ -453,3 +453,4 @@ text-line-ending-mixed-saves-as = Gemischt → { $ending }
 text-file-deleted-title = Datei nicht mehr auf dem Datenträger
 text-file-deleted-body = Speichern Sie, um diesen Text zu behalten.
 text-save-refused-other-names = Diese Datei hat weitere Namen (Hardlinks), die den alten Text behalten würden. Sie wurde daher nicht gespeichert. Wählen Sie „Speichern unter“, um eine Kopie zu speichern.
+text-agent-switches-document = „Text“ wechselt zu diesem Dokument.

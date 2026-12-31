@@ -445,3 +445,4 @@ text-line-ending-mixed-saves-as = Misti → { $ending }
 text-file-deleted-title = Il file non è più sul disco
 text-file-deleted-body = Salva per conservare questo testo.
 text-save-refused-other-names = Questo file ha altri nomi (hard link) che manterrebbero il testo precedente, quindi non è stato salvato. Usa Salva come per salvare una copia.
+text-agent-switches-document = Testo passerà a questo documento.
