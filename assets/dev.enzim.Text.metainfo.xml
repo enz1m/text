@@ -50,6 +50,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.38" date="2027-01-01">
+      <description><p>Choose line endings from the status bar without opening a dialog.</p></description>
+    </release>
     <release version="0.1.37" date="2027-01-01">
       <description><p>If you change the document format while saving, Text remembers that you still have unsaved changes.</p></description>
     </release>

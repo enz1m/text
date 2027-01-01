@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.38 — 2027-01-01
+
+- Choose line endings from the status bar without opening a dialog.
+
 ## 0.1.37 — 2027-01-01
 
 - If you change the document format while saving, Text remembers that you still have unsaved changes.
