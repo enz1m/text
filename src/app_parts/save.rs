@@ -308,7 +308,7 @@ impl TextApp {
     }
 
     // `generation` is the buffer version written; the tab becomes clean only if
-    // it has not been edited since.
+    // neither its text nor its format changed since.
     pub(crate) fn finish_save(
         &mut self,
         id: &str,
@@ -318,7 +318,7 @@ impl TextApp {
         result: Result<Option<FileIdentity>, document_failure::DocumentFailure>,
     ) -> SaveOutcome {
         self.save_destinations.remove(&destination);
-        self.save_inflight.remove(id);
+        let written = self.save_inflight.remove(id);
         self.save_debt.remove(id);
         let Some(index) = self.model.tabs.iter().position(|tab| tab.id == id) else {
             // The tab closed during the write; the write itself completed.
@@ -330,7 +330,12 @@ impl TextApp {
         let outcome = match result {
             Ok(saved_identity) => {
                 let tab = &mut self.model.tabs[index];
-                tab.detected_line_ending = tab.line_ending;
+                tab.detected_line_ending = written
+                    .as_ref()
+                    .map_or(tab.line_ending, |request| request.ending);
+                let format_written = written.is_none_or(|request| {
+                    (request.ending, request.encoding) == (tab.line_ending, tab.encoding)
+                });
                 let rebinding = rebind.is_some();
                 if let Some(path) = rebind {
                     let folder = self
@@ -351,9 +356,10 @@ impl TextApp {
                 if rebinding {
                     self.advance_session_projection_revision();
                 }
-                // An edit during the write keeps the tab dirty and blocks a
-                // waiting close guard.
-                let current = self.model.tabs[index].snapshot_version() == generation;
+                // An edit or another format chosen during the write keeps the tab
+                // dirty and blocks a waiting close guard.
+                let current =
+                    self.model.tabs[index].snapshot_version() == generation && format_written;
                 if current {
                     self.model.tabs[index].dirty = false;
                     self.model.tabs[index].externally_changed = false;

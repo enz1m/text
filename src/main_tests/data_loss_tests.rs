@@ -353,3 +353,26 @@ fn tab_close_confirm_save_writes_file_and_closes_tab_and_cancel_keeps_it() {
         assert!(!app.model.tabs.iter().any(|t| t.id == tab_id));
     });
 }
+
+#[test]
+fn a_format_chosen_while_a_save_runs_is_still_unsaved_afterwards() {
+    use crate::line_ending::LineEnding;
+    crate::test_fixture::with_locale(|| {
+        let dir = TempDir::new();
+        let path = dir.write("notes.txt", b"one\ntwo\n");
+        let mut app = TextApp::for_test();
+        assert!(app.open_path(&path));
+        dirty(&mut app, "one\ntwo\nthree\n");
+        let saving = app.update(Message::SaveFile);
+        let _ = app.update(Message::CycleLineEnding);
+        finish(&mut app, saving);
+        assert_eq!(std::fs::read(&path).unwrap(), b"one\ntwo\nthree\n");
+        let tab = app.model.active_tab();
+        assert!(tab.dirty);
+        assert_eq!(tab.detected_line_ending, LineEnding::Lf);
+        let saving = app.update(Message::SaveFile);
+        finish(&mut app, saving);
+        assert!(!app.model.active_tab().dirty);
+        assert_eq!(std::fs::read(&path).unwrap(), b"one\r\ntwo\r\nthree\r\n");
+    });
+}
