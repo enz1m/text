@@ -126,8 +126,8 @@ fn automatic_legacy_decode_warns_and_preserves_original_bytes_on_save() {
         let _ = crate::task_driver::update_driven(&mut app, Message::OpenEncodingMenu);
         let _ = crate::task_driver::update_driven(&mut app, Message::OpenEncodingMenu);
         assert!(
-            app.model.encoding_menu
-                == Some(crate::model::EncodingMenu::Warning(
+            app.model.document_menu
+                == Some(crate::model::DocumentMenu::Warning(
                     app.model.active_tab().load_token
                 ))
         );
@@ -136,7 +136,7 @@ fn automatic_legacy_decode_warns_and_preserves_original_bytes_on_save() {
             &mut app,
             Message::ReopenWithEncoding(TextEncoding::Windows1252),
         );
-        assert!(app.model.encoding_menu.is_none());
+        assert!(app.model.document_menu.is_none());
         assert!(app.view_encoding_notice().is_none());
         assert_eq!(std::fs::read(&path).expect("fixture bytes"), expected);
     });

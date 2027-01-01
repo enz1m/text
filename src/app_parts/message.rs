@@ -259,7 +259,7 @@ pub(crate) enum Message {
     ToggleRestoreSession,
     ToggleLanguageMenu,
     SetLanguage(String),
-    CycleLineEnding,
+    ToggleLineEndingMenu,
     SetLineEnding(line_ending::LineEnding),
     // Save, Discard (Close anyway), Cancel, or focus traversal from the
     // unsaved-changes tab-close dialog.

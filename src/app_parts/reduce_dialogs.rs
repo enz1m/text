@@ -96,31 +96,27 @@ impl TextApp {
         self.model.settings.restore_session = !self.model.settings.restore_session;
         self.save_settings()
     }
-    pub(crate) fn reduce_goto_toggle_language_menu(&mut self) -> Task<Message> {
-        if self.refuse_capability(large_doc::Capability::Syntax) {
-            return Task::none();
+    pub(crate) fn toggle_document_menu(&mut self, menu: model::DocumentMenu) -> Task<Message> {
+        use large_doc::Capability;
+        use model::DocumentMenu;
+        match menu {
+            DocumentMenu::Language if self.refuse_capability(Capability::Syntax) => {}
+            DocumentMenu::LineEnding if self.refuse_capability(Capability::LineEnding) => {}
+            _ => {
+                self.model.document_menu = (self.model.document_menu != Some(menu)).then_some(menu);
+            }
         }
-        self.model.language_menu_open = !self.model.language_menu_open;
         Task::none()
     }
     pub(crate) fn reduce_goto_set_language(&mut self, label: String) -> Task<Message> {
         // The paged viewer runs no highlighter.
         if self.refuse_capability(large_doc::Capability::Syntax) {
-            self.model.language_menu_open = false;
+            self.model.document_menu = None;
             return Task::none();
         }
         self.model.active_tab_mut().language_override = Some(label);
-        self.model.language_menu_open = false;
+        self.model.document_menu = None;
         restore_focus_task(language_pill_id())
-    }
-    pub(crate) fn reduce_goto_cycle_line_ending(&mut self) -> Task<Message> {
-        // Changing the line ending dirties the tab, which a read-only tab
-        // cannot save.
-        if self.refuse_capability(large_doc::Capability::LineEnding) {
-            return Task::none();
-        }
-        self.model.active_tab_mut().cycle_line_ending();
-        Task::none()
     }
     pub(crate) fn reduce_goto_set_line_ending(
         &mut self,
@@ -131,6 +127,10 @@ impl TextApp {
             return Task::none();
         }
         self.model.active_tab_mut().set_line_ending(ending);
+        if self.model.document_menu == Some(model::DocumentMenu::LineEnding) {
+            self.model.document_menu = None;
+            return restore_focus_task(line_ending_pill_id());
+        }
         Task::none()
     }
 }

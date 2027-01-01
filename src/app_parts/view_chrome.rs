@@ -427,7 +427,7 @@ impl TextApp {
         {
             return None;
         }
-        if self.model.encoding_menu == Some(model::EncodingMenu::Warning(tab.load_token)) {
+        if self.model.document_menu == Some(model::DocumentMenu::Warning(tab.load_token)) {
             return Some(
                 Self::encoding_menu(tab, false)
                     .width(300.0)
@@ -440,7 +440,7 @@ impl TextApp {
                     .into(),
             );
         }
-        (self.model.encoding_menu != Some(model::EncodingMenu::StatusBar)).then(|| {
+        (self.model.document_menu != Some(model::DocumentMenu::Encoding)).then(|| {
             enz_toast(
                 enzui_core::localization::text("text-encoding-fallback-title"),
                 Message::DismissEncodingNotice,

@@ -4,6 +4,20 @@ use super::*;
 
 use iced::widget::column;
 
+fn status_popup<'a>(
+    trigger: Element<'a, Message>,
+    popup: Option<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    anchored_overlay(trigger, popup)
+        .dismiss_on_outside_press(|| Message::DismissPopovers)
+        .placement(
+            Placement::new(Side::Top)
+                .gap(4.0)
+                .alignment(PlacementAlignment::End),
+        )
+        .into()
+}
+
 impl TextApp {
     pub(crate) fn encoding_menu(
         tab: &Tab,
@@ -109,19 +123,51 @@ impl TextApp {
             .display_language()
             .unwrap_or_else(|| enzui_core::localization::text("text-plain-text-7b5cb3"));
 
-        let lang_popup: Option<Element<'_, Message>> = if self.model.language_menu_open {
-            let mut menu = enz_menu().width(160.0).id_prefix("text-app-language-menu");
-            for label in enzui_widgets::syntax::Language::OVERRIDE_LABELS {
-                menu = menu.push_item(EnzMenuItem::command(
-                    *label,
-                    crate::i18n::domain_text(label),
-                    Message::SetLanguage((*label).to_owned()),
-                ));
-            }
-            Some(menu.into())
-        } else {
-            None
-        };
+        let lang_popup: Option<Element<'_, Message>> =
+            if self.model.document_menu == Some(model::DocumentMenu::Language) {
+                let mut menu = enz_menu().width(160.0).id_prefix("text-app-language-menu");
+                for label in enzui_widgets::syntax::Language::OVERRIDE_LABELS {
+                    menu = menu.push_item(EnzMenuItem::command(
+                        *label,
+                        crate::i18n::domain_text(label),
+                        Message::SetLanguage((*label).to_owned()),
+                    ));
+                }
+                Some(menu.into())
+            } else {
+                None
+            };
+
+        let ending_popup = (self.model.document_menu == Some(model::DocumentMenu::LineEnding))
+            .then(|| {
+                use enzui_core::menu_model::CheckState;
+                use line_ending::LineEnding::{Cr, Crlf, Lf};
+                let mut menu = enz_menu()
+                    .width(180.0)
+                    .id_prefix("text-app-line-ending-menu")
+                    .roving_self(true)
+                    .label(enzui_core::localization::text("text-line-endings-c948fb"));
+                for (id, ending) in [("lf", Lf), ("crlf", Crlf), ("cr", Cr)] {
+                    if ending == Cr && tab.detected_line_ending != Cr && tab.line_ending != Cr {
+                        continue;
+                    }
+                    let check = if tab.line_ending == ending {
+                        CheckState::Checked
+                    } else {
+                        CheckState::Unchecked
+                    };
+                    menu = menu.push_item(
+                        EnzMenuItem::command(
+                            id,
+                            ending.display_label(),
+                            Message::SetLineEnding(ending),
+                        )
+                        .check(check)
+                        .radio(true),
+                    );
+                }
+                menu.into()
+            });
 
         let encoding_label = match tab.buffer.large() {
             Some(doc) if doc.is_binary_preview() => {
@@ -130,8 +176,8 @@ impl TextApp {
             Some(_) => crate::encoding::TextEncoding::Utf8.label().to_owned(),
             None => tab.encoding.label().to_owned(),
         };
-        let encoding_popup: Option<Element<'_, Message>> = (self.model.encoding_menu
-            == Some(model::EncodingMenu::StatusBar))
+        let encoding_popup: Option<Element<'_, Message>> = (self.model.document_menu
+            == Some(model::DocumentMenu::Encoding))
         .then(|| Self::encoding_menu(tab, true).into());
 
         if tab.is_markdown() {
@@ -168,19 +214,12 @@ impl TextApp {
             .push_trailing(
                 StatusBarItem::action(encoding_label, Message::ToggleEncodingMenu)
                     .id(encoding_pill_id())
-                    .anchored_overlay(move |trigger| {
-                        anchored_overlay(trigger, encoding_popup)
-                            .dismiss_on_outside_press(|| Message::DismissPopovers)
-                            .placement(
-                                Placement::new(Side::Top)
-                                    .gap(4.0)
-                                    .alignment(PlacementAlignment::End),
-                            )
-                            .into()
-                    }),
+                    .anchored_overlay(move |trigger| status_popup(trigger, encoding_popup)),
             )
             .push_trailing(
-                StatusBarItem::action(le_label, Message::CycleLineEnding).id(line_ending_pill_id()),
+                StatusBarItem::action(le_label, Message::ToggleLineEndingMenu)
+                    .id(line_ending_pill_id())
+                    .anchored_overlay(move |trigger| status_popup(trigger, ending_popup)),
             )
             .push_trailing(
                 StatusBarItem::action(
@@ -188,16 +227,7 @@ impl TextApp {
                     Message::ToggleLanguageMenu,
                 )
                 .id(language_pill_id())
-                .anchored_overlay(move |lang_trigger| {
-                    anchored_overlay(lang_trigger, lang_popup)
-                        .dismiss_on_outside_press(|| Message::DismissPopovers)
-                        .placement(
-                            Placement::new(Side::Top)
-                                .gap(4.0)
-                                .alignment(PlacementAlignment::End),
-                        )
-                        .into()
-                }),
+                .anchored_overlay(move |trigger| status_popup(trigger, lang_popup)),
             );
 
         strip.into()

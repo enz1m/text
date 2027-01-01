@@ -174,7 +174,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::ToggleRestoreSession => "ToggleRestoreSession",
             Self::ToggleLanguageMenu => "ToggleLanguageMenu",
             Self::SetLanguage(..) => "SetLanguage",
-            Self::CycleLineEnding => "CycleLineEnding",
+            Self::ToggleLineEndingMenu => "ToggleLineEndingMenu",
             Self::SetLineEnding(..) => "SetLineEnding",
             Self::CloseConfirmEvent(..) => "CloseConfirmEvent",
             Self::ToggleOverflowMenu => "ToggleOverflowMenu",

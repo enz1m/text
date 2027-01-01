@@ -356,16 +356,11 @@ impl TextApp {
                 result,
             } => self.reduce_document_large_goto_resolved(tab_id, token, result),
             Message::LargeEditAnyway => self.reduce_document_large_edit_anyway(),
-            Message::ToggleEncodingMenu | Message::OpenEncodingMenu => {
-                self.model.language_menu_open = false;
-                use model::EncodingMenu;
-                self.model.encoding_menu = match message {
-                    Message::OpenEncodingMenu => {
-                        Some(EncodingMenu::Warning(self.model.active_tab().load_token))
-                    }
-                    _ if self.model.encoding_menu == Some(EncodingMenu::StatusBar) => None,
-                    _ => Some(EncodingMenu::StatusBar),
-                };
+            Message::ToggleEncodingMenu => self.toggle_document_menu(model::DocumentMenu::Encoding),
+            Message::OpenEncodingMenu => {
+                self.model.document_menu = Some(model::DocumentMenu::Warning(
+                    self.model.active_tab().load_token,
+                ));
                 Task::none()
             }
             Message::ReopenWithEncoding(encoding) => {
@@ -495,10 +490,12 @@ impl TextApp {
                 accent,
             } => self.choose_workspace_accent(root, epoch, accent),
             Message::ToggleRestoreSession => self.reduce_goto_toggle_restore_session(),
-            Message::ToggleLanguageMenu => self.reduce_goto_toggle_language_menu(),
+            Message::ToggleLanguageMenu => self.toggle_document_menu(model::DocumentMenu::Language),
             Message::SetLanguage(label) => self.reduce_goto_set_language(label),
 
-            Message::CycleLineEnding => self.reduce_goto_cycle_line_ending(),
+            Message::ToggleLineEndingMenu => {
+                self.toggle_document_menu(model::DocumentMenu::LineEnding)
+            }
             Message::SetLineEnding(ending) => self.reduce_goto_set_line_ending(ending),
 
             Message::CloseConfirmEvent(event) => self.reduce_toggles_close_confirm_event(event),

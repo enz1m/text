@@ -364,7 +364,12 @@ fn a_format_chosen_while_a_save_runs_is_still_unsaved_afterwards() {
         assert!(app.open_path(&path));
         dirty(&mut app, "one\ntwo\nthree\n");
         let saving = app.update(Message::SaveFile);
-        let _ = app.update(Message::CycleLineEnding);
+        let _ = app.update(Message::ToggleLineEndingMenu);
+        let _ = app.update(Message::DismissPopovers);
+        assert_eq!(app.model.active_tab().line_ending, LineEnding::Lf);
+        let _ = app.update(Message::ToggleLineEndingMenu);
+        let _ = app.update(Message::SetLineEnding(LineEnding::Crlf));
+        assert!(app.model.document_menu.is_none());
         finish(&mut app, saving);
         assert_eq!(std::fs::read(&path).unwrap(), b"one\ntwo\nthree\n");
         let tab = app.model.active_tab();

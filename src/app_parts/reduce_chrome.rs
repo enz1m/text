@@ -18,24 +18,15 @@ impl TextApp {
     // The single dismissal path for anchored popovers; a completed click
     // outside closes them. Idempotent.
     pub(crate) fn reduce_chrome_dismiss_popovers(&mut self) -> Task<Message> {
-        // The language menu returns focus to its trigger; `enz_titlebar_actions`
-        // restores focus for the overflow menu itself.
-        let restore_language = self.model.language_menu_open;
-        let restore_encoding = !restore_language && self.model.encoding_menu.is_some();
-        // The tab list restores focus to its own chip.
-        let restore_tab_list = !restore_language && !restore_encoding && self.model.tab_list_open;
-        self.model.language_menu_open = false;
-        self.model.encoding_menu = None;
+        let menu = self.model.document_menu.take();
         self.model.overflow_menu_open = false;
-        self.model.tab_list_open = false;
-        if restore_language {
-            restore_focus_task(language_pill_id())
-        } else if restore_encoding {
-            restore_focus_task(encoding_pill_id())
-        } else if restore_tab_list {
-            restore_focus_task(tab_list_button_id())
-        } else {
-            Task::none()
+        let tabs = std::mem::take(&mut self.model.tab_list_open);
+        match menu {
+            Some(model::DocumentMenu::Language) => restore_focus_task(language_pill_id()),
+            Some(model::DocumentMenu::LineEnding) => restore_focus_task(line_ending_pill_id()),
+            Some(_) => restore_focus_task(encoding_pill_id()),
+            None if tabs => restore_focus_task(tab_list_button_id()),
+            None => Task::none(),
         }
     }
     pub(crate) fn reduce_chrome_sidebar_state(&mut self, state: NavSplitState) -> Task<Message> {

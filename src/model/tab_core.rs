@@ -228,17 +228,6 @@ impl Tab {
         }
     }
 
-    // Toggle the line ending between LF and CRLF, marking the tab dirty.
-    //
-    // `Cr` cycles to LF, since the settings surface exposes only LF and CRLF.
-    pub(crate) fn cycle_line_ending(&mut self) {
-        let next = match self.line_ending {
-            LineEnding::Lf | LineEnding::Mixed => LineEnding::Crlf,
-            LineEnding::Crlf | LineEnding::Cr => LineEnding::Lf,
-        };
-        self.set_line_ending(next);
-    }
-
     pub(crate) const EAGER_STATS_BYTES: usize = 1 << 20;
 
     pub(crate) fn snapshot_version(&self) -> u64 {
