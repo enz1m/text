@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.37 — 2027-01-01
+
+- If you change the document format while saving, Text remembers that you still have unsaved changes.
+
 ## 0.1.36 — 2026-12-31
 
 - The Assistant says that it only opens a document when nothing in it changes.
